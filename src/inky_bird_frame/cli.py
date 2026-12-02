@@ -339,13 +339,17 @@ def generate_command(args: argparse.Namespace) -> int:
                     if isinstance(plate, str) and plate
                     else approved_at
                     if isinstance(approved_at, str) and approved_at
-                    else str(time.time_ns())
+                    else None
                 )
                 safe_notify(
                     config,
                     NotificationEvent.GENERATION_APPROVED,
                     # A replacement plate for the same bird is a new approval.
-                    dedupe_key=f"{taxon_id}:{discriminator}",
+                    dedupe_key=(
+                        f"{taxon_id}:{discriminator}"
+                        if discriminator is not None
+                        else str(taxon_id)
+                    ),
                     title=f"{common_name} plate approved",
                     body="The generated plate passed factual and visual review.",
                 )
