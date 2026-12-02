@@ -3457,18 +3457,24 @@ RANDOM_NAME = re.compile(
     r"((?:runtime|install|tmp|catalog-publish-recovery|inky-bird-stage)\.)[A-Za-z0-9]{6,12}"
 )
 # start_background's set -m makes bash's parent and child both put the child
-# in its own group; when the child wins, the parent's setpgid reports EPERM
-# and bash warns. The group the installer needs exists either way, so the
-# warning is load-dependent noise, not behaviour.
-SETPGID_RACE = re.compile(r"^.*: child setpgid \(\d+ to \d+\): Operation not permitted\n", re.M)
+# in its own group; when the child wins or exits first, the parent's setpgid
+# reports EPERM or ESRCH and bash warns. Likewise, bash 3.2 can print a
+# job-termination notice at a scheduling-dependent command boundary when
+# stop_group terminates a background helper. Both are load-dependent noise.
+SETPGID_RACE = re.compile(
+    r"^.*: child setpgid \(\d+ to \d+\): (?:Operation not permitted|No such process)\n", re.M
+)
+JOB_SIGNAL_NOTICE = re.compile(r"^.*: line \d+: +\d+ (?:Terminated|Killed|Hangup)[^\n]*\n", re.M)
 
 
 def normalized(text: str, root: Path) -> str:
     """Text with a machine's own path, mktemp's random names and the shell's
-    job-control race warning replaced."""
+    job-control race warnings replaced."""
     for form in (os.path.realpath(root), str(root)):
         text = text.replace(form, "<machine>")
-    return RANDOM_NAME.sub(r"\1<random>", SETPGID_RACE.sub("", text))
+    text = SETPGID_RACE.sub("", text)
+    text = JOB_SIGNAL_NOTICE.sub("", text)
+    return RANDOM_NAME.sub(r"\1<random>", text)
 
 
 def machine_tree(root: Path) -> list[tuple[str, str]]:
