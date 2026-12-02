@@ -648,14 +648,8 @@ fi
 if [ "${run_initial_display}" = true ]; then
   "${sudo_command[@]}" systemctl start "${service_prefix}-display.service"
 fi
-if ! systemctl is-enabled --quiet "${service_prefix}-display.timer"; then
-  echo "Service unit is not enabled: ${service_prefix}-display.timer" >&2
-  exit 1
-fi
-if ! systemctl is-active --quiet "${service_prefix}-display.timer"; then
-  echo "Service unit is not active: ${service_prefix}-display.timer" >&2
-  exit 1
-fi
+systemctl is-enabled --quiet "${service_prefix}-display.timer" || exit 1
+systemctl is-active --quiet "${service_prefix}-display.timer" || exit 1
 
 installation_complete=true
 # Keep the previous runtime for rollback; nothing runs from anything older.

@@ -1507,7 +1507,6 @@ done
 if launchctl print "${domain}/com.${service_prefix}.controller-cycle" >/dev/null 2>&1; then
   if ! launchctl bootout "${domain}/com.${service_prefix}.controller-cycle"; then
     if launchctl print "${domain}/com.${service_prefix}.controller-cycle" >/dev/null 2>&1; then
-      echo "Could not remove the legacy controller-cycle job." >&2
       exit 1
     fi
   fi
