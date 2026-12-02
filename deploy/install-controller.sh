@@ -381,7 +381,7 @@ share_copy() {
 # Copy what building, and later reinstalling, a runtime needs from ${root}.
 stage_runtime_source() {
   local target=$1
-  rsync -a --delete ${copy_options[@]+"${copy_options[@]}"} "${root}/src/" "${target}/src/"
+  rsync -a --delete ${copy_options[@]+"${copy_options[@]}"} "${root}/src/" "${target}/src/" || return 1
   share_copy "${target}/src"
   mkdir -p "${target}/deploy" "${target}/docs"
   install -m 0755 "${root}/deploy/install-controller.sh" "${target}/deploy/"
@@ -1378,7 +1378,7 @@ else
   # its own catalog from there.
   if [ "${catalog_root}" != "${app_dir}" ]; then
     contained "${app_dir}" "${app_dir}/catalog"
-    rsync -a --delete "${copy_options[@]}" "${catalog_root}/catalog/" "${app_dir}/catalog/"
+    rsync -a --delete "${copy_options[@]}" "${catalog_root}/catalog/" "${app_dir}/catalog/" || exit 1
     share_copy "${app_dir}/catalog"
   fi
   for program_mode in sync render; do
@@ -1505,7 +1505,11 @@ done
 # Remove the legacy single-agent layout only after the new agents verified,
 # so a failed upgrade leaves the previous controller runnable.
 if launchctl print "${domain}/com.${service_prefix}.controller-cycle" >/dev/null 2>&1; then
-  launchctl bootout "${domain}/com.${service_prefix}.controller-cycle"
+  if ! launchctl bootout "${domain}/com.${service_prefix}.controller-cycle"; then
+    if launchctl print "${domain}/com.${service_prefix}.controller-cycle" >/dev/null 2>&1; then
+      exit 1
+    fi
+  fi
 fi
 rm -f "${legacy_cycle_plist}"
 quoted_root=$(printf '%q' "${root}")
