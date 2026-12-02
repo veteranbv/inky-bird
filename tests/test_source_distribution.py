@@ -31,6 +31,20 @@ def test_sdist_excludes_the_catalog_and_builds_the_wheel(tmp_path: Path) -> None
     assert "src/inky_bird_frame/__init__.py" in names
     assert "docs/browser-access.md" in names
     assert not [name for name in names if name == "catalog" or name.startswith("catalog/")]
+    assert not [name for name in names if name.endswith("pyvenv.cfg")]
+    top_level = {name.split("/", 1)[0] for name in names}
+    assert top_level <= {
+        ".gitignore",
+        "LICENSE",
+        "PKG-INFO",
+        "README.md",
+        "THIRD_PARTY_NOTICES.md",
+        "docs",
+        "pyproject.toml",
+        "src",
+        "tests",
+        "uv.lock",
+    }
 
     wheel = _build("--wheel", str(sdist), out=tmp_path / "wheel")
     with zipfile.ZipFile(wheel) as archive:

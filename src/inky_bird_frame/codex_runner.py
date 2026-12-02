@@ -600,7 +600,7 @@ class CodexRunner:
         with TemporaryDirectory(dir=output_path.parent) as temporary:
             schema_path = Path(temporary) / "schema.json"
             schema_path.write_text(json.dumps(schema, indent=2, sort_keys=True))
-            command = self._base_command(writable=True, search=search)
+            command = self._base_command(writable=False, search=search)
             for image in images:
                 command.extend(["--image", str(image.resolve())])
             command.extend(["--output-schema", str(schema_path), "-o", str(output_path), "-"])
