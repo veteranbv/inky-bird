@@ -80,9 +80,17 @@ packages = ["src/inky_bird_frame"]
 "docs/browser-access.md" = "inky_bird_frame/web/access-guide.txt"
 
 [tool.hatch.build.targets.sdist]
-# The plate catalog (over 1 GB) is published data, not package source. The
-# prompt evaluation harness is a separate development tool (evals/pyproject.toml).
-exclude = ["/catalog", "/evals"]
+# Allowlist package inputs so the 1+ GB plate catalog, evals harness, and any
+# stray local virtualenvs or untracked files are never swept into the sdist.
+only-include = [
+    "/src/inky_bird_frame",
+    "/tests",
+    "/docs/browser-access.md",
+    "/README.md",
+    "/LICENSE",
+    "/THIRD_PARTY_NOTICES.md",
+    "/uv.lock",
+]
 
 [tool.ruff]
 line-length = 100

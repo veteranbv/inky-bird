@@ -401,6 +401,41 @@ class DeadlineAndLimitTests(unittest.TestCase):
             post_json(f"http://127.0.0.1:{port}/graphql", {})
             self.assertEqual(_RedirectingHandler.last_user_agent, expected)
 
+    def test_cross_origin_get_redirect_strips_credential_headers(self) -> None:
+        handler = inky_bird_frame.http._HTTPOnlyRedirectHandler()
+        request = Request(
+            "https://api.ebird.org/v2/data/obs/geo/recent",
+            headers={
+                "X-eBirdApiToken": "secret-token",
+                "Authorization": "Bearer secret-bearer",
+                "Accept": "application/json",
+            },
+        )
+        same_origin = handler.redirect_request(
+            request,
+            MagicMock(),
+            302,
+            "Found",
+            HTTPMessage(),
+            "https://api.ebird.org/v2/data/obs/geo/recent?v=2",
+        )
+        assert same_origin is not None
+        self.assertEqual(same_origin.get_header("X-ebirdapitoken"), "secret-token")
+        self.assertEqual(same_origin.get_header("Authorization"), "Bearer secret-bearer")
+
+        cross_origin = handler.redirect_request(
+            request,
+            MagicMock(),
+            302,
+            "Found",
+            HTTPMessage(),
+            "https://other.example.test/redirected",
+        )
+        assert cross_origin is not None
+        self.assertIsNone(cross_origin.get_header("X-ebirdapitoken"))
+        self.assertIsNone(cross_origin.get_header("Authorization"))
+        self.assertEqual(cross_origin.get_header("Accept"), "application/json")
+
 
 if __name__ == "__main__":
     unittest.main()

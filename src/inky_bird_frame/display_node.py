@@ -7,6 +7,8 @@ import hashlib
 import json
 import random
 import re
+import signal
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
@@ -50,6 +52,28 @@ class DisplayState:
 
 class DisplayCycleBusyError(CatalogError, BusyError):
     """Another display cycle holds the lock; retry later. Still a CatalogError for 1.x callers."""
+
+
+@contextmanager
+def _defer_termination() -> Iterator[None]:
+    """Defer SIGTERM/SIGINT while the e-paper draw and state commit finish."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    received: list[int] = []
+
+    def _record(signum: int, _frame: object) -> None:
+        received.append(signum)
+
+    previous_term = signal.signal(signal.SIGTERM, _record)
+    previous_int = signal.signal(signal.SIGINT, _record)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous_term)
+        signal.signal(signal.SIGINT, previous_int)
+    if received:
+        signal.raise_signal(received[0])
 
 
 @contextmanager
@@ -518,21 +542,22 @@ def run_display_cycle(
                 )
             image_path = cache_dir / f"{selected.taxon_id}-{actual_hash[:12]}.png"
             write_bytes_atomic(image_path, image_bytes)
-        display_size = show_on_inky(image_path, display=display)
-        _write_state(
-            state_path,
-            selected=selected,
-            next_index=following_index,
-            shuffle_remaining=shuffle_remaining,
-            shuffle_bag_remaining=shuffle_bag_remaining,
-            shuffle_bag_seen=shuffle_bag_seen,
-            last_sha256=actual_hash,
-            last_prioritized_detection_at=prioritized_at,
-            prioritized_detection_taxa=prioritized_taxa,
-            last_display_size=display_size,
-            recent_taxon_ids=recent_taxon_ids,
-            consecutive_detection_displays=consecutive_detection_displays,
-        )
+        with _defer_termination():
+            display_size = show_on_inky(image_path, display=display)
+            _write_state(
+                state_path,
+                selected=selected,
+                next_index=following_index,
+                shuffle_remaining=shuffle_remaining,
+                shuffle_bag_remaining=shuffle_bag_remaining,
+                shuffle_bag_seen=shuffle_bag_seen,
+                last_sha256=actual_hash,
+                last_prioritized_detection_at=prioritized_at,
+                prioritized_detection_taxa=prioritized_taxa,
+                last_display_size=display_size,
+                recent_taxon_ids=recent_taxon_ids,
+                consecutive_detection_displays=consecutive_detection_displays,
+            )
         _evict_stale_cache_entries(
             image_path, selected.taxon_id, {entry.taxon_id for entry in entries}
         )

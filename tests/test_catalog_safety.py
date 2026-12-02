@@ -577,3 +577,24 @@ def test_shared_catalog_locks_do_not_wait_for_each_other(tmp_path: Path) -> None
     finally:
         release.set()
         worker.join()
+
+
+@pytest.mark.parametrize("bad_slug", ["x/../../outside", "wrong-slug", "nested\\slug", ".."])
+def test_approve_candidate_rejects_mismatched_or_traversal_slug(
+    tmp_path: Path, bad_slug: str
+) -> None:
+    config = load_test_config(tmp_path)
+    candidate = write_pending(config, WREN)
+    manifest_path = candidate / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["slug"] = bad_slug
+    manifest_path.write_text(json.dumps(manifest))
+
+    outside = config.controller.catalog_dir / "outside"
+    outside.mkdir(parents=True)
+    sentinel = outside / "keep.txt"
+    sentinel.write_text("do not delete")
+
+    with pytest.raises(CandidateApprovalError, match="slug"):
+        approve_candidate(config.controller.state_dir, config.controller.catalog_dir, WREN.taxon_id)
+    assert sentinel.read_text() == "do not delete"

@@ -505,8 +505,22 @@ def test_native_oidc_secret_is_serving_only_in_systemd_and_private_launchd(tmp_p
         home=tmp_path,
         user="synthetic",
     )
-    assert "EnvironmentFile=" in units["inky-bird-frame-controller.service"]
+    expected_env_file = f"EnvironmentFile={config_path.resolve().parent / 'native-access.env'}\n"
+    assert expected_env_file in units["inky-bird-frame-controller.service"]
+    assert 'EnvironmentFile="' not in units["inky-bird-frame-controller.service"]
     assert "native-access.env" not in units["inky-bird-frame-scheduler.service"]
+    spaced_dir = tmp_path / "dir with space"
+    spaced_dir.mkdir()
+    spaced_config, spaced_config_path = native_oidc_config(spaced_dir)
+    with pytest.raises(InstallationError, match="whitespace"):
+        controller_systemd_units(
+            spaced_config,
+            executable=tmp_path / "inky",
+            app_dir=tmp_path,
+            config_path=spaced_config_path,
+            home=tmp_path,
+            user="synthetic",
+        )
     script = (Path(__file__).resolve().parents[1] / "deploy/install-controller.sh").read_text()
     code = script.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
     paths = [
