@@ -198,6 +198,17 @@ _CROSS_ORIGIN_STRIPPED_HEADERS: Final = frozenset(
 )
 
 
+def _effective_origin(url: str) -> tuple[str, str | None, int | None]:
+    parts = urlsplit(url)
+    port = parts.port
+    if port is None:
+        if parts.scheme == "https":
+            port = 443
+        elif parts.scheme == "http":
+            port = 80
+    return (parts.scheme, parts.hostname, port)
+
+
 class _HTTPOnlyRedirectHandler(HTTPRedirectHandler):
     # urllib otherwise follows redirects onto FTP, bypassing the scheme check.
     def redirect_request(
@@ -212,19 +223,11 @@ class _HTTPOnlyRedirectHandler(HTTPRedirectHandler):
         scheme = urlsplit(newurl).scheme
         if scheme not in ("http", "https"):
             raise DataSourceError(f"Refusing redirect to non-HTTP URL scheme: {scheme or 'none'}")
-        original = urlsplit(req.full_url)
-        redirected = urlsplit(newurl)
-        if original.scheme == "https" and scheme == "http":
+        if urlsplit(req.full_url).scheme == "https" and scheme == "http":
             raise DataSourceError("Refusing HTTPS-to-HTTP redirect")
         redirected_request = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if redirected_request is not None and (
-            original.scheme,
-            original.hostname,
-            original.port,
-        ) != (
-            redirected.scheme,
-            redirected.hostname,
-            redirected.port,
+        if redirected_request is not None and _effective_origin(req.full_url) != _effective_origin(
+            newurl
         ):
             for name in list(redirected_request.headers):
                 if name.lower() in _CROSS_ORIGIN_STRIPPED_HEADERS:

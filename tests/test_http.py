@@ -417,7 +417,7 @@ class DeadlineAndLimitTests(unittest.TestCase):
             302,
             "Found",
             HTTPMessage(),
-            "https://api.ebird.org/v2/data/obs/geo/recent?v=2",
+            "https://api.ebird.org:443/v2/data/obs/geo/recent?v=2",
         )
         assert same_origin is not None
         self.assertEqual(same_origin.get_header("X-ebirdapitoken"), "secret-token")
