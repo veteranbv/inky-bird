@@ -1343,7 +1343,7 @@ def create_app(config: ControllerConfig, *, app_config: AppConfig | None = None)
         )
 
     async def birdbuddy_account(request: Request) -> JSONResponse:
-        await authorized(request)
+        secret = await authorized(request)
         secure = (
             request.url.scheme == "https"
             or _loopback(request.url.hostname)
@@ -1372,6 +1372,7 @@ def create_app(config: ControllerConfig, *, app_config: AppConfig | None = None)
                 raise AccessError(
                     "Confirm the Bird Buddy access statement before sending credentials"
                 )
+            await run_in_threadpool(store.require_recent, secret)
             async with foreground():
                 if action == "logout":
                     if set(body) != {"confirm"}:
@@ -1491,9 +1492,10 @@ def create_app(config: ControllerConfig, *, app_config: AppConfig | None = None)
                         allow_reduction=cast(bool, body["allow_reduction"]),
                     )
                 if action == "trip-preview":
-                    return imports.preview_trip(
-                        cast(str, body["upload_id"]), **cast(dict[str, object], body["choices"])
-                    )
+                    choices = cast(dict[str, object], body["choices"])
+                    if "upload_id" in choices:
+                        raise OwnerOperationError("Trip preview choices cannot include upload_id")
+                    return imports.preview_trip(cast(str, body["upload_id"]), **choices)
                 return imports.save_trip(
                     cast(str, body["upload_id"]), preview_hash=cast(str, body["preview_hash"])
                 )
