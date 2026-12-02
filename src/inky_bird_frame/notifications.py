@@ -303,6 +303,13 @@ def _deliver_notification_state(
             last_error="; ".join(errors) if errors else "No configured destination accepts event",
         )
         if attempts >= config.notifications.max_delivery_attempts:
+            _LOG.error(
+                "Notification %s (%s) moved to dead letters after %d attempts: %s",
+                updated.item_id,
+                updated.event.value,
+                attempts,
+                updated.last_error,
+            )
             dead_letters.append(updated)
         else:
             pending.append(updated)

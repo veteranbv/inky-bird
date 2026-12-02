@@ -687,7 +687,7 @@ class CodexRunner:
             ),
             log_path,
         )
-        if not output_path.is_file() or output_path.stat().st_size == 0:
+        if output_path.is_symlink() or not output_path.is_file() or output_path.stat().st_size == 0:
             raise GenerationError(f"Codex did not create the requested plate: {output_path.name}")
         return output_path
 

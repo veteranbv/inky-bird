@@ -333,11 +333,19 @@ def generate_command(args: argparse.Namespace) -> int:
                 notified_taxa.add(taxon_id)
                 entry = item.get("published", item)
                 plate = entry.get("portrait_sha256") if isinstance(entry, dict) else None
+                approved_at = entry.get("approved_at") if isinstance(entry, dict) else None
+                discriminator = (
+                    plate
+                    if isinstance(plate, str) and plate
+                    else approved_at
+                    if isinstance(approved_at, str) and approved_at
+                    else str(time.time_ns())
+                )
                 safe_notify(
                     config,
                     NotificationEvent.GENERATION_APPROVED,
                     # A replacement plate for the same bird is a new approval.
-                    dedupe_key=f"{taxon_id}:{plate}" if isinstance(plate, str) else str(taxon_id),
+                    dedupe_key=f"{taxon_id}:{discriminator}",
                     title=f"{common_name} plate approved",
                     body="The generated plate passed factual and visual review.",
                 )

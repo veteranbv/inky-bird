@@ -118,6 +118,16 @@ class GeneratedPlateTests(unittest.TestCase):
         with TemporaryDirectory() as temporary, self.assertRaises(GenerationError):
             self.prepare(Path(temporary) / "generated.png")
 
+    def test_symlink_source_raises_generation_error(self) -> None:
+        with TemporaryDirectory() as temporary:
+            target = Path(temporary) / "real.png"
+            Image.new("RGB", (300, 400), "white").save(target)
+            source = Path(temporary) / "generated.png"
+            source.symlink_to(target)
+
+            with self.assertRaisesRegex(GenerationError, "was not written"):
+                self.prepare(source)
+
 
 if __name__ == "__main__":
     unittest.main()

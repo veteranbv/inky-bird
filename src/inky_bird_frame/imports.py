@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import stat
+from contextlib import suppress
 from dataclasses import asdict, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -289,19 +290,33 @@ class HistoryImports:
             )
         identifier = uuid4().hex
         current = datetime.now(UTC)
-        self._write(
-            {
-                "schema_version": 1,
-                "upload_id": identifier,
-                "kind": kind,
-                "observed_on": chosen.isoformat() if chosen else None,
-                "status": "receiving",
-                "expires_at": (
-                    current + timedelta(hours=self.config.controller.owner_import_retention_hours)
-                ).isoformat(),
-            }
-        )
-        descriptor = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        try:
+            descriptor = os.open(
+                self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+            )
+        except OSError as exc:
+            raise OwnerOperationError(
+                "Could not open the import staging file; cancel any previous upload and retry"
+            ) from exc
+        try:
+            self._write(
+                {
+                    "schema_version": 1,
+                    "upload_id": identifier,
+                    "kind": kind,
+                    "observed_on": chosen.isoformat() if chosen else None,
+                    "status": "receiving",
+                    "expires_at": (
+                        current
+                        + timedelta(hours=self.config.controller.owner_import_retention_hours)
+                    ).isoformat(),
+                }
+            )
+        except Exception:
+            os.close(descriptor)
+            with suppress(OSError):
+                self.path.unlink()
+            raise
         return identifier, os.fdopen(descriptor, "wb")
 
     def use_retained_history(self) -> dict[str, object]:

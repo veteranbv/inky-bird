@@ -183,3 +183,22 @@ def test_nameless_species_with_a_malformed_count_is_refused_not_skipped(
     ):
         history.preview(choices())
     assert history.status() == {"status": "empty"}
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("radius_km", 5.9),
+        ("radius_km", True),
+        ("latitude", True),
+        ("longitude", False),
+    ],
+)
+def test_community_preview_rejects_boolean_and_fractional_radius(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    history = CommunityHistory(tmp_path)
+    bad = choices()
+    bad[field] = value
+    with pytest.raises(JournalError, match="whole radius"):
+        history.preview(bad)
