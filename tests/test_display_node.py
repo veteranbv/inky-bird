@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import signal
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -936,6 +937,41 @@ class DisplayNodeTests(unittest.TestCase):
         get_json.assert_not_called()
         # Callers tell "try again later" apart from a damaged catalog by type.
         self.assertIsInstance(raised.exception, BusyError)
+
+    def test_sigterm_during_panel_draw_is_deferred_until_state_is_written(self) -> None:
+        images = {1: b"plate-one"}
+        payload = catalog_payload(images)
+        delivered: list[int] = []
+
+        def outer_handler(signum: int, _frame: object) -> None:
+            delivered.append(signum)
+
+        def draw_and_signal(_path: Path, **_kwargs: object) -> tuple[int, int]:
+            signal.raise_signal(signal.SIGTERM)
+            # The outer handler must not run until draw and state commit finish.
+            self.assertEqual(delivered, [])
+            return (1600, 1200)
+
+        with TemporaryDirectory() as temporary:
+            state_dir = Path(temporary)
+            config = DisplayNodeConfig("http://controller.test", state_dir)
+            previous = signal.signal(signal.SIGTERM, outer_handler)
+            try:
+                with (
+                    patch("inky_bird_frame.display_node.get_json", return_value=payload),
+                    patch(
+                        "inky_bird_frame.display_node.get_bytes",
+                        side_effect=asset_response(images),
+                    ),
+                    patch("inky_bird_frame.display_node.show_on_inky", side_effect=draw_and_signal),
+                ):
+                    run_display_cycle(config)
+            finally:
+                signal.signal(signal.SIGTERM, previous)
+
+            self.assertEqual(delivered, [signal.SIGTERM])
+            state = _read_state(state_dir / "state.json")
+            self.assertEqual(state.last_sha256, hashlib.sha256(images[1]).hexdigest())
 
 
 if __name__ == "__main__":

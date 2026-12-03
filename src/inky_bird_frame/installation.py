@@ -169,6 +169,15 @@ def _systemd_literal(value: str) -> str:
     return value.replace("%", "%%")
 
 
+def _systemd_environment_file(path: Path) -> str:
+    # systemd parses EnvironmentFile= literally without stripping quotes, so a
+    # quoted path fails its absolute-path check and is silently ignored.
+    rendered = str(path)
+    if any(character.isspace() for character in rendered):
+        raise InstallationError("systemd EnvironmentFile paths cannot contain whitespace")
+    return _systemd_literal(rendered)
+
+
 def _systemd_quote(value: str) -> str:
     escaped = _systemd_literal(value).replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
@@ -500,7 +509,7 @@ def controller_systemd_units(
     )
     access_path = config_path.resolve().parent / "native-access.env"
     owner_environment = (
-        f"EnvironmentFile={_systemd_quote(str(access_path))}\n"
+        f"EnvironmentFile={_systemd_environment_file(access_path)}\n"
         if config.controller.oidc is not None and system is None
         else ""
     )

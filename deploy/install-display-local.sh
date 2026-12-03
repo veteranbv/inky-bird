@@ -324,7 +324,7 @@ make_temp_dir() {
 # Copy what building, and later reinstalling, a runtime needs from ${root}.
 stage_runtime_source() {
   local target=$1
-  rsync -a --delete "${root}/src/" "${target}/src/"
+  rsync -a --delete "${root}/src/" "${target}/src/" || return 1
   mkdir -p "${target}/deploy" "${target}/docs"
   install -m 0755 "${root}/deploy/install-display-local.sh" "${target}/deploy/"
   for file in pyproject.toml uv.lock README.md LICENSE docs/browser-access.md; do
@@ -622,8 +622,8 @@ for name, content in units.items():
     (unit_dir / name).write_text(content)
 PY
 
-if [ "${catalog_root}" != "${app_dir}" ]; then
-  rsync -a "${catalog_root}/catalog/" "${app_dir}/catalog/"
+if [ "${catalog_root}" != "${app_dir}" ] && [ -d "${catalog_root}/catalog" ]; then
+  rsync -a "${catalog_root}/catalog/" "${app_dir}/catalog/" || exit 1
 fi
 
 units_replaced=true
@@ -648,8 +648,8 @@ fi
 if [ "${run_initial_display}" = true ]; then
   "${sudo_command[@]}" systemctl start "${service_prefix}-display.service"
 fi
-systemctl is-enabled --quiet "${service_prefix}-display.timer"
-systemctl is-active --quiet "${service_prefix}-display.timer"
+systemctl is-enabled --quiet "${service_prefix}-display.timer" || exit 1
+systemctl is-active --quiet "${service_prefix}-display.timer" || exit 1
 
 installation_complete=true
 # Keep the previous runtime for rollback; nothing runs from anything older.
