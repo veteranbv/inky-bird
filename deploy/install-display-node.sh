@@ -63,7 +63,9 @@ remote_command() {
 remote_parent=${remote_app%/*}
 remote_parent=${remote_parent:-/}
 stage_prefix="${remote_parent%/}/.inky-bird-stage."
-source_kib=$(du -sk "${root}/src" "${root}/catalog" "${root}/deploy" \
+# Display nodes pull approved plates from the controller over HTTP, so do not
+# stage the public catalog directory onto the Pi.
+source_kib=$(du -sk "${root}/src" "${root}/deploy" \
   "${root}/docs/browser-access.md" "${root}/pyproject.toml" "${root}/uv.lock" \
   "${root}/README.md" "${root}/LICENSE" | awk '{sum += $1} END {printf "%.0f", sum}')
 # Cover the stage and a complete fresh managed copy, plus modest headroom.
@@ -151,7 +153,7 @@ if [ "$(cat "${reply_dir}/stage")" != "${remote_stage}" ]; then
   echo "Remote staging did not return a recognized private temporary directory." >&2
   exit 1
 fi
-remote_command mkdir -p "${remote_stage}/src" "${remote_stage}/catalog" \
+remote_command mkdir -p "${remote_stage}/src" \
   "${remote_stage}/deploy" "${remote_stage}/docs"
 # rsync parses -e itself: quotes group spaces, doubled quotes escape a quote,
 # and backslashes are literal (unlike Bash's %q output).
@@ -160,7 +162,6 @@ for argument in ssh "${ssh_options[@]}"; do
   rsync_shell+="\"${argument//\"/\"\"}\" "
 done
 rsync -a --delete -e "${rsync_shell}" "${root}/src/" "${remote}:${remote_stage}/src/"
-rsync -a -e "${rsync_shell}" "${root}/catalog/" "${remote}:${remote_stage}/catalog/"
 for file in pyproject.toml uv.lock README.md LICENSE docs/browser-access.md; do
   rsync -a -e "${rsync_shell}" "${root}/${file}" "${remote}:${remote_stage}/${file}"
 done

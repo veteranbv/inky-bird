@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from . import __version__, lock_wait
-from .catalog import read_json, rebuild_catalog_index, utc_now
+from .catalog import catalog_state_lock, read_json, rebuild_catalog_index, utc_now
 from .config import ControllerConfig
 from .errors import CatalogError
 from .http import write_json_atomic
@@ -625,7 +625,8 @@ def serve_catalog(config: ControllerConfig, *, app_config: AppConfig | None = No
             ) from exc
 
     config.catalog_dir.mkdir(parents=True, exist_ok=True)
-    rebuild_index_logging_failures(config.catalog_dir)
+    with catalog_state_lock(config.state_dir):
+        rebuild_index_logging_failures(config.catalog_dir)
 
     class _StoppableServer(uvicorn.Server):
         def handle_exit(self, sig: int, frame: FrameType | None) -> None:

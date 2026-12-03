@@ -867,8 +867,17 @@ def approve_candidate(
         raise CandidateApprovalError("Candidate did not pass automated quality review")
 
     slug = manifest.get("slug")
-    if not isinstance(slug, str) or not slug:
-        raise CandidateApprovalError("Candidate manifest has no slug")
+    if (
+        not isinstance(slug, str)
+        or not slug
+        or "/" in slug
+        or "\\" in slug
+        or slug in {".", ".."}
+        or source.name != f"{taxon_id}-{slug}"
+    ):
+        raise CandidateApprovalError(
+            f"Candidate manifest slug does not match pending directory: {source.name}"
+        )
     destination = catalog_dir / "species" / f"{taxon_id}-{slug}"
     existing_approval = find_taxon_directory(catalog_dir / "species", taxon_id)
     if existing_approval is None or existing_approval == destination:

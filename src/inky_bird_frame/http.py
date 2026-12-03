@@ -14,7 +14,7 @@ from http.client import HTTPConnection, HTTPException, HTTPMessage, HTTPResponse
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import monotonic
-from typing import IO, TYPE_CHECKING, cast
+from typing import IO, TYPE_CHECKING, Final, cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import (
@@ -187,6 +187,28 @@ def _checked_request(
     return Request(url, data=data, headers=dict(headers), method=method)
 
 
+_CROSS_ORIGIN_STRIPPED_HEADERS: Final = frozenset(
+    {
+        "authorization",
+        "cookie",
+        "proxy-authorization",
+        "x-api-key",
+        "x-ebirdapitoken",
+    }
+)
+
+
+def _effective_origin(url: str) -> tuple[str, str | None, int | None]:
+    parts = urlsplit(url)
+    port = parts.port
+    if port is None:
+        if parts.scheme == "https":
+            port = 443
+        elif parts.scheme == "http":
+            port = 80
+    return (parts.scheme, parts.hostname, port)
+
+
 class _HTTPOnlyRedirectHandler(HTTPRedirectHandler):
     # urllib otherwise follows redirects onto FTP, bypassing the scheme check.
     def redirect_request(
@@ -203,7 +225,17 @@ class _HTTPOnlyRedirectHandler(HTTPRedirectHandler):
             raise DataSourceError(f"Refusing redirect to non-HTTP URL scheme: {scheme or 'none'}")
         if urlsplit(req.full_url).scheme == "https" and scheme == "http":
             raise DataSourceError("Refusing HTTPS-to-HTTP redirect")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        redirected_request = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected_request is not None and _effective_origin(req.full_url) != _effective_origin(
+            newurl
+        ):
+            for name in list(redirected_request.headers):
+                if name.lower() in _CROSS_ORIGIN_STRIPPED_HEADERS:
+                    del redirected_request.headers[name]
+            for name in list(redirected_request.unredirected_hdrs):
+                if name.lower() in _CROSS_ORIGIN_STRIPPED_HEADERS:
+                    del redirected_request.unredirected_hdrs[name]
+        return redirected_request
 
 
 class _SameOriginRedirectHandler(_HTTPOnlyRedirectHandler):

@@ -120,8 +120,16 @@ class CommunityHistory:
                 date.fromisoformat(cast(str, choices[key])) for key in ("start_date", "end_date")
             )
             dates = DateRange(start, end)
-            lat, lon = (float(cast(str, choices[key])) for key in ("latitude", "longitude"))
-            radius = int(cast(str, choices["radius_km"]))
+            raw_lat, raw_lon = choices["latitude"], choices["longitude"]
+            raw_radius = choices["radius_km"]
+            if (
+                isinstance(raw_lat, bool)
+                or isinstance(raw_lon, bool)
+                or isinstance(raw_radius, (bool, float))
+            ):
+                raise ValueError("point")
+            lat, lon = float(cast(str, raw_lat)), float(cast(str, raw_lon))
+            radius = int(cast(str, raw_radius))
             if (
                 not all(isfinite(value) for value in (lat, lon))
                 or not -90 <= lat <= 90

@@ -414,7 +414,7 @@ share_copy() {
 # Copy what building, and later reinstalling, a runtime needs from ${root}.
 stage_runtime_source() {
   local target=$1
-  rsync -a --delete ${copy_options[@]+"${copy_options[@]}"} "${root}/src/" "${target}/src/"
+  rsync -a --delete ${copy_options[@]+"${copy_options[@]}"} "${root}/src/" "${target}/src/" || return 1
   share_copy "${target}/src"
   mkdir -p "${target}/deploy" "${target}/docs"
   install -m 0755 "${root}/deploy/install-controller-systemd.sh" "${target}/deploy/"
@@ -1347,7 +1347,7 @@ else
   # its own catalog from there.
   if [ "${catalog_root}" != "${app_dir}" ]; then
     contained "${app_dir}" "${app_dir}/catalog"
-    rsync -a --delete "${copy_options[@]}" "${catalog_root}/catalog/" "${app_dir}/catalog/"
+    rsync -a --delete "${copy_options[@]}" "${catalog_root}/catalog/" "${app_dir}/catalog/" || exit 1
     share_copy "${app_dir}/catalog"
   fi
   controller_program as_account "${new_runtime}/.venv/bin/python" - \
@@ -1450,27 +1450,27 @@ if [ -f "${unit_dir}/${service_prefix}-notifications.timer" ]; then
   admin systemctl restart "${service_prefix}-notifications.timer"
 fi
 
-systemctl is-enabled --quiet "${service_prefix}-controller.service"
-systemctl is-active --quiet "${service_prefix}-controller.service"
+systemctl is-enabled --quiet "${service_prefix}-controller.service" || exit 1
+systemctl is-active --quiet "${service_prefix}-controller.service" || exit 1
 if [ -f "${unit_dir}/${service_prefix}-refresh.timer" ]; then
-  systemctl is-enabled --quiet "${service_prefix}-refresh.timer"
-  systemctl is-active --quiet "${service_prefix}-refresh.timer"
+  systemctl is-enabled --quiet "${service_prefix}-refresh.timer" || exit 1
+  systemctl is-active --quiet "${service_prefix}-refresh.timer" || exit 1
 fi
 if [ -f "${unit_dir}/${service_prefix}-scheduler.service" ]; then
-  systemctl is-enabled --quiet "${service_prefix}-scheduler.service"
-  systemctl is-active --quiet "${service_prefix}-scheduler.service"
+  systemctl is-enabled --quiet "${service_prefix}-scheduler.service" || exit 1
+  systemctl is-active --quiet "${service_prefix}-scheduler.service" || exit 1
 fi
 if [ -f "${unit_dir}/${service_prefix}-generate.timer" ]; then
-  systemctl is-enabled --quiet "${service_prefix}-generate.timer"
-  systemctl is-active --quiet "${service_prefix}-generate.timer"
+  systemctl is-enabled --quiet "${service_prefix}-generate.timer" || exit 1
+  systemctl is-active --quiet "${service_prefix}-generate.timer" || exit 1
 fi
 if [ -f "${unit_dir}/${service_prefix}-catalog-publish.timer" ]; then
-  systemctl is-enabled --quiet "${service_prefix}-catalog-publish.timer"
-  systemctl is-active --quiet "${service_prefix}-catalog-publish.timer"
+  systemctl is-enabled --quiet "${service_prefix}-catalog-publish.timer" || exit 1
+  systemctl is-active --quiet "${service_prefix}-catalog-publish.timer" || exit 1
 fi
 if [ -f "${unit_dir}/${service_prefix}-notifications.timer" ]; then
-  systemctl is-enabled --quiet "${service_prefix}-notifications.timer"
-  systemctl is-active --quiet "${service_prefix}-notifications.timer"
+  systemctl is-enabled --quiet "${service_prefix}-notifications.timer" || exit 1
+  systemctl is-active --quiet "${service_prefix}-notifications.timer" || exit 1
 fi
 if [ -f "${unit_dir}/${service_prefix}-controller.service" ]; then
   check_new_serve

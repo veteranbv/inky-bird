@@ -73,7 +73,7 @@ def prepare_generated_plate(
     except ModuleNotFoundError as exc:
         raise MissingDependencyError("Pillow is required to prepare generated plates") from exc
 
-    if not source_path.is_file():
+    if source_path.is_symlink() or not source_path.is_file():
         raise GenerationError("The generated plate image was not written")
     try:
         with Image.open(source_path) as source:

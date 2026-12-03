@@ -314,14 +314,14 @@ if [ -n "${service_account}" ]; then
   done
   trap finish_system EXIT
   failures=()
-  # No writer is mid-write while its services stop.
+  # No writer is mid-write while its services stop. Request non-blocking stops
+  # first so a service that needs a writer lock during shutdown can finish
+  # cleanly after locks are released.
   hold_locks
   for name in refresh generate catalog-publish notifications controller scheduler; do
     for unit in "${service_prefix}-${name}.timer" "${service_prefix}-${name}.service"; do
       if [ -e "${unit_root}/${unit}" ]; then
-        if systemctl disable --now "${unit}"; then
-          echo "Stopped and disabled ${unit}."
-        else
+        if ! systemctl stop --no-block "${unit}"; then
           failures+=("${unit}")
         fi
       fi
@@ -337,6 +337,17 @@ if [ -n "${service_account}" ]; then
         break
       fi
       sleep "${poll_seconds}"
+    done
+  done
+  for name in refresh generate catalog-publish notifications controller scheduler; do
+    for unit in "${service_prefix}-${name}.timer" "${service_prefix}-${name}.service"; do
+      if [ -e "${unit_root}/${unit}" ]; then
+        if systemctl disable "${unit}"; then
+          echo "Stopped and disabled ${unit}."
+        else
+          failures+=("${unit}")
+        fi
+      fi
     done
   done
   if [ "${#failures[@]}" -eq 0 ] && ! account_processes_gone; then

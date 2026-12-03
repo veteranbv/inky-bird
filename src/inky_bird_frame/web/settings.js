@@ -617,6 +617,7 @@ async function birdBuddyAccount(ui, main, note, reopen) {
   section.append(terms, guests);
   const problem = el('p', '', 'error');
   problem.setAttribute('role', 'alert');
+  const confirmation = el('div');
   if (state.authenticated) {
     section.append(
       el('p', 'Saved login for ' + state.feeder.name),
@@ -658,15 +659,22 @@ async function birdBuddyAccount(ui, main, note, reopen) {
         )
           return;
         const control = event.currentTarget;
-        control.disabled = true;
-        try {
-          await api('/v1/owner/birdbuddy/logout', { confirm: true });
-          await reopen();
-        } catch (error) {
-          control.disabled = false;
-          if (error.code === 'sign_in_required') ui.showProblem(error);
-          else problem.textContent = error.message;
+        async function runLogout() {
+          control.disabled = true;
+          confirmation.replaceChildren();
+          problem.textContent = '';
+          try {
+            await api('/v1/owner/birdbuddy/logout', { confirm: true });
+            await reopen();
+          } catch (error) {
+            control.disabled = false;
+            if (error.code === 'sign_in_required') ui.showProblem(error);
+            else if (error.code === 'confirmation_required')
+              confirmIdentity(ui, confirmation, runLogout);
+            else problem.textContent = error.message;
+          }
         }
+        await runLogout();
       }),
     );
   } else
@@ -684,6 +692,7 @@ async function birdBuddyAccount(ui, main, note, reopen) {
         'Bird Buddy sign-in needs HTTPS, or a browser on the controller using its loopback address. Ordinary home-network HTTP cannot protect this guest password. The documented CLI login remains available.',
         'notice',
       ),
+      confirmation,
       problem,
     );
     main.append(section);
@@ -750,10 +759,10 @@ async function birdBuddyAccount(ui, main, note, reopen) {
     ),
     submit,
   );
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  async function runLogin() {
     if (!confirmed.checked) return;
     submit.disabled = true;
+    confirmation.replaceChildren();
     problem.textContent = '';
     try {
       const body = { confirm: true, email: email.value, password: password.value };
@@ -788,11 +797,17 @@ async function birdBuddyAccount(ui, main, note, reopen) {
       if (error.code === 'sign_in_required') {
         email.value = password.value = '';
         ui.showProblem(error);
-      } else problem.textContent = error.message;
+      } else if (error.code === 'confirmation_required')
+        confirmIdentity(ui, confirmation, runLogin);
+      else problem.textContent = error.message;
     } finally {
       submit.disabled = !confirmed.checked;
     }
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await runLogin();
   });
-  section.append(form, problem);
+  section.append(form, confirmation, problem);
   main.append(section);
 }
