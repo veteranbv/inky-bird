@@ -264,6 +264,7 @@ def test_local_display_installer_uses_configured_schedule_and_verifies_timer() -
     assert 'systemctl is-active --quiet "${service_prefix}-display.timer"' in script
     assert "noninteractive_sudo=${INKY_BIRD_NONINTERACTIVE_SUDO:-false}" in script
     assert "sudo_command+=(-n)" in script
+    assert 'if ! "${sudo_command[@]}" true; then' in script
     assert '"${sudo_command[@]}" systemctl daemon-reload' in script
 
 
@@ -273,6 +274,7 @@ def test_remote_display_installer_selects_noninteractive_sudo() -> None:
     ).read_text()
 
     assert "INKY_BIRD_NONINTERACTIVE_SUDO=true" in script
+    assert "-o IdentityAgent=none" in script
 
 
 def test_macos_controller_uninstaller_removes_agents_and_preserves_data() -> None:

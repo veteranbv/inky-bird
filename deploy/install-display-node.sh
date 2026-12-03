@@ -10,7 +10,7 @@ remote_config=${INKY_BIRD_DISPLAY_CONFIG_PATH:?Set INKY_BIRD_DISPLAY_CONFIG_PATH
 remote_venv=${INKY_BIRD_DISPLAY_VENV:?Set INKY_BIRD_DISPLAY_VENV to the remote Python environment}
 run_initial_display=${INKY_BIRD_RUN_INITIAL_DISPLAY:-false}
 remote="${display_user}@${display_host}"
-ssh_options=(-i "${ssh_key}" -o BatchMode=yes -o IdentitiesOnly=yes)
+ssh_options=(-i "${ssh_key}" -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none)
 
 if [ ! -f "${ssh_key}" ]; then
   quoted_ssh_key=$(printf '%q' "${ssh_key}")
