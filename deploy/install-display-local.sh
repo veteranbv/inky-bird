@@ -247,7 +247,7 @@ sudo_command=(sudo)
 case "${noninteractive_sudo}" in
   true)
     sudo_command+=(-n)
-    if ! "${sudo_command[@]}" -v; then
+    if ! "${sudo_command[@]}" true; then
       echo "Noninteractive administrator access is required before installing the display service. No changes made." >&2
       exit 1
     fi
