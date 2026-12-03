@@ -769,6 +769,7 @@ def _page(head: str, *, comments: list[dict[str, object]], next_page: bool) -> d
             "nodes": comments,
         },
         "reviews": connection,
+        "files": connection,
         "reviewThreads": {
             "pageInfo": {"hasNextPage": False},
             "nodes": [{"isResolved": True}, {"isResolved": False}],
