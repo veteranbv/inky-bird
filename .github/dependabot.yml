@@ -6,9 +6,10 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
-      python-dependencies:
-        patterns:
-          - "*"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -16,9 +17,10 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
-      github-actions:
-        patterns:
-          - "*"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "docker"
     directory: "/"

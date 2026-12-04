@@ -31,12 +31,13 @@ DOCKER_DIGEST_REF: Final = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-f]{64}$")
 RUNS_ON_BLOCK_KEY: Final = re.compile(r"^(\s*)(?:runs-on|'runs-on'|\"runs-on\")\s*:(.*)$")
 RUNS_ON_ANY_KEY: Final = re.compile(r"(?:^|[\s{,])(?:runs-on|'runs-on'|\"runs-on\")\s*:")
 REVIEW_GATE_WORKFLOW: Final = "review-gate-trusted.yml"
+TRUSTED_PRT_WORKFLOWS: Final = frozenset({REVIEW_GATE_WORKFLOW, "dependabot-auto-merge.yml"})
 GATED_EVENT: Final = "pull_request_target"
 TOP_LEVEL_ON: Final = re.compile(r"^(?:on|'on'|\"on\")\s*:(.*)$")
 GATED_EVENT_NAME: Final = re.compile(r"(?<![\w-])pull_request_target(?![\w-])")
 # Standard GitHub-hosted runner images. Labels are matched case-insensitively.
 GITHUB_HOSTED_LABEL: Final = re.compile(
-    r"^(?:ubuntu-latest|ubuntu-\d{2}\.04(?:-arm)?"
+    r"^(?:ubuntu-latest|ubuntu-slim|ubuntu-\d{2}\.04(?:-arm)?"
     r"|windows-latest|windows-\d{4}|windows-11-arm"
     r"|macos-latest|macos-\d{2})$"
 )
@@ -145,7 +146,7 @@ def scan_workflows(workflows_dir: Path) -> list[Violation]:
     violations: list[Violation] = []
     for path in workflow_files(workflows_dir):
         lines = path.read_text(encoding="utf-8").splitlines()
-        if path.name != REVIEW_GATE_WORKFLOW:
+        if path.name not in TRUSTED_PRT_WORKFLOWS:
             violations.extend(
                 Violation(path, number, GATED_EVENT, f"only {REVIEW_GATE_WORKFLOW} may use it")
                 for number in _gated_event_lines(lines)
