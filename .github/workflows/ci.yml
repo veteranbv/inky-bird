@@ -475,7 +475,7 @@ jobs:
             if [[ ! "$f" =~ ^(docs/.*\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md)$ ]]; then
               docs_only="false"
             fi
-            if [[ "$f" =~ ^(deploy/|tests/fake_bin/|tests/test_installer_matrix\.py|tests/test_installer_behaviour\.py|tests/test_deployment_scripts\.py|tests/test_installation\.py|src/inky_bird_frame/installation\.py|src/inky_bird_frame/upgrade_gates\.py|pyproject\.toml|uv\.lock|\.github/workflows/ci\.yml)$ ]]; then
+            if [[ "$f" =~ ^(deploy/.*|tests/fake_bin/.*|tests/test_installer_matrix\.py|tests/test_installer_behaviour\.py|tests/test_deployment_scripts\.py|tests/test_installation\.py|src/inky_bird_frame/installation\.py|src/inky_bird_frame/upgrade_gates\.py|pyproject\.toml|uv\.lock|\.github/workflows/ci\.yml)$ ]]; then
               installer="true"
             fi
             if [[ ! "$f" =~ ^(docs/.*\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md|catalog/species/|evals/) ]]; then
