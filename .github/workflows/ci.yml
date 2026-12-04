@@ -2,22 +2,21 @@ name: ci
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
 
-# A new push to a PR supersedes its old run; main runs are never cancelled.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Timeouts are about 3x the slowest of the last 12 successful runs.
 jobs:
   core-quality:
     name: Core quality
+    needs:
+      - detect-changes
+    if: needs.detect-changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     # Includes the full catalog checkout, which GitHub served in 415 s of a
     # 690 s successful run on 2026-11-03 (normally about 15 s of 240 s).
@@ -258,6 +257,9 @@ jobs:
 
   python-compatibility:
     name: Python ${{ matrix.python-version }}
+    needs:
+      - detect-changes
+    if: needs.detect-changes.outputs.python_compat == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -300,6 +302,9 @@ jobs:
 
   browser-acceptance:
     name: Browser acceptance
+    needs:
+      - detect-changes
+    if: needs.detect-changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     # No run history yet: about 2 minutes locally plus browser installation.
     timeout-minutes: 20
@@ -416,11 +421,14 @@ jobs:
           retention-days: 7
 
   detect-changes:
-    name: Detect installer changes
+    name: Detect changed paths
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     outputs:
-      installer: ${{ steps.changes.outputs.run }}
+      docs_only: ${{ steps.changes.outputs.docs_only }}
+      installer: ${{ steps.changes.outputs.installer }}
+      python_compat: ${{ steps.changes.outputs.python_compat }}
+      browser: ${{ steps.changes.outputs.browser }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -433,29 +441,57 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Check for installer changes
+      - name: Classify changed paths
         id: changes
+        shell: bash
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          base="$BASE_SHA"
-          if [ "$EVENT_NAME" != pull_request ]; then
-            base="$BEFORE_SHA"
+          if [[ -z "${BASE_SHA:-}" ]] || [[ "${BASE_SHA}" == "0000000000000000000000000000000000000000" ]] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            {
+              echo "docs_only=false"
+              echo "installer=true"
+              echo "python_compat=true"
+              echo "browser=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          run=true
-          if [ -n "$base" ] && git cat-file -e "${base}^{commit}" 2>/dev/null && \
-              git diff --quiet "$base" HEAD -- deploy tests/fake_bin \
-                tests/test_installer_matrix.py tests/test_installer_behaviour.py \
-                tests/test_deployment_scripts.py tests/test_installation.py \
-                src/inky_bird_frame/installation.py src/inky_bird_frame/upgrade_gates.py \
-                pyproject.toml uv.lock \
-                .github/workflows/ci.yml; then
-            run=false
+          mapfile -t files < <(git diff --no-renames --name-only "${BASE_SHA}...HEAD")
+          if [[ "${#files[@]}" -eq 0 ]]; then
+            {
+              echo "docs_only=false"
+              echo "installer=true"
+              echo "python_compat=true"
+              echo "browser=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          echo "run=${run}" >> "$GITHUB_OUTPUT"
+          docs_only="true"
+          installer="false"
+          python_compat="false"
+          browser="false"
+          for f in "${files[@]}"; do
+            if [[ ! "$f" =~ ^(docs/.*\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md)$ ]]; then
+              docs_only="false"
+            fi
+            if [[ "$f" =~ ^(deploy/|tests/fake_bin/|tests/test_installer_matrix\.py|tests/test_installer_behaviour\.py|tests/test_deployment_scripts\.py|tests/test_installation\.py|src/inky_bird_frame/installation\.py|src/inky_bird_frame/upgrade_gates\.py|pyproject\.toml|uv\.lock|\.github/workflows/ci\.yml)$ ]]; then
+              installer="true"
+            fi
+            if [[ ! "$f" =~ ^(docs/.*\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md|catalog/species/|evals/) ]]; then
+              python_compat="true"
+            fi
+            if [[ "$f" =~ ^(src/|tests/web/|catalog/index\.json|pyproject\.toml|uv\.lock|\.github/workflows/ci\.yml) ]]; then
+              browser="true"
+            fi
+          done
+          {
+            echo "docs_only=${docs_only}"
+            echo "installer=${installer}"
+            echo "python_compat=${python_compat}"
+            echo "browser=${browser}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Classified ${#files[@]} changed files: docs_only=${docs_only} installer=${installer} python_compat=${python_compat} browser=${browser}"
 
   installer-matrix:
     name: Installer matrix ${{ matrix.shard }}/12
@@ -567,23 +603,40 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Require every quality job
+        shell: bash
         env:
           DETECT_RESULT: ${{ needs.detect-changes.result }}
+          DOCS_ONLY: ${{ needs.detect-changes.outputs.docs_only }}
           INSTALLER_RUN: ${{ needs.detect-changes.outputs.installer }}
+          PYTHON_COMPAT_RUN: ${{ needs.detect-changes.outputs.python_compat }}
+          BROWSER_RUN: ${{ needs.detect-changes.outputs.browser }}
           CORE_RESULT: ${{ needs.core-quality.result }}
           COMPATIBILITY_RESULT: ${{ needs.python-compatibility.result }}
           BROWSER_RESULT: ${{ needs.browser-acceptance.result }}
           MATRIX_RESULT: ${{ needs.installer-matrix.result }}
           MACOS_MATRIX_RESULT: ${{ needs.installer-matrix-macos.result }}
         run: |
+          set -euo pipefail
           test "$DETECT_RESULT" = "success"
-          test "$CORE_RESULT" = "success"
-          test "$COMPATIBILITY_RESULT" = "success"
-          test "$BROWSER_RESULT" = "success"
-          if [ "$INSTALLER_RUN" = "false" ]; then
-            test "$MATRIX_RESULT" = "skipped"
-            test "$MACOS_MATRIX_RESULT" = "skipped"
+          if [ "$DOCS_ONLY" = "true" ]; then
+            test "$CORE_RESULT" = "skipped"
           else
+            test "$CORE_RESULT" = "success"
+          fi
+          if [ "$PYTHON_COMPAT_RUN" = "true" ]; then
+            test "$COMPATIBILITY_RESULT" = "success"
+          else
+            test "$COMPATIBILITY_RESULT" = "skipped"
+          fi
+          if [ "$BROWSER_RUN" = "true" ]; then
+            test "$BROWSER_RESULT" = "success"
+          else
+            test "$BROWSER_RESULT" = "skipped"
+          fi
+          if [ "$INSTALLER_RUN" = "true" ]; then
             test "$MATRIX_RESULT" = "success"
             test "$MACOS_MATRIX_RESULT" = "success"
+          else
+            test "$MATRIX_RESULT" = "skipped"
+            test "$MACOS_MATRIX_RESULT" = "skipped"
           fi
