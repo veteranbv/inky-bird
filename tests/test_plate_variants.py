@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -276,19 +277,23 @@ def test_static_app_files_revalidate_instead_of_downloading_again(tmp_path: Path
 def test_owner_page_preloads_every_module_it_imports() -> None:
     web = Path(__file__).parents[1] / "src/inky_bird_frame/web"
     page = (web / "index.html").read_text()
-    # Walk the whole import graph: a module imported only by another module
-    # still has to be preloaded, or the browser finds it one round trip late.
+    # A module imported only by another module still has to be preloaded, or the
+    # browser finds it one round trip late.
     imported: set[str] = set()
     waiting = ["/app/app.js"]
+    specifier = re.compile(r"""(?:from|import)\s+['"](/app/[\w-]+\.js)['"]""")
     while waiting:
         source = (web / waiting.pop().removeprefix("/app/")).read_text()
-        for line in source.splitlines():
-            if line.startswith("import ") and "'/app/" in line:
-                module = line.split("'")[1]
-                if module not in imported:
-                    imported.add(module)
-                    waiting.append(module)
-    assert {"/app/journal.js", "/app/frame-tools.js", "/app/work-status.js"} <= imported
+        for module in specifier.findall(source):
+            if module not in imported:
+                imported.add(module)
+                waiting.append(module)
+    assert {
+        "/app/journal.js",
+        "/app/collections.js",
+        "/app/frame-tools.js",
+        "/app/work-status.js",
+    } <= imported
     for module in imported:
         assert f'<link rel="modulepreload" href="{module}">' in page
         assert STATIC_PAGES[module] == module.removeprefix("/app/")
