@@ -279,6 +279,11 @@ def test_remote_display_installer_selects_noninteractive_sudo() -> None:
 
 def test_rsync_failure_is_not_installer_exit_3() -> None:
     """rsync exits 3 when it cannot select a file. Installer exit 3 means busy."""
+    keep_status = re.compile(
+        r"\|\|\s*\{\s*status=\$\?;\s*"
+        r'if\s+\[\s*"\$\{status\}"\s*-eq\s*3\s*\];\s*then\s+exit\s+1;\s*fi;\s*'
+        r'exit\s*"\$\{status\}";\s*\}'
+    )
     problems: list[str] = []
     for path in sorted((Path(__file__).resolve().parents[1] / "deploy").glob("*.sh")):
         command = ""
@@ -294,9 +299,13 @@ def test_rsync_failure_is_not_installer_exit_3() -> None:
             command = ""
             if re.search(r"\brsync\b", code) is None:
                 continue
-            if re.search(r"\|\|\s*(?:exit|return)\s+1\b", code):
+            if re.search(r"\|\|\s*(?:exit|return)\s+1\b", code) or keep_status.search(code):
                 continue
-            problems.append(f"{path.name}:{start}: end the rsync with `|| exit 1` or `|| return 1`")
+            problems.append(
+                f"{path.name}:{start}: end the rsync with `|| exit 1` or `|| return 1`, "
+                "or keep its status except 3: "
+                '|| { status=$?; if [ "${status}" -eq 3 ]; then exit 1; fi; exit "${status}"; }'
+            )
     assert not problems, "\n".join(problems)
 
 
