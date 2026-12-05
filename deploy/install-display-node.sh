@@ -161,12 +161,12 @@ rsync_shell=''
 for argument in ssh "${ssh_options[@]}"; do
   rsync_shell+="\"${argument//\"/\"\"}\" "
 done
-rsync -a --delete -e "${rsync_shell}" "${root}/src/" "${remote}:${remote_stage}/src/"
+rsync -a --delete -e "${rsync_shell}" "${root}/src/" "${remote}:${remote_stage}/src/" || exit 1
 for file in pyproject.toml uv.lock README.md LICENSE docs/browser-access.md; do
-  rsync -a -e "${rsync_shell}" "${root}/${file}" "${remote}:${remote_stage}/${file}"
+  rsync -a -e "${rsync_shell}" "${root}/${file}" "${remote}:${remote_stage}/${file}" || exit 1
 done
 rsync -a -e "${rsync_shell}" \
-  "${root}/deploy/install-display-local.sh" "${remote}:${remote_stage}/deploy/"
+  "${root}/deploy/install-display-local.sh" "${remote}:${remote_stage}/deploy/" || exit 1
 
 remote_command bash -s -- "${remote_stage}" \
   "${remote_app}" "${remote_config}" "${remote_venv}" "${run_initial_display}" <<'REMOTE'
