@@ -1,0 +1,156 @@
+{
+  "approved_at": "2026-12-06T01:55:08+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "2194414fb2e7b72b28a913a19f0be02119a910d93c1faa18eec51c392dd1276f"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "4f5aa50a1d1696e953ddd4f121448fb5f6bddfbdb0febea3f66a87a5971072b2"
+    }
+  },
+  "common_name": "American Woodcock",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T01:55:07+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Secretive and largely ground-dwelling; probes soft soil for earthworms and other invertebrates, sometimes walking with a rocking motion. Males give buzzy calls and perform spiraling aerial courtship displays around dawn and dusk.",
+    "common_name": "American Woodcock",
+    "family": "Scolopacidae",
+    "field_marks": [
+      "Plump, round body with a short neck and short tail",
+      "Very long, straight bill",
+      "Large dark eyes set high and far back on the head",
+      "Black crossbars across the crown",
+      "Mottled brown, black, buff, and gray upperparts",
+      "Warm orange-buff underparts with short pinkish legs"
+    ],
+    "habitat": "Moist young deciduous or mixed woods, wet thickets, brushy swamps, forest edges, old fields, and nearby clearings; nests on the ground in leaf litter or low, open cover.",
+    "measurements": {
+      "length": "Male: 25\u201328 cm (10\u201311 in); female: 27\u201331 cm (10.5\u201312 in)",
+      "weight": "Male: 116\u2013219 g (4\u20137.7 oz); female: 151\u2013279 g (5.3\u20139.9 oz)",
+      "wingspan": "Male and female: 42\u201348 cm (16.5\u201318.9 in)"
+    },
+    "palette": [
+      "mottled brown",
+      "buff",
+      "charcoal black",
+      "gray",
+      "orange-cinnamon"
+    ],
+    "scientific_name": "Scolopax minor",
+    "sources": [
+      {
+        "title": "American Woodcock | Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/american-woodcock"
+      },
+      {
+        "title": "Scolopax minor (American woodcock) | Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Scolopax_minor/"
+      }
+    ],
+    "taxon_id": 3936
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is identifiable as American Woodcock: a compact, plump body, large high-set rearward eye, very long straight bill, short neck and tail, short pinkish legs, warm orange-buff underparts, barred crown, and cryptically mottled upperparts agree with the reference photographs and direct source descriptions.",
+      "The primary specimen contains one head, one bill, one tail, two convincingly attached legs with feet, and a folded wing pair with the far-side wing naturally occluded by the side-on pose. No duplicated or detached anatomy appears on the specimen.",
+      "The bill study shows a coherent paired bill emerging from one base; its straight profile and proportions agree adequately with the clearest side-profile references. The detached head/bill and wing are clearly supplementary studies rather than extra birds or parts attached to the specimen.",
+      "The supplementary wing is recognizably broad and rounded, consistent with published descriptions and the species' compact flight anatomy.",
+      "The title, common name, scientific name, family, measurement text, habitat, behavior, field-mark list, palette labels, and diagram annotations are legible and internally coherent. No duplicated, omitted, substituted, or nonsensical wording was found.",
+      "Audubon's direct species page supports the plate's complete sex-specific measurement set: male 25\u201328 cm and 116\u2013219 g; female 27\u201331 cm and 151\u2013279 g; both sexes 42\u201348 cm wingspan. Cornell independently supports the combined 25\u201331 cm length, 116\u2013279 g weight, and 42\u201348 cm wingspan ranges.",
+      "The schematic ruler increases upward from 25 cm through 27 and 28 cm to 31 cm, uses matching inch equivalents, agrees with the stated sex-specific length ranges, and is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d The unlabeled intermediate ticks are harmless subdivisions.",
+      "Habitat and behavior text agrees with direct-source accounts of moist young woodland, thickets, fields and forest edges; ground nesting; earthworm probing; rocking locomotion; buzzy male calls; and aerial displays near dawn or dusk.",
+      "No place name, ZIP code, coordinates, map, or local-observation detail appears."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "American Woodcock Identification | All About Birds, Cornell Lab of Ornithology",
+        "url": "https://www.allaboutbirds.org/guide/American_Woodcock/id"
+      },
+      {
+        "title": "American Woodcock Life History | All About Birds, Cornell Lab of Ornithology",
+        "url": "https://www.allaboutbirds.org/guide/American_Woodcock/lifehistory"
+      },
+      {
+        "title": "American Woodcock | Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/american-woodcock"
+      },
+      {
+        "title": "Scolopax minor (American woodcock) | Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Scolopax_minor/"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Jason Hill, some rights reserved (CC BY)",
+      "filename": "01-80508213.jpg",
+      "height": 1365,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/80508213/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 50692417,
+      "observer": "hill_jasonm",
+      "photo_id": 80508213,
+      "sha256": "50eae59cd1ea24cfbd397cfdb4be3ed6936e513e0f0f4963d0361c35303fc846",
+      "source_url": "https://www.inaturalist.org/observations/50692417",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Jared Shorma, some rights reserved (CC BY)",
+      "filename": "02-257374422.jpeg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/257374422/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 149369601,
+      "observer": "blazeclaw",
+      "photo_id": 257374422,
+      "sha256": "d7079daa3908d6ef10c06349e32ae1b2cd7091c8b1e4d0026f586a681478fcbd",
+      "source_url": "https://www.inaturalist.org/observations/149369601",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Ryan Sorrells, some rights reserved (CC BY)",
+      "filename": "03-519439322.jpg",
+      "height": 1542,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/519439322/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 288829982,
+      "observer": "rynxs",
+      "photo_id": 519439322,
+      "sha256": "856ec5504681ac504e1f83c767703a4d4641894e35ce43bf72ba416b78f9ee9c",
+      "source_url": "https://www.inaturalist.org/observations/288829982",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Shiva Shenoy, some rights reserved (CC BY)",
+      "filename": "04-113257158.jpg",
+      "height": 1639,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/113257158/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 69753238,
+      "observer": "shivashenoy",
+      "photo_id": 113257158,
+      "sha256": "3803f49d29385f77e3169e12d2dfd9108b51dd467b7ad1780a3c242377f3bab3",
+      "source_url": "https://www.inaturalist.org/observations/69753238",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Scolopax minor",
+  "slug": "american-woodcock",
+  "status": "approved",
+  "taxon_id": 3936
+}
