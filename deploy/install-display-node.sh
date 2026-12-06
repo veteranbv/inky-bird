@@ -161,12 +161,17 @@ rsync_shell=''
 for argument in ssh "${ssh_options[@]}"; do
   rsync_shell+="\"${argument//\"/\"\"}\" "
 done
-rsync -a --delete -e "${rsync_shell}" "${root}/src/" "${remote}:${remote_stage}/src/"
+# rsync's own 3 would look like "a plate is still being made." Any other
+# rsync status, including a transfer failure, stays so the caller can see it.
+rsync -a --delete -e "${rsync_shell}" "${root}/src/" "${remote}:${remote_stage}/src/" \
+  || { status=$?; if [ "${status}" -eq 3 ]; then exit 1; fi; exit "${status}"; }
 for file in pyproject.toml uv.lock README.md LICENSE docs/browser-access.md; do
-  rsync -a -e "${rsync_shell}" "${root}/${file}" "${remote}:${remote_stage}/${file}"
+  rsync -a -e "${rsync_shell}" "${root}/${file}" "${remote}:${remote_stage}/${file}" \
+    || { status=$?; if [ "${status}" -eq 3 ]; then exit 1; fi; exit "${status}"; }
 done
 rsync -a -e "${rsync_shell}" \
-  "${root}/deploy/install-display-local.sh" "${remote}:${remote_stage}/deploy/"
+  "${root}/deploy/install-display-local.sh" "${remote}:${remote_stage}/deploy/" \
+  || { status=$?; if [ "${status}" -eq 3 ]; then exit 1; fi; exit "${status}"; }
 
 remote_command bash -s -- "${remote_stage}" \
   "${remote_app}" "${remote_config}" "${remote_venv}" "${run_initial_display}" <<'REMOTE'
