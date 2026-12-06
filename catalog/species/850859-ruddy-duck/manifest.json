@@ -1,0 +1,162 @@
+{
+  "approved_at": "2026-12-06T00:56:28+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "0c0fb00b850dba6ac2bf9388852f424a1f8ead3205fd1abadeb6d3b2ee76e436"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "eafb06d71327f2e04b3b45ab408b0958a53d5bdacca4a01acd4fe463332b47eb"
+    }
+  },
+  "common_name": "Ruddy Duck",
+  "generation": {
+    "attempt": 2,
+    "correction_source_sha256": "e21e7fd61023d0c842272cd16d421b0136fa7186c7849cc72c6956eb76bb0934",
+    "generated_at": "2026-12-06T00:56:28+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "A compact diving duck that forages mostly underwater, straining aquatic invertebrates and some plant material from mud. It spends most of its time on the water, often rests by day, and may raise its stiff tail during courtship or alert postures.",
+    "common_name": "Ruddy Duck",
+    "family": "Anatidae",
+    "field_marks": [
+      "Small, compact body with a thick neck and slightly peaked head",
+      "Stout, broad, scoop-shaped bill",
+      "Long, stiff tail often cocked upward",
+      "Breeding male has a blackish cap, bold white cheeks, chestnut body, and bright blue bill",
+      "Female, immature, and nonbreeding plumages are mostly gray-brown; females show a dusky stripe across the pale cheek",
+      "Upperwings appear solidly dark in flight"
+    ],
+    "habitat": "Breeds on freshwater or alkaline ponds, lakes, reservoirs, and marshes with dense emergent vegetation and open water. During migration and winter it also uses larger wetlands, ice-free lakes, sheltered brackish bays, coastal marshes, and estuaries.",
+    "measurements": {
+      "length": "35\u201343 cm (13.8\u201316.9 in), both sexes",
+      "weight": "300\u2013850 g (10.6\u201330.0 oz), both sexes",
+      "wingspan": "56\u201362 cm (22.1\u201324.4 in), both sexes"
+    },
+    "palette": [
+      "chestnut brown",
+      "blackish brown",
+      "bright white",
+      "sky blue",
+      "gray-brown"
+    ],
+    "scientific_name": "Oxyura jamaicensis",
+    "sources": [
+      {
+        "title": "Ruddy Duck Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Ruddy_Duck/id"
+      },
+      {
+        "title": "Ruddy Duck Life History \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Ruddy_Duck/lifehistory"
+      },
+      {
+        "title": "Ruddy Duck \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/ruddy-duck"
+      },
+      {
+        "title": "Ruddy duck \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Ruddy_duck"
+      }
+    ],
+    "taxon_id": 850859
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is a convincing breeding male Ruddy Duck: compact diving-duck form, thick neck, slightly peaked blackish head, bold white cheek patch, chestnut body, broad blue bill, and stiff raised tail agree with the reference photographs and direct identification sources.",
+      "The bill studies consistently show a broad, scoop-shaped profile with coherent upper- and lower-mandible geometry; neither head has a truncated, reversed, or materially exaggerated mandible.",
+      "The swimming pose convincingly conceals both legs and the far-side wing beneath the body and water. The visible near-side wing, tail, eye, and bill attach plausibly, with no duplicated, detached, or malformed anatomy on the primary specimen.",
+      "The detached wing is clearly a supplementary study and now presents a uniformly dark upperwing without the former broad chestnut covert region, matching the stated flight mark.",
+      "All visible headings, taxonomy, measurements, habitat, behavior, field marks, and palette labels are legible and match the proposed profile without spelling, number, duplication, or word-order errors.",
+      "The Cornell identification page directly supports the complete proposed measurement set for both sexes: 35\u201343 cm length, 300\u2013850 g weight, and 56\u201362 cm wingspan. Audubon independently supports the species identification and principal field marks while publishing a different compatible measurement set.",
+      "The ruler increases correctly from 35 cm at the bottom to 43 cm at the top, agrees with the printed length range and inch conversions, and is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d Interior ticks function as unlabeled subdivisions and create no contradiction.",
+      "The habitat and behavior text is consistent with direct Audubon and Animal Diversity Web accounts, including vegetated breeding wetlands, winter use of bays and estuaries, underwater foraging, mud-straining, and raised-tail display behavior.",
+      "No place name, observation locality, ZIP code, coordinates, or map appears on the plate.",
+      "The plate is well organized as a scientific field-journal composition, with one primary specimen and clearly separated supplementary wing and head studies."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Ruddy Duck Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Ruddy_duck/id"
+      },
+      {
+        "title": "Ruddy Duck \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/ruddy-duck"
+      },
+      {
+        "title": "Oxyura jamaicensis (ruddy duck) \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Oxyura_jamaicensis/"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Daniel Pineda Vera, some rights reserved (CC BY)",
+      "filename": "01-364941588.jpg",
+      "height": 1152,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/364941588/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 206341579,
+      "observer": "el_neotropico",
+      "photo_id": 364941588,
+      "sha256": "5f9d6abda7695e9ada412a935e5a38020bb330b27e14cfe33b591118e82f65a4",
+      "source_url": "https://www.inaturalist.org/observations/206341579",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "02-244130110.jpeg",
+      "height": 1200,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/244130110/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 142405044,
+      "observer": "buggybuddy",
+      "photo_id": 244130110,
+      "sha256": "396d1e77b4378a82e04e468f7e47c839b7de4567c3c715c86efefe02da660c6b",
+      "source_url": "https://www.inaturalist.org/observations/142405044",
+      "width": 1984
+    },
+    {
+      "attribution": "(c) Pam Hardy, some rights reserved (CC BY)",
+      "filename": "03-654120453.jpg",
+      "height": 1462,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/654120453/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 358561614,
+      "observer": "alove4feathers",
+      "photo_id": 654120453,
+      "sha256": "2f21b8e01d80ddc8c02453b7957809e6692f3d9ed582c841b41e9426c87b6b80",
+      "source_url": "https://www.inaturalist.org/observations/358561614",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "04-122317353.jpg",
+      "height": 1366,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/122317353/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 74810320,
+      "observer": "nathanael15",
+      "photo_id": 122317353,
+      "sha256": "8aaa40f3e144347a832f2ddcf814001f8aeeb43b3c34c9a7c854c3244bdf58a7",
+      "source_url": "https://www.inaturalist.org/observations/74810320",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Oxyura jamaicensis",
+  "slug": "ruddy-duck",
+  "status": "approved",
+  "taxon_id": 850859
+}

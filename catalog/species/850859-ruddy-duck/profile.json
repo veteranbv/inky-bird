@@ -1,0 +1,46 @@
+{
+  "behavior": "A compact diving duck that forages mostly underwater, straining aquatic invertebrates and some plant material from mud. It spends most of its time on the water, often rests by day, and may raise its stiff tail during courtship or alert postures.",
+  "common_name": "Ruddy Duck",
+  "family": "Anatidae",
+  "field_marks": [
+    "Small, compact body with a thick neck and slightly peaked head",
+    "Stout, broad, scoop-shaped bill",
+    "Long, stiff tail often cocked upward",
+    "Breeding male has a blackish cap, bold white cheeks, chestnut body, and bright blue bill",
+    "Female, immature, and nonbreeding plumages are mostly gray-brown; females show a dusky stripe across the pale cheek",
+    "Upperwings appear solidly dark in flight"
+  ],
+  "habitat": "Breeds on freshwater or alkaline ponds, lakes, reservoirs, and marshes with dense emergent vegetation and open water. During migration and winter it also uses larger wetlands, ice-free lakes, sheltered brackish bays, coastal marshes, and estuaries.",
+  "measurements": {
+    "length": "35\u201343 cm (13.8\u201316.9 in), both sexes",
+    "weight": "300\u2013850 g (10.6\u201330.0 oz), both sexes",
+    "wingspan": "56\u201362 cm (22.1\u201324.4 in), both sexes"
+  },
+  "palette": [
+    "chestnut brown",
+    "blackish brown",
+    "bright white",
+    "sky blue",
+    "gray-brown"
+  ],
+  "scientific_name": "Oxyura jamaicensis",
+  "sources": [
+    {
+      "title": "Ruddy Duck Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Ruddy_Duck/id"
+    },
+    {
+      "title": "Ruddy Duck Life History \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Ruddy_Duck/lifehistory"
+    },
+    {
+      "title": "Ruddy Duck \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/ruddy-duck"
+    },
+    {
+      "title": "Ruddy duck \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Ruddy_duck"
+    }
+  ],
+  "taxon_id": 850859
+}
