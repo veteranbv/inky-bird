@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T01:06:45+00:00",
+  "generated_at": "2026-12-06T01:14:15+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -1024,6 +1024,17 @@
       "scientific_name": "Corvus cornix",
       "slug": "hooded-crow",
       "taxon_id": 144757
+    },
+    {
+      "approved_at": "2026-12-06T01:14:15+00:00",
+      "common_name": "Hooded Merganser",
+      "display_path": "species/7109-hooded-merganser/display.png",
+      "display_sha256": "b72d63156dbe20a85024834bd40f8ce2d351eb3a99f3cf1928ccf9b36529df9f",
+      "portrait_path": "species/7109-hooded-merganser/portrait.png",
+      "portrait_sha256": "b9907ebd023b552c47fa7c6ff2bad4cb9ff413fa4f09f79cba9dd1164678192e",
+      "scientific_name": "Lophodytes cucullatus",
+      "slug": "hooded-merganser",
+      "taxon_id": 7109
     },
     {
       "approved_at": "2026-09-04T18:52:06+00:00",
