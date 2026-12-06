@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-05T03:29:15+00:00",
+  "generated_at": "2026-12-06T00:47:12+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -606,6 +606,17 @@
       "scientific_name": "Junco hyemalis",
       "slug": "dark-eyed-junco",
       "taxon_id": 10094
+    },
+    {
+      "approved_at": "2026-12-06T00:47:12+00:00",
+      "common_name": "Dickcissel",
+      "display_path": "species/10676-dickcissel/display.png",
+      "display_sha256": "26944c1823bc33374c3af98fc374522bd8bd8198cf95daeb050779600ab38ddd",
+      "portrait_path": "species/10676-dickcissel/portrait.png",
+      "portrait_sha256": "28ef744b1e72d60924044b90720b0ca8d71b0c27d5244880bb1162be34e77dd3",
+      "scientific_name": "Spiza americana",
+      "slug": "dickcissel",
+      "taxon_id": 10676
     },
     {
       "approved_at": "2026-08-01T19:27:44+00:00",

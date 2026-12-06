@@ -1,0 +1,162 @@
+{
+  "approved_at": "2026-12-06T00:47:12+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "26944c1823bc33374c3af98fc374522bd8bd8198cf95daeb050779600ab38ddd"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "28ef744b1e72d60924044b90720b0ca8d71b0c27d5244880bb1162be34e77dd3"
+    }
+  },
+  "common_name": "Dickcissel",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T00:47:12+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Forages on the ground and in low vegetation for seeds and insects; often perches conspicuously on stalks, shrubs, or fences to sing. Territorial during breeding, but highly social during migration and winter, when it forms large flocks.",
+    "common_name": "Dickcissel",
+    "family": "Cardinalidae",
+    "field_marks": [
+      "Compact, full-chested body with a relatively short tail",
+      "Large, thick, pale conical bill",
+      "Adult male has a yellow face and breast with a bold black throat V",
+      "Grayish head marked by a yellow eyebrow stripe",
+      "Warm reddish-brown shoulder patches on otherwise brown-and-gray wings",
+      "Female and immature plumage is subdued and streaky, with little or no black throat marking"
+    ],
+    "habitat": "Open, tall-grass environments such as prairies, meadows, hayfields, lightly grazed pastures, weedy fields, croplands, roadsides, and brush-edged grasslands.",
+    "measurements": {
+      "length": "14\u201316 cm (5.5\u20136.3 in), both sexes",
+      "weight": "25.6\u201338.4 g (0.9\u20131.4 oz), both sexes",
+      "wingspan": "24.8\u201326 cm (9.8\u201310.2 in), both sexes"
+    },
+    "palette": [
+      "golden yellow",
+      "warm chestnut brown",
+      "soft gray",
+      "buff white",
+      "black"
+    ],
+    "scientific_name": "Spiza americana",
+    "sources": [
+      {
+        "title": "Dickcissel Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Dickcissel/id"
+      },
+      {
+        "title": "Dickcissel Life History \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Dickcissel/lifehistory"
+      },
+      {
+        "title": "Dickcissel \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/dickcissel"
+      },
+      {
+        "title": "Dickcissel \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Spiza_americana"
+      }
+    ],
+    "taxon_id": 10676
+  },
+  "quality_review": {
+    "anatomy_accuracy": 5,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is an identifiable adult male Dickcissel with the compact, full-chested proportions, short tail, thick pale conical bill, gray head, yellow supercilium and face, yellow breast, black throat V, and reddish-brown shoulder patch confirmed by the direct sources and reference photographs.",
+      "The detached wing and head are clearly supplementary studies rather than additional specimens or parts attached to the primary bird. Both are anatomically coherent and consistent with the primary illustration.",
+      "The primary specimen has one head, one beak, one visible eye, one tail, two convincingly attached legs with intact perching feet, and an anatomically plausible pair of wings, with the far-side wing naturally occluded by the lateral pose.",
+      "Both depicted bills have consistent, plausible upper- and lower-mandible proportions. Neither has a truncated, reversed, exaggerated, or ambiguously joined tip.",
+      "The main wing is properly attached and folded; the supplementary spread-wing study has coherent feather layering and is not visually attached to the specimen. The tail and legs also have plausible attachment geometry.",
+      "The common name, scientific name, and family are correctly written as \u201cDickcissel,\u201d \u201cSpiza americana,\u201d and \u201cCardinalidae.\u201d",
+      "The printed length, wingspan, and weight values exactly reproduce the compatible All About Birds measurement set, including the both-sexes qualifier. Different rounded measurements on Audubon do not invalidate that directly supported set.",
+      "All habitat, behavior, and field-mark lines are complete, intelligible, correctly ordered, and consistent with the proposed profile and independently inspected sources.",
+      "The vertical length diagram increases correctly from 5.5 in (14 cm) at the bottom to 6.3 in (16 cm) at the top, matches the printed length range and units, and is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d Its unlabeled interior tick creates no contradiction.",
+      "The palette labels correspond to the illustrated diagnostic colors: golden yellow, warm chestnut brown, soft gray, buff white, and black.",
+      "No place name, ZIP code, coordinates, map, or local-observation detail appears in the candidate plate."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Dickcissel Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Dickcissel/id"
+      },
+      {
+        "title": "Dickcissel \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/dickcissel"
+      },
+      {
+        "title": "Dickcissel \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dickcissel"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "no rights reserved",
+      "filename": "01-95582487.jpg",
+      "height": 2048,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/95582487/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 59803649,
+      "observer": "kpmcfarland",
+      "photo_id": 95582487,
+      "sha256": "6b25f292bafc7c827454e41e3573a332167a76d383312846728495f4561071ff",
+      "source_url": "https://www.inaturalist.org/observations/59803649",
+      "width": 1365
+    },
+    {
+      "attribution": "(c) Richard Littauer, some rights reserved (CC BY)",
+      "filename": "02-106469337.jpg",
+      "height": 1370,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/106469337/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 66091414,
+      "observer": "richardlitt",
+      "photo_id": 106469337,
+      "sha256": "e25f5aef0239c8a1664d54e943e07a94b0d36a98f515e5453324726cf86c626e",
+      "source_url": "https://www.inaturalist.org/observations/66091414",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Dan Vickers, some rights reserved (CC BY)",
+      "filename": "03-433603058.jpg",
+      "height": 1800,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/433603058/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 243185901,
+      "observer": "kodiakgarden",
+      "photo_id": 433603058,
+      "sha256": "4860df1ca567ee3feff54512dfd1df6026ccec14acaea8f90814257927a37e80",
+      "source_url": "https://www.inaturalist.org/observations/243185901",
+      "width": 1800
+    },
+    {
+      "attribution": "(c) Sydney Dragon, some rights reserved (CC BY)",
+      "filename": "04-75110599.jpg",
+      "height": 2048,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/75110599/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 47358372,
+      "observer": "sydneydragon",
+      "photo_id": 75110599,
+      "sha256": "42b6f97beb927d72d15897c48175f001184ef41b6a5ba46695735c06e43e6316",
+      "source_url": "https://www.inaturalist.org/observations/47358372",
+      "width": 1536
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Spiza americana",
+  "slug": "dickcissel",
+  "status": "approved",
+  "taxon_id": 10676
+}
