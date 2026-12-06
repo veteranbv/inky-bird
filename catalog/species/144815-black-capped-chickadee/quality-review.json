@@ -1,0 +1,32 @@
+{
+  "anatomy_accuracy": 5,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is a convincing Black-capped Chickadee with the diagnostic black cap and bib, white cheeks, soft-gray upperparts, pale-edged wings, whitish underparts, buff flanks, short dark bill, rounded body, and long narrow gray tail.",
+    "The primary specimen has one head, one bill, one tail, two plausibly attached legs with intact grasping feet, and a complete near-side wing; the far-side wing is naturally concealed by the side-profile pose.",
+    "The detached spread-wing and head studies are clearly supplementary, remain separate from the primary specimen, and show credible feather and bill anatomy consistent with the reference photographs.",
+    "All visible identity and measurement text matches a directly supported published set: length 12\u201315 cm (4.7\u20135.9 in), wingspan 16\u201321 cm (6.3\u20138.3 in), and weight 9\u201314 g (0.3\u20130.5 oz), all labeled for both sexes.",
+    "The ruler is internally consistent: 4.7 in (12 cm) is the lower endpoint, 5.9 in (15 cm) is the upper endpoint, and it is explicitly labeled schematic and not to scale.",
+    "The habitat, behavior, field-mark, taxonomy, and palette text is legible and consistent with the verified species account. The prior misspelling has been corrected to \u201cNonmigratory.\u201d",
+    "No place name, ZIP code, coordinates, map, or local-observation detail appears."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Black-capped Chickadee Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Black-capped_Chickadee/id"
+    },
+    {
+      "title": "Black-capped Chickadee \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/black-capped-chickadee"
+    },
+    {
+      "title": "Black-capped chickadee \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Black-capped_chickadee"
+    }
+  ]
+}

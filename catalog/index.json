@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:02:26+00:00",
+  "generated_at": "2026-12-06T02:12:39+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -232,6 +232,17 @@
       "scientific_name": "Pluvialis squatarola",
       "slug": "black-bellied-plover",
       "taxon_id": 4892
+    },
+    {
+      "approved_at": "2026-12-06T02:12:39+00:00",
+      "common_name": "Black-capped Chickadee",
+      "display_path": "species/144815-black-capped-chickadee/display.png",
+      "display_sha256": "7f3b10aba31deae0b338e58bab06060910c205bad76441a8d0fe68af9fc57cd5",
+      "portrait_path": "species/144815-black-capped-chickadee/portrait.png",
+      "portrait_sha256": "7b837710644f27ae6fe451f8c5d6094106481dbe2477104d4b31aadd5beac58d",
+      "scientific_name": "Poecile atricapillus",
+      "slug": "black-capped-chickadee",
+      "taxon_id": 144815
     },
     {
       "approved_at": "2026-08-02T19:02:47+00:00",
