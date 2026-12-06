@@ -1,0 +1,35 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is a convincing breeding male Ruddy Duck: compact diving-duck form, thick neck, slightly peaked blackish head, bold white cheek patch, chestnut body, broad blue bill, and stiff raised tail agree with the reference photographs and direct identification sources.",
+    "The bill studies consistently show a broad, scoop-shaped profile with coherent upper- and lower-mandible geometry; neither head has a truncated, reversed, or materially exaggerated mandible.",
+    "The swimming pose convincingly conceals both legs and the far-side wing beneath the body and water. The visible near-side wing, tail, eye, and bill attach plausibly, with no duplicated, detached, or malformed anatomy on the primary specimen.",
+    "The detached wing is clearly a supplementary study and now presents a uniformly dark upperwing without the former broad chestnut covert region, matching the stated flight mark.",
+    "All visible headings, taxonomy, measurements, habitat, behavior, field marks, and palette labels are legible and match the proposed profile without spelling, number, duplication, or word-order errors.",
+    "The Cornell identification page directly supports the complete proposed measurement set for both sexes: 35\u201343 cm length, 300\u2013850 g weight, and 56\u201362 cm wingspan. Audubon independently supports the species identification and principal field marks while publishing a different compatible measurement set.",
+    "The ruler increases correctly from 35 cm at the bottom to 43 cm at the top, agrees with the printed length range and inch conversions, and is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d Interior ticks function as unlabeled subdivisions and create no contradiction.",
+    "The habitat and behavior text is consistent with direct Audubon and Animal Diversity Web accounts, including vegetated breeding wetlands, winter use of bays and estuaries, underwater foraging, mud-straining, and raised-tail display behavior.",
+    "No place name, observation locality, ZIP code, coordinates, or map appears on the plate.",
+    "The plate is well organized as a scientific field-journal composition, with one primary specimen and clearly separated supplementary wing and head studies."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Ruddy Duck Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Ruddy_duck/id"
+    },
+    {
+      "title": "Ruddy Duck \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/ruddy-duck"
+    },
+    {
+      "title": "Oxyura jamaicensis (ruddy duck) \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Oxyura_jamaicensis/"
+    }
+  ]
+}

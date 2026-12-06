@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T00:47:12+00:00",
+  "generated_at": "2026-12-06T00:56:28+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -1684,6 +1684,17 @@
       "scientific_name": "Archilochus colubris",
       "slug": "ruby-throated-hummingbird",
       "taxon_id": 6432
+    },
+    {
+      "approved_at": "2026-12-06T00:56:28+00:00",
+      "common_name": "Ruddy Duck",
+      "display_path": "species/850859-ruddy-duck/display.png",
+      "display_sha256": "0c0fb00b850dba6ac2bf9388852f424a1f8ead3205fd1abadeb6d3b2ee76e436",
+      "portrait_path": "species/850859-ruddy-duck/portrait.png",
+      "portrait_sha256": "eafb06d71327f2e04b3b45ab408b0958a53d5bdacca4a01acd4fe463332b47eb",
+      "scientific_name": "Oxyura jamaicensis",
+      "slug": "ruddy-duck",
+      "taxon_id": 850859
     },
     {
       "approved_at": "2026-11-04T19:35:36+00:00",
