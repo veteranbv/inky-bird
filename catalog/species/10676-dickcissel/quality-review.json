@@ -1,0 +1,36 @@
+{
+  "anatomy_accuracy": 5,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is an identifiable adult male Dickcissel with the compact, full-chested proportions, short tail, thick pale conical bill, gray head, yellow supercilium and face, yellow breast, black throat V, and reddish-brown shoulder patch confirmed by the direct sources and reference photographs.",
+    "The detached wing and head are clearly supplementary studies rather than additional specimens or parts attached to the primary bird. Both are anatomically coherent and consistent with the primary illustration.",
+    "The primary specimen has one head, one beak, one visible eye, one tail, two convincingly attached legs with intact perching feet, and an anatomically plausible pair of wings, with the far-side wing naturally occluded by the lateral pose.",
+    "Both depicted bills have consistent, plausible upper- and lower-mandible proportions. Neither has a truncated, reversed, exaggerated, or ambiguously joined tip.",
+    "The main wing is properly attached and folded; the supplementary spread-wing study has coherent feather layering and is not visually attached to the specimen. The tail and legs also have plausible attachment geometry.",
+    "The common name, scientific name, and family are correctly written as \u201cDickcissel,\u201d \u201cSpiza americana,\u201d and \u201cCardinalidae.\u201d",
+    "The printed length, wingspan, and weight values exactly reproduce the compatible All About Birds measurement set, including the both-sexes qualifier. Different rounded measurements on Audubon do not invalidate that directly supported set.",
+    "All habitat, behavior, and field-mark lines are complete, intelligible, correctly ordered, and consistent with the proposed profile and independently inspected sources.",
+    "The vertical length diagram increases correctly from 5.5 in (14 cm) at the bottom to 6.3 in (16 cm) at the top, matches the printed length range and units, and is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d Its unlabeled interior tick creates no contradiction.",
+    "The palette labels correspond to the illustrated diagnostic colors: golden yellow, warm chestnut brown, soft gray, buff white, and black.",
+    "No place name, ZIP code, coordinates, map, or local-observation detail appears in the candidate plate."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Dickcissel Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Dickcissel/id"
+    },
+    {
+      "title": "Dickcissel \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/dickcissel"
+    },
+    {
+      "title": "Dickcissel \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Dickcissel"
+    }
+  ]
+}
