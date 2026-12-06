@@ -3825,7 +3825,10 @@ def test_generate_failures_notify_terminal_errors_and_defer_transient_ones() -> 
     item = degrade.call_args.kwargs
     assert item["title"] == "Some bird generations are retrying"
     assert item["body"] == "2 species failed and were deferred without blocking the queue."
-    assert [call.kwargs["key"] for call in recover.call_args_list] == ["generation-cycle"]
+    assert [call.kwargs["key"] for call in recover.call_args_list] == [
+        "codex-auth",
+        "generation-cycle",
+    ]
 
 
 def test_each_approved_plate_of_a_bird_is_announced() -> None:

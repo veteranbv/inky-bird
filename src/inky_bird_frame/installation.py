@@ -14,12 +14,14 @@ import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 from xml.parsers.expat import ExpatError
 
 from .birdbuddy import birdbuddy_status
+from .codex_runner import read_codex_auth_failure
 from .config import AppConfig, DiscoveryProvider, load_config, parse_config_bytes
 from .errors import ConfigurationError, InkyBirdFrameError, InstallationError
 from .http import get_json, write_bytes_atomic
@@ -856,7 +858,7 @@ def _executable_check(path: Path) -> DiagnosticCheck:
     )
 
 
-def _codex_auth_check(path: Path) -> DiagnosticCheck:
+def _codex_auth_check(path: Path, *, state_dir: Path | None = None) -> DiagnosticCheck:
     environment = os.environ.copy()
     environment["PATH"] = controller_executable_path(path)
     result = _run([str(path), "login", "status"], environment=environment)
@@ -868,6 +870,28 @@ def _codex_auth_check(path: Path) -> DiagnosticCheck:
             detail=output or "codex login status failed",
             remediation="Run codex login, or codex login --device-auth on a headless controller.",
         )
+    if state_dir is not None:
+        recorded_failure = read_codex_auth_failure(state_dir)
+        if recorded_failure is not None:
+            failed_at, detail = recorded_failure
+            auth_refreshed = False
+            auth_file = Path.home() / ".codex" / "auth.json"
+            try:
+                if auth_file.is_file():
+                    auth_mtime = datetime.fromtimestamp(auth_file.stat().st_mtime, tz=UTC)
+                    auth_refreshed = auth_mtime > failed_at
+            except OSError:
+                auth_refreshed = False
+            if not auth_refreshed:
+                return _fail(
+                    "codex_auth",
+                    "Codex CLI authentication failed on the last generation run",
+                    detail=f"{detail} (recorded at {failed_at.isoformat()})",
+                    remediation=(
+                        "Re-authenticate the controller account with "
+                        "`codex login --device-auth`. Do not copy auth.json from another account."
+                    ),
+                )
     if "ChatGPT" in output:
         return _pass("codex_auth", "Codex CLI is authenticated with ChatGPT")
     return _warn(
@@ -1251,7 +1275,12 @@ def doctor(role: InstallationRole, config_path: Path) -> DoctorReport:
         if config.controller.generation_enabled:
             checks.append(_executable_check(config.controller.codex_path))
             if config.controller.codex_path.is_file():
-                checks.append(_codex_auth_check(config.controller.codex_path))
+                checks.append(
+                    _codex_auth_check(
+                        config.controller.codex_path,
+                        state_dir=config.controller.state_dir,
+                    )
+                )
         else:
             checks.append(_pass("generation", "Generation is off; Codex is not required"))
         if DiscoveryProvider.BIRDBUDDY in config.discovery.sources:
