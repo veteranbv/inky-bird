@@ -1,0 +1,46 @@
+{
+  "behavior": "A buoyant, social diving duck, often gathered in flocks. It dives and swims underwater for shellfish and other aquatic invertebrates; males give clear, descending whistles.",
+  "common_name": "Black Scoter",
+  "family": "Anatidae",
+  "field_marks": [
+    "Adult male entirely velvety black",
+    "Male has a bulbous pumpkin-orange knob at the bill base",
+    "Female is dark brown with pale cheeks and a sharply defined dark cap",
+    "Small, fairly straight bill on a rounded head",
+    "Wings lack white patches",
+    "Short, pointed tail often held slightly raised"
+  ],
+  "habitat": "Breeds beside shallow lakes and wetlands in boreal forest and tundra. During migration it uses large lakes and rivers; outside the breeding season, flocks favor shallow coastal waters, bays, and exposed shorelines rich in shellfish.",
+  "measurements": {
+    "length": "Adult male: 43\u201349 cm (16.9\u201319.3 in)",
+    "weight": "Adult male: 862\u20131,100 g (30.4\u201338.8 oz)",
+    "wingspan": "Adult male: 70\u201372 cm (27.6\u201328.4 in)"
+  },
+  "palette": [
+    "velvety black",
+    "pumpkin orange",
+    "dark chocolate brown",
+    "pale buff",
+    "slate gray"
+  ],
+  "scientific_name": "Melanitta americana",
+  "sources": [
+    {
+      "title": "Black Scoter Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Black_Scoter/id"
+    },
+    {
+      "title": "Black Scoter Life History \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Black_Scoter/lifehistory"
+    },
+    {
+      "title": "Black Scoter \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/black-scoter"
+    },
+    {
+      "title": "Black scoter \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Black_scoter"
+    }
+  ],
+  "taxon_id": 144220
+}

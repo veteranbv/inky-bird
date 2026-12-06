@@ -1,0 +1,41 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "Species identity is correct: the primary specimen depicts an adult male Black Scoter with an entirely black body, rounded head, compact sea-duck proportions, and the diagnostic bright orange basal bill knob.",
+    "The scientific name Melanitta americana and family Anatidae are correct.",
+    "All printed measurement values and qualifiers exactly match the directly supported Cornell measurement set for an adult male: length 43\u201349 cm, wingspan 70\u201372 cm, and weight 862\u20131,100 g, with correct imperial conversions.",
+    "The vertical length diagram is internally consistent: 16.9 in (43 cm) is the lower endpoint, 19.3 in (49 cm) is the upper endpoint, and values increase from bottom to top. It is explicitly labeled schematic and not to scale.",
+    "Every field-mark line agrees with the proposed profile and direct identification sources: velvety-black adult male, bulbous orange basal knob, dark-brown female with pale cheeks and sharply defined cap, fairly straight bill and rounded head, wings without white patches, and a short pointed tail often held raised.",
+    "The habitat and behavior paragraphs accurately reproduce the proposed text and are compatible with direct Cornell and Audubon accounts of breeding habitat, migration waters, shallow coastal winter habitat, flocking, diving, aquatic-invertebrate feeding, buoyant posture, and whistled male calls.",
+    "The main bird's bill structure is consistent with the attached side-profile references: both mandibles follow coherent base-to-tip contours, and the upper mandible projects beyond the lower without appearing truncated, reversed, or ambiguously co-terminal.",
+    "The detached head study independently preserves the same bill proportions and diagnostic knob; the detached wing study shows coherent dark flight feathers and correctly lacks a white wing patch.",
+    "The primary specimen has one head, one bill, one tail, and a convincing pair of wings, with the far wing naturally concealed by the side-on swimming pose. Legs and feet are naturally submerged and show no visible malformed or duplicated anatomy.",
+    "The eye is present and appropriately dark brown. Plumage, head shape, tail carriage, and bill coloration closely match the licensed reference photographs.",
+    "The plate contains no place name, ZIP code, coordinates, map, or local-observation detail.",
+    "All visible headings, labels, measurements, prose lines, palette captions, and diagram annotations are legible and free of material spelling, duplication, omission, substitution, number, unit, or word-order errors."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Black Scoter Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Black_Scoter/id"
+    },
+    {
+      "title": "Black Scoter Life History \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Black_Scoter/lifehistory"
+    },
+    {
+      "title": "Black Scoter \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/black-scoter"
+    },
+    {
+      "title": "Black scoter \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Black_scoter"
+    }
+  ]
+}

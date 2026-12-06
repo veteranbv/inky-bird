@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T01:55:08+00:00",
+  "generated_at": "2026-12-06T02:02:26+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -177,6 +177,17 @@
       "scientific_name": "Megaceryle alcyon",
       "slug": "belted-kingfisher",
       "taxon_id": 2548
+    },
+    {
+      "approved_at": "2026-12-06T02:02:26+00:00",
+      "common_name": "Black Scoter",
+      "display_path": "species/144220-black-scoter/display.png",
+      "display_sha256": "77584d466d70095c6cc17012f14c1fb3f453ed0c23a178eac25faa0b57c9f325",
+      "portrait_path": "species/144220-black-scoter/portrait.png",
+      "portrait_sha256": "1fea324bf3d925f34a7cce7fba65fcd634bf7e7bee8e353350e54ef9597b9967",
+      "scientific_name": "Melanitta americana",
+      "slug": "black-scoter",
+      "taxon_id": 144220
     },
     {
       "approved_at": "2026-08-03T10:30:59+00:00",
