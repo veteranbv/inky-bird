@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+from argparse import Namespace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -186,6 +186,7 @@ def test_doctor_codex_auth_check_fails_on_recorded_auth_error_until_relogin(
 
     failed_at = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
     record_codex_auth_failure(state_dir, "Codex authentication failed", now=failed_at)
+    monkeypatch.delenv("CODEX_HOME", raising=False)
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
 
     status_ok = CommandResult(0, "Logged in using ChatGPT", "")
@@ -200,6 +201,44 @@ def test_doctor_codex_auth_check_fails_on_recorded_auth_error_until_relogin(
     with patch("inky_bird_frame.installation._run", return_value=status_ok):
         recovered_check = _codex_auth_check(codex, state_dir=state_dir)
     assert recovered_check.status is CheckStatus.PASS
+
+
+def test_doctor_codex_auth_check_honors_codex_home(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    codex = _stub_executable(tmp_path, "exit 0")
+    state_dir = tmp_path / "state"
+    state_dir.mkdir()
+    default_home = tmp_path / "default-home"
+    default_auth = default_home / ".codex" / "auth.json"
+    default_auth.parent.mkdir(parents=True)
+    default_auth.write_text('{"auth_mode": "chatgpt"}')
+    custom_codex_home = tmp_path / "custom-codex-home"
+    custom_auth = custom_codex_home / "auth.json"
+    custom_auth.parent.mkdir(parents=True)
+    custom_auth.write_text('{"auth_mode": "chatgpt"}')
+
+    failed_at = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
+    old_ts = (failed_at - timedelta(hours=1)).timestamp()
+    new_ts = (failed_at + timedelta(minutes=5)).timestamp()
+    os.utime(default_auth, (new_ts, new_ts))
+    os.utime(custom_auth, (old_ts, old_ts))
+
+    record_codex_auth_failure(state_dir, "Codex authentication failed", now=failed_at)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: default_home))
+    monkeypatch.setenv("CODEX_HOME", str(custom_codex_home))
+
+    status_ok = CommandResult(0, "Logged in using ChatGPT", "")
+    # An update to ~/.codex/auth.json must NOT clear a failure when CODEX_HOME points elsewhere.
+    with patch("inky_bird_frame.installation._run", return_value=status_ok):
+        still_failed = _codex_auth_check(codex, state_dir=state_dir)
+    assert still_failed.status is CheckStatus.FAIL
+
+    # Updating $CODEX_HOME/auth.json clears the failure.
+    os.utime(custom_auth, (new_ts, new_ts))
+    with patch("inky_bird_frame.installation._run", return_value=status_ok):
+        recovered = _codex_auth_check(codex, state_dir=state_dir)
+    assert recovered.status is CheckStatus.PASS
 
 
 def test_generation_cycle_circuit_breaks_on_codex_auth_without_burning_retries(
@@ -285,7 +324,7 @@ def test_generate_command_immediately_alerts_and_recovers_on_codex_auth(
 ) -> None:
     config_path = _write_config(tmp_path)
     config = load_config(config_path)
-    args = SimpleNamespace(config=config_path)
+    args = Namespace(config=config_path)
 
     auth_fail_result = {
         "generated": [],

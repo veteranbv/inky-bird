@@ -875,7 +875,11 @@ def _codex_auth_check(path: Path, *, state_dir: Path | None = None) -> Diagnosti
         if recorded_failure is not None:
             failed_at, detail = recorded_failure
             auth_refreshed = False
-            auth_file = Path.home() / ".codex" / "auth.json"
+            codex_home_env = os.environ.get("CODEX_HOME", "").strip()
+            codex_home = (
+                Path(codex_home_env).expanduser() if codex_home_env else Path.home() / ".codex"
+            )
+            auth_file = codex_home / "auth.json"
             try:
                 if auth_file.is_file():
                     auth_mtime = datetime.fromtimestamp(auth_file.stat().st_mtime, tz=UTC)
