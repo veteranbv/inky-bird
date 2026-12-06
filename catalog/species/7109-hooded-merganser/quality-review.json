@@ -1,0 +1,35 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is an identifiable breeding male Hooded Merganser, matching the reference photographs in its large fan-shaped crest, enclosed white crest patch, yellow eye, black head, white breast, black-and-white shoulder pattern, chestnut flanks, narrow dark bill, and elongated tail.",
+    "The swimming specimen has one head, one bill, one visible eye, one tail, and a convincing folded near-side wing; the far wing and rear-set legs and feet are naturally concealed by the side-on swimming pose and water rather than visibly malformed or absent.",
+    "Both depicted bills have coherent upper and lower mandibles extending from a shared base to slender tips. Their slight terminal projection is consistent between the primary bird and detached head study and is not exaggerated, reversed, or truncated.",
+    "The detached wing is clearly presented as a supplementary study and has a plausible shoulder end, coverts, secondaries, primaries, and limited white inner-wing markings consistent with the reference flight photographs. It does not appear attached to the primary specimen.",
+    "The common name, scientific name, family, three measurement ranges, habitat paragraph, behavior paragraph, six field-mark lines, and five palette labels are legible and agree with the proposed profile. No duplicated, omitted, substituted, or nonsensical wording was found.",
+    "The proposed measurement set is directly supported by Cornell: length 15.8\u201319.3 in (40\u201349 cm), weight 16.0\u201331.0 oz (453\u2013879 g), and wingspan 23.6\u201326.0 in (60\u201366 cm), all qualified for both sexes.",
+    "The vertical body-length diagram is internally consistent: 15.8 in (40 cm) is at the bottom, 19.3 in (49 cm) is at the top, values increase upward, the endpoints match the published range, and \u201cSCHEMATIC \u2014 NOT TO SCALE\u201d prevents it from representing the printed bird\u2019s physical size.",
+    "Direct sources independently support Anatidae classification; the long narrow serrated bill; male white fan-shaped crest bordered by black and bright yellow iris; female or immature gray-brown coloration with a warm cinnamon crest; white underparts and chestnut flanks; relatively long rounded tail and narrow wings; diving by foot propulsion; sight-based feeding; rapid wingbeats; cavity or nest-box nesting; and raised-crest courtship.",
+    "The habitat and behavior statements are materially compatible with direct sources describing forested freshwater wetlands, winter use of protected fresh or brackish coastal waters, feeding on fish, crayfish or other crustaceans and aquatic insects, and nesting in tree cavities or artificial boxes.",
+    "The plate contains no place name, ZIP code, coordinates, map, or local-observation detail."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Hooded Merganser Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Hooded_merganser/id"
+    },
+    {
+      "title": "Hooded Merganser \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/hooded-merganser"
+    },
+    {
+      "title": "Lophodytes cucullatus \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Lophodytes_cucullatus/"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "behavior": "A foot-propelled diving duck that hunts by sight underwater, grasping fish, crayfish, aquatic insects, and other prey with its slender serrated bill. It flies with rapid, shallow wingbeats and nests in tree cavities or nest boxes near water; males raise and spread the crest during courtship.",
+  "common_name": "Hooded Merganser",
+  "family": "Anatidae",
+  "field_marks": [
+    "Large, collapsible fan-shaped crest in both sexes",
+    "Breeding male has a black head with a bold white crest patch and bright yellow eye",
+    "Breeding male shows a white breast, black-and-white shoulder pattern, and rich chestnut flanks",
+    "Female and immature are gray-brown with a warm cinnamon, shaggy crest",
+    "Long, narrow, dark, serrated bill",
+    "Relatively long, rounded tail and narrow wings"
+  ],
+  "habitat": "Forested ponds, lakes, swamps, slow rivers, and other shallow freshwater wetlands; also sheltered brackish bays, estuaries, and tidal creeks outside the breeding season.",
+  "measurements": {
+    "length": "Both sexes: 15.8\u201319.3 in (40\u201349 cm)",
+    "weight": "Both sexes: 16.0\u201331.0 oz (453\u2013879 g)",
+    "wingspan": "Both sexes: 23.6\u201326.0 in (60\u201366 cm)"
+  },
+  "palette": [
+    "black",
+    "white",
+    "chestnut brown",
+    "cinnamon brown",
+    "slate gray"
+  ],
+  "scientific_name": "Lophodytes cucullatus",
+  "sources": [
+    {
+      "title": "Hooded Merganser Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Hooded_Merganser/id"
+    },
+    {
+      "title": "Hooded Merganser \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/hooded-merganser"
+    },
+    {
+      "title": "Hooded merganser \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Hooded_merganser"
+    }
+  ],
+  "taxon_id": 7109
+}
