@@ -1,0 +1,155 @@
+{
+  "approved_at": "2026-12-06T01:23:23+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "271b75dc3dc73a327ff27e36dfdb7e072636f0e0ad3a4b3a199a492d5e4b8aff"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "bb1c041f267830e7e4392548c1af50a7aec9c1c4abbbd22df22502e7e736eee2"
+    }
+  },
+  "common_name": "Gadwall",
+  "generation": {
+    "attempt": 2,
+    "correction_source_sha256": "e735aa343344cb03c99b1e8c3990a3c094f667bcef16f309dd9521eb36f1cfdb",
+    "generated_at": "2026-12-06T01:23:23+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "A social, migratory dabbling duck that feeds while swimming, chiefly by skimming the surface, submerging its head, or tipping tail-up; it occasionally dives and may steal food from coots and diving ducks. Diet is dominated by aquatic vegetation, supplemented by invertebrates.",
+    "common_name": "Gadwall",
+    "family": "Anatidae",
+    "field_marks": [
+      "Large, fairly square head with a steep forehead",
+      "Relatively narrow bill; dark in males and orange-edged in females",
+      "Male finely patterned gray-brown with a brown head and black rear",
+      "Female mottled brown and buff with a dark eye",
+      "White secondary wing patch in both sexes, conspicuous in flight",
+      "Short, dark, rounded to wedge-shaped tail"
+    ],
+    "habitat": "Open, well-vegetated wetlands, including freshwater or alkaline lakes, ponds, marshes, reservoirs, streams, brackish marshes, and estuaries; breeding sites typically include dense emergent vegetation and nearby grassy uplands for nesting.",
+    "measurements": {
+      "length": "48\u201357 cm (18.9\u201322.4 in)",
+      "weight": "550 g\u20131.3 kg (19.4\u201345.9 oz)",
+      "wingspan": "79\u201391 cm (2 ft 7 in\u20133 ft)"
+    },
+    "palette": [
+      "slate gray",
+      "warm brown",
+      "chestnut",
+      "black",
+      "white"
+    ],
+    "scientific_name": "Mareca strepera",
+    "sources": [
+      {
+        "title": "Gadwall \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/gadwall"
+      },
+      {
+        "title": "Anas strepera (gadwall) \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Anas_strepera/"
+      },
+      {
+        "title": "Gadwall \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Mareca_strepera"
+      }
+    ],
+    "taxon_id": 558439
+  },
+  "quality_review": {
+    "anatomy_accuracy": 5,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is a convincing adult male Gadwall with a brown, steep-fronted head; narrow dark bill; finely vermiculated gray-brown body; chestnut wing coverts; black rear; short dark tail; and white secondary patch.",
+      "Both side-view bills now have natural, essentially aligned mandible tips and consistent proportions, matching the clearest attached profile references; the earlier pointed underbite and truncated upper mandible are no longer visible.",
+      "The primary specimen has one head, one bill, one tail, and anatomically plausible paired wings; its legs and feet are naturally concealed beneath the water in the swimming pose. The detached head and wing are clearly supplementary studies.",
+      "The detached wing is coherent and shows the diagnostic white secondary patch with surrounding dark flight feathers.",
+      "All displayed taxonomy, measurements, habitat, behavior, field marks, palette labels, and unit conversions are legible and consistent with the proposed profile and the directly supporting Audubon measurement set.",
+      "The schematic body-length scale increases correctly from 48 cm at the bottom to 57 cm at the top, uses matching inch conversions, and is explicitly labeled not to scale.",
+      "No place name, map, coordinates, ZIP code, or local-observation detail appears."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Gadwall \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/gadwall"
+      },
+      {
+        "title": "Anas strepera (gadwall) \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Anas_strepera/"
+      },
+      {
+        "title": "Gadwall \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Gadwall"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "no rights reserved",
+      "filename": "01-104221698.jpg",
+      "height": 1381,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/104221698/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 64789751,
+      "observer": "meganralph",
+      "photo_id": 104221698,
+      "sha256": "1219d7d77788f0e8af51b8248b0ac977653d6d5437a84076253fc7789df8eee9",
+      "source_url": "https://www.inaturalist.org/observations/64789751",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) \u0412\u0430\u043b\u0435\u0440\u0438\u044f \u041a\u043e\u0432\u0430\u043b\u0435\u0432\u0430, some rights reserved (CC BY)",
+      "filename": "02-629535020.jpg",
+      "height": 1365,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/629535020/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 345435820,
+      "observer": "valerkov",
+      "photo_id": 629535020,
+      "sha256": "bebac0fc41e61584a023e108109d04d7e572e18d349b5e74bcaddbbe3ddcda08",
+      "source_url": "https://www.inaturalist.org/observations/345435820",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-760402697.jpg",
+      "height": 1992,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/760402697/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 413177517,
+      "observer": "ben142",
+      "photo_id": 760402697,
+      "sha256": "20a1b8c9157b6343a55d5d5758a5e0c8b18967e285f567e7a830bcae39b46d18",
+      "source_url": "https://www.inaturalist.org/observations/413177517",
+      "width": 2000
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "04-465778475.jpeg",
+      "height": 1365,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/465778475/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 259468779,
+      "observer": "chrismcv",
+      "photo_id": 465778475,
+      "sha256": "05cb378789f61b74d822262eedeb2f0d510be3eef38ce277764e002b531b38e7",
+      "source_url": "https://www.inaturalist.org/observations/259468779",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Mareca strepera",
+  "slug": "gadwall",
+  "status": "approved",
+  "taxon_id": 558439
+}

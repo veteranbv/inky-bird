@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T01:14:15+00:00",
+  "generated_at": "2026-12-06T01:23:23+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -848,6 +848,17 @@
       "scientific_name": "Corvus ossifragus",
       "slug": "fish-crow",
       "taxon_id": 8001
+    },
+    {
+      "approved_at": "2026-12-06T01:23:23+00:00",
+      "common_name": "Gadwall",
+      "display_path": "species/558439-gadwall/display.png",
+      "display_sha256": "271b75dc3dc73a327ff27e36dfdb7e072636f0e0ad3a4b3a199a492d5e4b8aff",
+      "portrait_path": "species/558439-gadwall/portrait.png",
+      "portrait_sha256": "bb1c041f267830e7e4392548c1af50a7aec9c1c4abbbd22df22502e7e736eee2",
+      "scientific_name": "Mareca strepera",
+      "slug": "gadwall",
+      "taxon_id": 558439
     },
     {
       "approved_at": "2026-10-14T18:30:21+00:00",
