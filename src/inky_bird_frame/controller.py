@@ -2656,15 +2656,25 @@ def generate_candidate(
     references = load_or_fetch_references(config, species)
     reference_root = state_dir / "references" / str(species.taxon_id)
     reference_paths = [reference_root / reference.filename for reference in references]
-    runner = (
-        CodexRunner(config.controller.codex_path, workspace)
-        if config.controller.codex_model is None
-        else CodexRunner(
+    if any(
+        value is not None
+        for value in (
+            config.controller.codex_model,
+            config.controller.codex_profile_model,
+            config.controller.codex_generation_model,
+            config.controller.codex_review_model,
+        )
+    ):
+        runner = CodexRunner(
             config.controller.codex_path,
             workspace,
             model=config.controller.codex_model,
+            profile_model=config.controller.codex_profile_model,
+            generation_model=config.controller.codex_generation_model,
+            review_model=config.controller.codex_review_model,
         )
-    )
+    else:
+        runner = CodexRunner(config.controller.codex_path, workspace)
     work_parent = state_dir / "work"
     work_parent.mkdir(parents=True, exist_ok=True)
     # The image tool copies its bitmap from inside Codex, so that one output
@@ -2715,7 +2725,9 @@ def generate_candidate(
                     "started_at": utc_now(),
                     "prompt_version": PROMPT_VERSION,
                     "generator": "Codex subscription / built-in gpt-image-2",
-                    "requested_model": config.controller.codex_model,
+                    "requested_model": (
+                        config.controller.codex_generation_model or config.controller.codex_model
+                    ),
                     "has_correction_source": correction_source is not None,
                     "carried_invariant_count": len(carried_invariants),
                 }

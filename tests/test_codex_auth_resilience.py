@@ -410,3 +410,50 @@ def test_prune_old_run_logs_keeps_recent_and_prunes_stale(tmp_path: Path) -> Non
     assert removed == 3
     remaining = sorted(p.name for p in runs.iterdir())
     assert remaining == sorted([*recent_names, "custom-keep"])
+
+
+def test_codex_runner_disables_mcp_servers_and_routes_per_stage_models(tmp_path: Path) -> None:
+    stub = _stub_executable(tmp_path, "exit 0")
+    runner = CodexRunner(
+        stub,
+        tmp_path,
+        model="gpt-6.2-sol",
+        profile_model="gpt-6.1-terra",
+        generation_model="gpt-6.2-sol",
+        review_model="gpt-6.1-terra",
+    )
+    prof_cmd = runner._base_command(writable=False, search=True, model=runner.profile_model)
+    gen_cmd = runner._base_command(writable=True, model=runner.generation_model)
+    rev_cmd = runner._base_command(writable=False, search=True, model=runner.review_model)
+    fallback_cmd = runner._base_command(writable=False)
+
+    for cmd in (prof_cmd, gen_cmd, rev_cmd, fallback_cmd):
+        idx = cmd.index("-c")
+        assert cmd[idx + 1] == "mcp_servers={}"
+
+    assert prof_cmd[prof_cmd.index("--model") + 1] == "gpt-6.1-terra"
+    assert gen_cmd[gen_cmd.index("--model") + 1] == "gpt-6.2-sol"
+    assert rev_cmd[rev_cmd.index("--model") + 1] == "gpt-6.1-terra"
+    assert fallback_cmd[fallback_cmd.index("--model") + 1] == "gpt-6.2-sol"
+
+
+def test_config_loads_optional_stage_models(tmp_path: Path) -> None:
+    codex = _stub_executable(tmp_path, "exit 0")
+    (tmp_path / "workspace").mkdir(exist_ok=True)
+    cfg_path = tmp_path / "config.toml"
+    cfg_path.write_text(
+        CONFIG_TEMPLATE.format(codex=codex).replace(
+            'bind_host = "0.0.0.0"',
+            'codex_model = "gpt-6.2-sol"\n'
+            'codex_profile_model = "gpt-6.1-terra"\n'
+            'codex_review_model = "gpt-6.1-terra"\n'
+            'bind_host = "0.0.0.0"',
+        )
+    )
+    cfg_path.chmod(0o600)
+    cfg = load_config(cfg_path)
+    assert cfg.controller.codex_model == "gpt-6.2-sol"
+    assert cfg.controller.codex_profile_model == "gpt-6.1-terra"
+    assert cfg.controller.codex_generation_model is None
+    assert cfg.controller.codex_review_model == "gpt-6.1-terra"
+    assert not cfg.unknown_keys

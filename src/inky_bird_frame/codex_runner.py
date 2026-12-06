@@ -472,15 +472,27 @@ class CodexRunner:
         timeout_seconds: int = 1200,
         *,
         model: str | None = None,
+        profile_model: str | None = None,
+        generation_model: str | None = None,
+        review_model: str | None = None,
     ) -> None:
         self.executable = executable
         self.workspace = workspace.resolve()
         self.timeout_seconds = timeout_seconds
         self.model = model
+        self.profile_model = profile_model
+        self.generation_model = generation_model
+        self.review_model = review_model
         if not self.executable.is_file():
             raise GenerationError(f"Codex executable not found: {self.executable}")
 
-    def _base_command(self, *, writable: bool, search: bool = False) -> list[str]:
+    def _base_command(
+        self,
+        *,
+        writable: bool,
+        search: bool = False,
+        model: str | None = None,
+    ) -> list[str]:
         command = [str(self.executable)]
         if search:
             command.append("--search")
@@ -489,12 +501,15 @@ class CodexRunner:
                 "exec",
                 "--ephemeral",
                 "--skip-git-repo-check",
+                "-c",
+                "mcp_servers={}",
                 "--sandbox",
                 "workspace-write" if writable else "read-only",
             ]
         )
-        if self.model is not None:
-            command.extend(["--model", self.model])
+        selected_model = model if model is not None else self.model
+        if selected_model is not None:
+            command.extend(["--model", selected_model])
         return command
 
     def _run(
@@ -594,6 +609,7 @@ class CodexRunner:
         log_path: Path,
         *,
         search: bool,
+        model: str | None = None,
     ) -> object:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -605,7 +621,7 @@ class CodexRunner:
         with TemporaryDirectory(dir=output_path.parent) as temporary:
             schema_path = Path(temporary) / "schema.json"
             schema_path.write_text(json.dumps(schema, indent=2, sort_keys=True))
-            command = self._base_command(writable=False, search=search)
+            command = self._base_command(writable=False, search=search, model=model)
             for image in images:
                 command.extend(["--image", str(image.resolve())])
             command.extend(["--output-schema", str(schema_path), "-o", str(output_path), "-"])
@@ -648,6 +664,7 @@ class CodexRunner:
             output_path,
             log_path,
             search=True,
+            model=self.profile_model,
         )
         profile = parse_species_profile(raw, allowed_domains)
         if (
@@ -672,7 +689,7 @@ class CodexRunner:
         invariant_findings: tuple[str, ...] = (),
     ) -> Path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        command = self._base_command(writable=True)
+        command = self._base_command(writable=True, model=self.generation_model)
         if correction_source_path is not None:
             command.extend(["--image", str(correction_source_path.resolve())])
         for image in reference_paths:
@@ -724,6 +741,7 @@ class CodexRunner:
             output_path,
             log_path,
             search=True,
+            model=self.review_model,
         )
         return _parse_review(
             raw,

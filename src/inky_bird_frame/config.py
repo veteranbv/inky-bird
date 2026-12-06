@@ -132,6 +132,9 @@ class ControllerConfig:
     references_per_species: int
     generations_per_cycle: int
     max_generation_attempts: int
+    codex_profile_model: str | None = None
+    codex_generation_model: str | None = None
+    codex_review_model: str | None = None
     max_species_attempts_per_cycle: int = 5
     retry_initial_minutes: int = 30
     retry_max_minutes: int = 1440
@@ -271,6 +274,9 @@ KNOWN_CONFIG_KEYS: dict[str, frozenset[str]] = {
             "state_dir",
             "codex_path",
             "codex_model",
+            "codex_profile_model",
+            "codex_generation_model",
+            "codex_review_model",
             "bind_host",
             "port",
             "references_per_species",
@@ -1104,6 +1110,15 @@ def parse_config(raw: object, *, path: Path, load_secrets: bool = True) -> AppCo
             state_dir=_path(_string(controller, "state_dir"), base_dir),
             codex_path=_executable_path(_string(controller, "codex_path"), base_dir),
             codex_model=_optional_string(controller, "codex_model", default="") or None,
+            codex_profile_model=(
+                _optional_string(controller, "codex_profile_model", default="") or None
+            ),
+            codex_generation_model=(
+                _optional_string(controller, "codex_generation_model", default="") or None
+            ),
+            codex_review_model=(
+                _optional_string(controller, "codex_review_model", default="") or None
+            ),
             bind_host=_string(controller, "bind_host"),
             port=_integer(controller, "port", maximum=65535),
             references_per_species=_integer(controller, "references_per_species"),
