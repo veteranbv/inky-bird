@@ -1,0 +1,42 @@
+{
+  "behavior": "An expert swimmer and diver that captures fish and aquatic invertebrates underwater. It can regulate buoyancy and sink quietly until little more than the head remains visible; it builds floating vegetation nests and is seldom seen in flight.",
+  "common_name": "Pied-billed Grebe",
+  "family": "Podicipedidae",
+  "field_marks": [
+    "Compact, chunky body with a large, blocky head",
+    "Short, deep, thick-based bill",
+    "Breeding adults have a pale bill crossed by a black vertical band",
+    "Dark crown and nape with a black throat in breeding plumage",
+    "Brown upperparts and warmer tawny-brown underparts",
+    "Tail extremely short and usually inconspicuous"
+  ],
+  "habitat": "Quiet ponds, marshes, lakes, sluggish rivers, and estuaries with fresh to slightly brackish water; breeding sites typically have dense emergent or aquatic vegetation, while larger open waters may be used outside the breeding season.",
+  "measurements": {
+    "length": "30\u201338 cm (11.8\u201315.0 in), both sexes",
+    "weight": "253\u2013568 g (8.9\u201320.0 oz), both sexes",
+    "wingspan": "45\u201362 cm (17.7\u201324.4 in), both sexes"
+  },
+  "palette": [
+    "dark brown",
+    "tawny brown",
+    "charcoal black",
+    "silvery white",
+    "yellow-brown"
+  ],
+  "scientific_name": "Podilymbus podiceps",
+  "sources": [
+    {
+      "title": "Pied-billed Grebe Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Pied-billed_Grebe/id"
+    },
+    {
+      "title": "Podilymbus podiceps \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Podilymbus_podiceps/"
+    },
+    {
+      "title": "Pied-billed grebe \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Pied-billed_grebe"
+    }
+  ],
+  "taxon_id": 4246
+}
