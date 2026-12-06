@@ -66,7 +66,13 @@ state_dir = "var/controller"
 codex_path = "codex"
 # Optional: pin profile research, image generation, and review to a tested Codex
 # model instead of inheriting the machine-wide Codex default.
-# codex_model = "gpt-5.6-sol"
+# codex_model = "gpt-6.2-sol"
+# Optional per-stage model overrides (each falls back to codex_model, or the
+# Codex CLI default when unset). For example, route a vision-strong model to
+# research/profile and visual quality review:
+# codex_profile_model = "gpt-6.1-terra"
+# codex_generation_model = "gpt-6.2-sol"
+# codex_review_model = "gpt-6.1-terra"
 bind_host = "0.0.0.0"
 port = 8793
 # Cross-origin browser access is disabled by default. List the exact HTTP or HTTPS origins

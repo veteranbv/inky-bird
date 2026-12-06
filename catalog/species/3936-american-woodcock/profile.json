@@ -1,0 +1,38 @@
+{
+  "behavior": "Secretive and largely ground-dwelling; probes soft soil for earthworms and other invertebrates, sometimes walking with a rocking motion. Males give buzzy calls and perform spiraling aerial courtship displays around dawn and dusk.",
+  "common_name": "American Woodcock",
+  "family": "Scolopacidae",
+  "field_marks": [
+    "Plump, round body with a short neck and short tail",
+    "Very long, straight bill",
+    "Large dark eyes set high and far back on the head",
+    "Black crossbars across the crown",
+    "Mottled brown, black, buff, and gray upperparts",
+    "Warm orange-buff underparts with short pinkish legs"
+  ],
+  "habitat": "Moist young deciduous or mixed woods, wet thickets, brushy swamps, forest edges, old fields, and nearby clearings; nests on the ground in leaf litter or low, open cover.",
+  "measurements": {
+    "length": "Male: 25\u201328 cm (10\u201311 in); female: 27\u201331 cm (10.5\u201312 in)",
+    "weight": "Male: 116\u2013219 g (4\u20137.7 oz); female: 151\u2013279 g (5.3\u20139.9 oz)",
+    "wingspan": "Male and female: 42\u201348 cm (16.5\u201318.9 in)"
+  },
+  "palette": [
+    "mottled brown",
+    "buff",
+    "charcoal black",
+    "gray",
+    "orange-cinnamon"
+  ],
+  "scientific_name": "Scolopax minor",
+  "sources": [
+    {
+      "title": "American Woodcock | Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/american-woodcock"
+    },
+    {
+      "title": "Scolopax minor (American woodcock) | Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Scolopax_minor/"
+    }
+  ],
+  "taxon_id": 3936
+}

@@ -65,6 +65,18 @@ class GenerationError(InkyBirdFrameError):
     """Raised when Codex cannot produce or validate an artifact."""
 
 
+class CodexAuthError(GenerationError):
+    """Raised when Codex CLI fails due to expired, revoked, or missing authentication."""
+
+
+class CodexQuotaError(GenerationError):
+    """Raised when Codex CLI fails due to an account usage or rate limit."""
+
+    def __init__(self, message: str, *, retry_at: datetime | None = None) -> None:
+        super().__init__(message)
+        self.retry_at = retry_at
+
+
 class ResearchLimitError(GenerationError):
     """Raised when durable research capacity is unavailable until a known time."""
 

@@ -1,0 +1,32 @@
+{
+  "anatomy_accuracy": 5,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is a convincing adult male Gadwall with a brown, steep-fronted head; narrow dark bill; finely vermiculated gray-brown body; chestnut wing coverts; black rear; short dark tail; and white secondary patch.",
+    "Both side-view bills now have natural, essentially aligned mandible tips and consistent proportions, matching the clearest attached profile references; the earlier pointed underbite and truncated upper mandible are no longer visible.",
+    "The primary specimen has one head, one bill, one tail, and anatomically plausible paired wings; its legs and feet are naturally concealed beneath the water in the swimming pose. The detached head and wing are clearly supplementary studies.",
+    "The detached wing is coherent and shows the diagnostic white secondary patch with surrounding dark flight feathers.",
+    "All displayed taxonomy, measurements, habitat, behavior, field marks, palette labels, and unit conversions are legible and consistent with the proposed profile and the directly supporting Audubon measurement set.",
+    "The schematic body-length scale increases correctly from 48 cm at the bottom to 57 cm at the top, uses matching inch conversions, and is explicitly labeled not to scale.",
+    "No place name, map, coordinates, ZIP code, or local-observation detail appears."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Gadwall \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/gadwall"
+    },
+    {
+      "title": "Anas strepera (gadwall) \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Anas_strepera/"
+    },
+    {
+      "title": "Gadwall \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Gadwall"
+    }
+  ]
+}

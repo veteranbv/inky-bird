@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-05T03:29:15+00:00",
+  "generated_at": "2026-12-06T02:20:03+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -102,6 +102,17 @@
       "taxon_id": 12727
     },
     {
+      "approved_at": "2026-12-06T01:55:08+00:00",
+      "common_name": "American Woodcock",
+      "display_path": "species/3936-american-woodcock/display.png",
+      "display_sha256": "2194414fb2e7b72b28a913a19f0be02119a910d93c1faa18eec51c392dd1276f",
+      "portrait_path": "species/3936-american-woodcock/portrait.png",
+      "portrait_sha256": "4f5aa50a1d1696e953ddd4f121448fb5f6bddfbdb0febea3f66a87a5971072b2",
+      "scientific_name": "Scolopax minor",
+      "slug": "american-woodcock",
+      "taxon_id": 3936
+    },
+    {
       "approved_at": "2026-07-30T20:13:16+00:00",
       "common_name": "Bald Eagle",
       "display_path": "species/5305-bald-eagle/display.png",
@@ -168,6 +179,17 @@
       "taxon_id": 2548
     },
     {
+      "approved_at": "2026-12-06T02:02:26+00:00",
+      "common_name": "Black Scoter",
+      "display_path": "species/144220-black-scoter/display.png",
+      "display_sha256": "77584d466d70095c6cc17012f14c1fb3f453ed0c23a178eac25faa0b57c9f325",
+      "portrait_path": "species/144220-black-scoter/portrait.png",
+      "portrait_sha256": "1fea324bf3d925f34a7cce7fba65fcd634bf7e7bee8e353350e54ef9597b9967",
+      "scientific_name": "Melanitta americana",
+      "slug": "black-scoter",
+      "taxon_id": 144220
+    },
+    {
       "approved_at": "2026-08-03T10:30:59+00:00",
       "common_name": "Black Skimmer",
       "display_path": "species/4496-black-skimmer/display.png",
@@ -210,6 +232,17 @@
       "scientific_name": "Pluvialis squatarola",
       "slug": "black-bellied-plover",
       "taxon_id": 4892
+    },
+    {
+      "approved_at": "2026-12-06T02:12:39+00:00",
+      "common_name": "Black-capped Chickadee",
+      "display_path": "species/144815-black-capped-chickadee/display.png",
+      "display_sha256": "7f3b10aba31deae0b338e58bab06060910c205bad76441a8d0fe68af9fc57cd5",
+      "portrait_path": "species/144815-black-capped-chickadee/portrait.png",
+      "portrait_sha256": "7b837710644f27ae6fe451f8c5d6094106481dbe2477104d4b31aadd5beac58d",
+      "scientific_name": "Poecile atricapillus",
+      "slug": "black-capped-chickadee",
+      "taxon_id": 144815
     },
     {
       "approved_at": "2026-08-02T19:02:47+00:00",
@@ -608,6 +641,17 @@
       "taxon_id": 10094
     },
     {
+      "approved_at": "2026-12-06T00:47:12+00:00",
+      "common_name": "Dickcissel",
+      "display_path": "species/10676-dickcissel/display.png",
+      "display_sha256": "26944c1823bc33374c3af98fc374522bd8bd8198cf95daeb050779600ab38ddd",
+      "portrait_path": "species/10676-dickcissel/portrait.png",
+      "portrait_sha256": "28ef744b1e72d60924044b90720b0ca8d71b0c27d5244880bb1162be34e77dd3",
+      "scientific_name": "Spiza americana",
+      "slug": "dickcissel",
+      "taxon_id": 10676
+    },
+    {
       "approved_at": "2026-08-01T19:27:44+00:00",
       "common_name": "Double-crested Cormorant",
       "display_path": "species/1454382-double-crested-cormorant/display.png",
@@ -839,6 +883,17 @@
       "taxon_id": 8001
     },
     {
+      "approved_at": "2026-12-06T01:23:23+00:00",
+      "common_name": "Gadwall",
+      "display_path": "species/558439-gadwall/display.png",
+      "display_sha256": "271b75dc3dc73a327ff27e36dfdb7e072636f0e0ad3a4b3a199a492d5e4b8aff",
+      "portrait_path": "species/558439-gadwall/portrait.png",
+      "portrait_sha256": "bb1c041f267830e7e4392548c1af50a7aec9c1c4abbbd22df22502e7e736eee2",
+      "scientific_name": "Mareca strepera",
+      "slug": "gadwall",
+      "taxon_id": 558439
+    },
+    {
       "approved_at": "2026-10-14T18:30:21+00:00",
       "common_name": "Golden-crowned Kinglet",
       "display_path": "species/117100-golden-crowned-kinglet/display.png",
@@ -1013,6 +1068,17 @@
       "scientific_name": "Corvus cornix",
       "slug": "hooded-crow",
       "taxon_id": 144757
+    },
+    {
+      "approved_at": "2026-12-06T01:14:15+00:00",
+      "common_name": "Hooded Merganser",
+      "display_path": "species/7109-hooded-merganser/display.png",
+      "display_sha256": "b72d63156dbe20a85024834bd40f8ce2d351eb3a99f3cf1928ccf9b36529df9f",
+      "portrait_path": "species/7109-hooded-merganser/portrait.png",
+      "portrait_sha256": "b9907ebd023b552c47fa7c6ff2bad4cb9ff413fa4f09f79cba9dd1164678192e",
+      "scientific_name": "Lophodytes cucullatus",
+      "slug": "hooded-merganser",
+      "taxon_id": 7109
     },
     {
       "approved_at": "2026-09-04T18:52:06+00:00",
@@ -1268,6 +1334,17 @@
       "taxon_id": 3454
     },
     {
+      "approved_at": "2026-12-06T02:20:03+00:00",
+      "common_name": "Mute Swan",
+      "display_path": "species/6921-mute-swan/display.png",
+      "display_sha256": "868c129b6250bcb575abd0efa004ea65b4340c2e3de5292c4f154e7b019f356e",
+      "portrait_path": "species/6921-mute-swan/portrait.png",
+      "portrait_sha256": "0747fffec2cb0e718c5d88ee047be3437d213d788fd83afdcb4dcab2ebe9afe5",
+      "scientific_name": "Cygnus olor",
+      "slug": "mute-swan",
+      "taxon_id": 6921
+    },
+    {
       "approved_at": "2026-07-13T05:37:08+00:00",
       "common_name": "Northern Bobwhite",
       "display_path": "species/1280-northern-bobwhite/display.png",
@@ -1431,6 +1508,17 @@
       "scientific_name": "Setophaga palmarum",
       "slug": "palm-warbler",
       "taxon_id": 145242
+    },
+    {
+      "approved_at": "2026-12-06T01:06:45+00:00",
+      "common_name": "Pied-billed Grebe",
+      "display_path": "species/4246-pied-billed-grebe/display.png",
+      "display_sha256": "1791f1adc10d50751b84eb280a50e13ab099ef6ae81e510ace6721b92b1e3c50",
+      "portrait_path": "species/4246-pied-billed-grebe/portrait.png",
+      "portrait_sha256": "192d81c69c8e5d2e28603720c585836a30e4480f520b532e6eedf263f09fc03c",
+      "scientific_name": "Podilymbus podiceps",
+      "slug": "pied-billed-grebe",
+      "taxon_id": 4246
     },
     {
       "approved_at": "2026-07-10T03:24:09+00:00",
@@ -1673,6 +1761,17 @@
       "scientific_name": "Archilochus colubris",
       "slug": "ruby-throated-hummingbird",
       "taxon_id": 6432
+    },
+    {
+      "approved_at": "2026-12-06T00:56:28+00:00",
+      "common_name": "Ruddy Duck",
+      "display_path": "species/850859-ruddy-duck/display.png",
+      "display_sha256": "0c0fb00b850dba6ac2bf9388852f424a1f8ead3205fd1abadeb6d3b2ee76e436",
+      "portrait_path": "species/850859-ruddy-duck/portrait.png",
+      "portrait_sha256": "eafb06d71327f2e04b3b45ab408b0958a53d5bdacca4a01acd4fe463332b47eb",
+      "scientific_name": "Oxyura jamaicensis",
+      "slug": "ruddy-duck",
+      "taxon_id": 850859
     },
     {
       "approved_at": "2026-11-04T19:35:36+00:00",
@@ -1970,6 +2069,17 @@
       "scientific_name": "Anarhynchus wilsonia",
       "slug": "wilson-s-plover",
       "taxon_id": 1505633
+    },
+    {
+      "approved_at": "2026-12-06T01:42:00+00:00",
+      "common_name": "Winter Wren",
+      "display_path": "species/1720022-winter-wren/display.png",
+      "display_sha256": "8a828e12a7c763dc728078ee743f8878c998149138cd2da864d06f8f3ce01b0a",
+      "portrait_path": "species/1720022-winter-wren/portrait.png",
+      "portrait_sha256": "4f67550e573e9353339edfe1962458f6340b9820321b2d4bdbb86f0f2d6a4545",
+      "scientific_name": "Nannus hiemalis",
+      "slug": "winter-wren",
+      "taxon_id": 1720022
     },
     {
       "approved_at": "2026-07-26T01:21:30+00:00",

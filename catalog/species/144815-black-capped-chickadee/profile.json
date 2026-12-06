@@ -1,0 +1,42 @@
+{
+  "behavior": "Nonmigratory, active, acrobatic and social; forages by gleaning insects and seeds from twigs and foliage, sometimes hanging upside down. Forms flocks, caches food for later retrieval, nests and roosts in cavities, and can lower its body temperature on cold nights.",
+  "common_name": "Black-capped Chickadee",
+  "family": "Paridae",
+  "field_marks": [
+    "Bold black cap extending below the eyes",
+    "Black throat bib contrasting with white cheeks",
+    "Small, round-bodied profile with a short dark bill",
+    "Soft gray back and wings with pale feather edging",
+    "Whitish underparts washed buff along the flanks",
+    "Long, narrow gray tail"
+  ],
+  "habitat": "Deciduous and mixed forests, open woods, forest edges, willow and alder thickets, parks, and other places with trees or woody shrubs; nesting depends on natural cavities, decaying wood, or nest boxes.",
+  "measurements": {
+    "length": "12\u201315 cm (4.7\u20135.9 in), both sexes",
+    "weight": "9\u201314 g (0.3\u20130.5 oz), both sexes",
+    "wingspan": "16\u201321 cm (6.3\u20138.3 in), both sexes"
+  },
+  "palette": [
+    "black",
+    "white",
+    "soft gray",
+    "warm buff",
+    "charcoal"
+  ],
+  "scientific_name": "Poecile atricapillus",
+  "sources": [
+    {
+      "title": "Black-capped Chickadee Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Black-Capped_Chickadee/id"
+    },
+    {
+      "title": "Black-capped Chickadee \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/black-capped-chickadee"
+    },
+    {
+      "title": "Black-capped chickadee \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Black-capped_chickadee"
+    }
+  ],
+  "taxon_id": 144815
+}

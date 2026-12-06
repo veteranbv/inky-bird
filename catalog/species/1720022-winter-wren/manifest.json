@@ -1,0 +1,154 @@
+{
+  "approved_at": "2026-12-06T01:42:00+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "8a828e12a7c763dc728078ee743f8878c998149138cd2da864d06f8f3ce01b0a"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "4f67550e573e9353339edfe1962458f6340b9820321b2d4bdbb86f0f2d6a4545"
+    }
+  },
+  "common_name": "Winter Wren",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T01:41:59+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Secretive and energetic; forages near the ground by hopping and scurrying through tangled vegetation, fallen logs, and exposed roots. Frequently cocks its tail, bobs its body, and makes short flights with rapid wingbeats. Eats mainly insects and other small invertebrates.",
+    "common_name": "Winter Wren",
+    "family": "Troglodytidae",
+    "field_marks": [
+      "Tiny, plump body with a short neck",
+      "Very short tail usually cocked upright",
+      "Rich brown upperparts with paler underparts",
+      "Dark barring across the wings, flanks, belly, and tail",
+      "Thin, pointed dark bill and a subtle pale eyebrow"
+    ],
+    "habitat": "Moist coniferous and deciduous forests with dense understory, fallen logs, exposed roots, brush piles, and other low cover, often near streams; also uses dense tangles, brushy fields, and gardens outside the breeding season.",
+    "measurements": {
+      "length": "8\u201310 cm (3.1\u20133.9 in), sexes similar",
+      "weight": "8\u201312 g (0.3\u20130.4 oz), sexes similar",
+      "wingspan": "12\u201316 cm (4.7\u20136.3 in), sexes similar"
+    },
+    "palette": [
+      "rufous brown",
+      "dark brown",
+      "pale tan",
+      "gray-brown"
+    ],
+    "scientific_name": "Nannus hiemalis",
+    "sources": [
+      {
+        "title": "Winter Wren | Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/winter-wren"
+      },
+      {
+        "title": "Winter wren \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Winter_wren"
+      }
+    ],
+    "taxon_id": 1720022
+  },
+  "quality_review": {
+    "anatomy_accuracy": 5,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "Species identity is consistent with Winter Wren: tiny rounded body, short neck, very short upright-cocked tail, fine pointed bill, pale eyebrow, brown upperparts, paler underparts, and extensive dark barring match the reference photographs and direct identification sources.",
+      "The primary specimen has one head, one bill, one tail, a convincing pair of legs and complete grasping feet; the far-side wing is naturally occluded by the side-on pose. No duplicated, detached, or implausibly attached structure is visible.",
+      "The separate head and detached wing are clearly supplementary studies. Both are anatomically coherent and visually separated from the primary specimen.",
+      "Bill proportions are consistent between the primary specimen and head study. Both mandibles trace cleanly from a shared base to closely aligned tips without truncation, reversal, or an exaggerated projection.",
+      "Plumage colors and patterning agree with the references: rich brown upperparts, pale tan to gray-brown underparts, pale eyebrow, and darker barring on the wings, belly, flanks, and tail.",
+      "The plate correctly identifies the bird as Winter Wren, gives the scientific name Nannus hiemalis and family Troglodytidae, and contains no contradictory species label.",
+      "Audubon directly supports the complete measurement set printed on the plate: length 8\u201310 cm (3.1\u20133.9 in), wingspan 12\u201316 cm (4.7\u20136.3 in), and weight 8\u201312 g (0.3\u20130.4 oz), with sexes similar.",
+      "Every measurement line faithfully matches the proposed profile in spelling, values, units, order, and qualifier.",
+      "The vertical body-length diagram is internally consistent: 3.1 in (8 cm) is at the bottom, 3.9 in (10 cm) is at the top, values increase upward, and the diagram is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d Its unlabeled middle tick is a permissible visual subdivision.",
+      "All habitat and behavior text is coherent and consistent with direct sources describing dense deciduous or evergreen forest understory, fallen logs, tangles, proximity to streams, low foraging, hopping or scampering, body bobbing, and rapid short flights.",
+      "Every field-mark line matches the proposed profile without omissions, substitutions, duplication, or nonsensical wording.",
+      "The four palette labels\u2014rufous brown, dark brown, pale tan, and gray-brown\u2014are legible and consistent with the illustrated plumage.",
+      "The plate contains no place name, ZIP code, coordinates, map, or local-observation detail."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Winter Wren Identification, All About Birds, Cornell Lab of Ornithology",
+        "url": "https://www.allaboutbirds.org/guide/Winter_Wren/id/"
+      },
+      {
+        "title": "Winter Wren | Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/winter-wren"
+      },
+      {
+        "title": "Winter wren",
+        "url": "https://en.wikipedia.org/wiki/Winter_wren"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Derek Spencer, some rights reserved (CC BY)",
+      "filename": "01-394612352.jpeg",
+      "height": 1601,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/394612352/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 222750930,
+      "observer": "djs39",
+      "photo_id": 394612352,
+      "sha256": "3cd726b4b45f23ef736e86e7eeaa23b5bcd804f60d285b0d75e65f92e0635fa2",
+      "source_url": "https://www.inaturalist.org/observations/222750930",
+      "width": 2000
+    },
+    {
+      "attribution": "(c) Paul Roots, some rights reserved (CC BY)",
+      "filename": "02-58018735.jpeg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/58018735/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 36681077,
+      "observer": "paulroots",
+      "photo_id": 58018735,
+      "sha256": "0af587b39570952cc33302d74df3eb2ee1f0581cab623c369301293a70c35fc1",
+      "source_url": "https://www.inaturalist.org/observations/36681077",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-169226102.jpeg",
+      "height": 1366,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/169226102/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 101339179,
+      "observer": "andywilson",
+      "photo_id": 169226102,
+      "sha256": "34c81d7939564092b61b0ae421f83e93c46b7e4c119656c8e315e4b6f8099c21",
+      "source_url": "https://www.inaturalist.org/observations/101339179",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) David Rankin, some rights reserved (CC BY)",
+      "filename": "04-245783900.jpeg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/245783900/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 143298354,
+      "observer": "david99",
+      "photo_id": 245783900,
+      "sha256": "c048b604129d1dd7ef569aa5f613b1af99e7ef51898f69115c567d67f2bb6e66",
+      "source_url": "https://www.inaturalist.org/observations/143298354",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Nannus hiemalis",
+  "slug": "winter-wren",
+  "status": "approved",
+  "taxon_id": 1720022
+}

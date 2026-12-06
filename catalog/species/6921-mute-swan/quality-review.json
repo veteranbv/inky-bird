@@ -1,0 +1,36 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is a convincing adult Mute Swan: heavy white body, long S-curved neck, small head, orange bill, extensive black bill base, prominent basal knob, dark legs, and large webbed feet agree with the reference photographs and direct sources.",
+    "The primary specimen contains one head, one bill, one visible eye, one tail, two plausibly attached legs, and two complete webbed feet. The near folded wing is coherent; the far wing is naturally concealed by the side-on pose rather than visibly missing or malformed.",
+    "The detached extended-wing and head-and-neck studies read as intentional supplementary anatomy and do not appear attached to the primary specimen. Both are coherent and consistent with the species.",
+    "Both depicted bills have plausible continuous upper and lower mandibles from base to tip. Their profiles are mutually consistent and agree with the clearest attached side-profile photograph.",
+    "The scientific and common names and the family assignment are correct: Mute Swan, Cygnus olor, Anatidae.",
+    "Every measurement line matches the directly supporting Animal Diversity Web set: length 144\u2013158 cm (56.69\u201362.20 in), wingspan 2\u20132.5 m (6.56\u20138.20 ft), and weight 7,600\u201314,300 g (267.84\u2013503.96 oz).",
+    "The vertical body-length graphic increases correctly from 144 cm at the bottom to 158 cm at the top, repeats the same range and conversions, contains no contradictory marker, and is explicitly labeled \u201cSCHEMATIC \u2013 NOT TO SCALE.\u201d",
+    "All habitat, behavior, field-mark, and palette text is legible and faithfully reproduces the proposed profile without duplicated, omitted, substituted, or nonsensical wording.",
+    "The adult white plumage, orange bill with black base and tip, larger male-type knob, dark gray legs, webbed feet, juvenile gray-brown description, feeding behavior, territorial display, and habitat claims are supported by the direct sources.",
+    "No place name, ZIP code, coordinates, map, or local-observation detail appears.",
+    "The plate is well organized and visually readable, with the main specimen clearly dominant and supplementary studies separated from it."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Cygnus olor (mute swan) \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Cygnus_olor/"
+    },
+    {
+      "title": "Mute Swan Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Mute_Swan/id/"
+    },
+    {
+      "title": "Mute swan \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mute_swan"
+    }
+  ]
+}

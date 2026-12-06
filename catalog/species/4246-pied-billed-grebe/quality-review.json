@@ -1,0 +1,36 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The candidate consistently depicts a breeding-plumage Pied-billed Grebe: compact body, large blocky head, short thick pale bill with a black vertical band, dark crown and nape, black throat, brown upperparts, tawny-brown underparts, and an inconspicuous tail.",
+    "The primary swimming specimen has one head, one bill, one visible near-side eye, a convincing body and tail, and naturally submerged legs and feet. Its folded wings read as attached to the body; the far-side wing and both rear-set legs are naturally occluded by the lateral swimming pose and water.",
+    "The detached head and wing are clearly supplementary studies rather than extra specimens or parts attached to the primary bird. The head study preserves the diagnostic bill proportions and band; the wing study has coherent attachment, covert, secondary, and primary-feather structure.",
+    "Both depicted bills are short and deep, with coherent upper- and lower-mandible paths from base to tip. The mandibles are consistently proportioned, and neither upper mandible appears truncated or reversed.",
+    "The attached field-reference photographs support the low-sitting, rear-heavy swimming posture, compact silhouette, blocky head, thick bill, dark breeding head and throat, pale eye ring, brown plumage, and extremely short tail.",
+    "All About Birds directly supports the displayed measurement set for both sexes: length 30\u201338 cm, weight 253\u2013568 g, and wingspan 45\u201362 cm. It also supports the compact shape, blocky head, short thick bill, virtually absent tail, brown and tawny coloration, breeding black throat, and whitish bill with a black band.",
+    "Audubon independently supports the species identity and the key breeding marks: compact form, thick bill, white breeding bill with a black ring, brown overall plumage, black summer throat, short tail, marsh and pond habitat, quiet sinking behavior, and rarity in flight.",
+    "Animal Diversity Web independently confirms the scientific name, family Podicipedidae, weight range, approximately matching length range, breeding bill bar, dark upperparts, black throat, eye ring, aquatic habitat, diving behavior, rear-set feet, and floating vegetation nests. Its anomalous wingspan value does not conflict with the plate because the plate faithfully uses the directly supported All About Birds measurement set.",
+    "Every visible text line is coherent and matches the proposed profile in spelling, numbers, units, qualifiers, and word order. The common name, scientific name, family, three measurements, habitat, behavior, six field marks, palette labels, and scale annotations are correct.",
+    "The measurement diagram increases from 11.8 in (30 cm) at the bottom to 15.0 in (38 cm) at the top, matching the published length range. It is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE,\u201d and no separate marker contradicts it.",
+    "No place name, ZIP code, coordinates, map, or local-observation detail appears."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Pied-billed Grebe Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Pied-billed_Grebe/id"
+    },
+    {
+      "title": "Pied-billed Grebe \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/pied-billed-grebe"
+    },
+    {
+      "title": "Podilymbus podiceps \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Podilymbus_podiceps/"
+    }
+  ]
+}
