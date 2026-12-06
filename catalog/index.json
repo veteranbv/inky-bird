@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T00:56:28+00:00",
+  "generated_at": "2026-12-06T01:06:45+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -1442,6 +1442,17 @@
       "scientific_name": "Setophaga palmarum",
       "slug": "palm-warbler",
       "taxon_id": 145242
+    },
+    {
+      "approved_at": "2026-12-06T01:06:45+00:00",
+      "common_name": "Pied-billed Grebe",
+      "display_path": "species/4246-pied-billed-grebe/display.png",
+      "display_sha256": "1791f1adc10d50751b84eb280a50e13ab099ef6ae81e510ace6721b92b1e3c50",
+      "portrait_path": "species/4246-pied-billed-grebe/portrait.png",
+      "portrait_sha256": "192d81c69c8e5d2e28603720c585836a30e4480f520b532e6eedf263f09fc03c",
+      "scientific_name": "Podilymbus podiceps",
+      "slug": "pied-billed-grebe",
+      "taxon_id": 4246
     },
     {
       "approved_at": "2026-07-10T03:24:09+00:00",
