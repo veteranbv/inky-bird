@@ -1,0 +1,46 @@
+{
+  "behavior": "Forages on the ground and in low vegetation for seeds and insects; often perches conspicuously on stalks, shrubs, or fences to sing. Territorial during breeding, but highly social during migration and winter, when it forms large flocks.",
+  "common_name": "Dickcissel",
+  "family": "Cardinalidae",
+  "field_marks": [
+    "Compact, full-chested body with a relatively short tail",
+    "Large, thick, pale conical bill",
+    "Adult male has a yellow face and breast with a bold black throat V",
+    "Grayish head marked by a yellow eyebrow stripe",
+    "Warm reddish-brown shoulder patches on otherwise brown-and-gray wings",
+    "Female and immature plumage is subdued and streaky, with little or no black throat marking"
+  ],
+  "habitat": "Open, tall-grass environments such as prairies, meadows, hayfields, lightly grazed pastures, weedy fields, croplands, roadsides, and brush-edged grasslands.",
+  "measurements": {
+    "length": "14\u201316 cm (5.5\u20136.3 in), both sexes",
+    "weight": "25.6\u201338.4 g (0.9\u20131.4 oz), both sexes",
+    "wingspan": "24.8\u201326 cm (9.8\u201310.2 in), both sexes"
+  },
+  "palette": [
+    "golden yellow",
+    "warm chestnut brown",
+    "soft gray",
+    "buff white",
+    "black"
+  ],
+  "scientific_name": "Spiza americana",
+  "sources": [
+    {
+      "title": "Dickcissel Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Dickcissel/id"
+    },
+    {
+      "title": "Dickcissel Life History \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Dickcissel/lifehistory"
+    },
+    {
+      "title": "Dickcissel \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/dickcissel"
+    },
+    {
+      "title": "Dickcissel \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Spiza_americana"
+    }
+  ],
+  "taxon_id": 10676
+}

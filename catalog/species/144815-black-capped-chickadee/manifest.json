@@ -1,0 +1,155 @@
+{
+  "approved_at": "2026-12-06T02:12:39+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "7f3b10aba31deae0b338e58bab06060910c205bad76441a8d0fe68af9fc57cd5"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "7b837710644f27ae6fe451f8c5d6094106481dbe2477104d4b31aadd5beac58d"
+    }
+  },
+  "common_name": "Black-capped Chickadee",
+  "generation": {
+    "attempt": 3,
+    "correction_source_sha256": "aa062fa15a649add1ade6c9a0a9f1af78b7ec851f9d16e414ab2477d9ec154f7",
+    "generated_at": "2026-12-06T02:12:39+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Nonmigratory, active, acrobatic and social; forages by gleaning insects and seeds from twigs and foliage, sometimes hanging upside down. Forms flocks, caches food for later retrieval, nests and roosts in cavities, and can lower its body temperature on cold nights.",
+    "common_name": "Black-capped Chickadee",
+    "family": "Paridae",
+    "field_marks": [
+      "Bold black cap extending below the eyes",
+      "Black throat bib contrasting with white cheeks",
+      "Small, round-bodied profile with a short dark bill",
+      "Soft gray back and wings with pale feather edging",
+      "Whitish underparts washed buff along the flanks",
+      "Long, narrow gray tail"
+    ],
+    "habitat": "Deciduous and mixed forests, open woods, forest edges, willow and alder thickets, parks, and other places with trees or woody shrubs; nesting depends on natural cavities, decaying wood, or nest boxes.",
+    "measurements": {
+      "length": "12\u201315 cm (4.7\u20135.9 in), both sexes",
+      "weight": "9\u201314 g (0.3\u20130.5 oz), both sexes",
+      "wingspan": "16\u201321 cm (6.3\u20138.3 in), both sexes"
+    },
+    "palette": [
+      "black",
+      "white",
+      "soft gray",
+      "warm buff",
+      "charcoal"
+    ],
+    "scientific_name": "Poecile atricapillus",
+    "sources": [
+      {
+        "title": "Black-capped Chickadee Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Black-Capped_Chickadee/id"
+      },
+      {
+        "title": "Black-capped Chickadee \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/black-capped-chickadee"
+      },
+      {
+        "title": "Black-capped chickadee \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Black-capped_chickadee"
+      }
+    ],
+    "taxon_id": 144815
+  },
+  "quality_review": {
+    "anatomy_accuracy": 5,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is a convincing Black-capped Chickadee with the diagnostic black cap and bib, white cheeks, soft-gray upperparts, pale-edged wings, whitish underparts, buff flanks, short dark bill, rounded body, and long narrow gray tail.",
+      "The primary specimen has one head, one bill, one tail, two plausibly attached legs with intact grasping feet, and a complete near-side wing; the far-side wing is naturally concealed by the side-profile pose.",
+      "The detached spread-wing and head studies are clearly supplementary, remain separate from the primary specimen, and show credible feather and bill anatomy consistent with the reference photographs.",
+      "All visible identity and measurement text matches a directly supported published set: length 12\u201315 cm (4.7\u20135.9 in), wingspan 16\u201321 cm (6.3\u20138.3 in), and weight 9\u201314 g (0.3\u20130.5 oz), all labeled for both sexes.",
+      "The ruler is internally consistent: 4.7 in (12 cm) is the lower endpoint, 5.9 in (15 cm) is the upper endpoint, and it is explicitly labeled schematic and not to scale.",
+      "The habitat, behavior, field-mark, taxonomy, and palette text is legible and consistent with the verified species account. The prior misspelling has been corrected to \u201cNonmigratory.\u201d",
+      "No place name, ZIP code, coordinates, map, or local-observation detail appears."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Black-capped Chickadee Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Black-capped_Chickadee/id"
+      },
+      {
+        "title": "Black-capped Chickadee \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/black-capped-chickadee"
+      },
+      {
+        "title": "Black-capped chickadee \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Black-capped_chickadee"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Blake Ross, some rights reserved (CC BY)",
+      "filename": "01-155785894.jpg",
+      "height": 1449,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/155785894/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 93952311,
+      "observer": "blakemross",
+      "photo_id": 155785894,
+      "sha256": "386414abea31f3a77e4541eeae89751688f8d32ddba0752e272419423835866e",
+      "source_url": "https://www.inaturalist.org/observations/93952311",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Marcel_Pepin, some rights reserved (CC BY)",
+      "filename": "02-336509458.jpeg",
+      "height": 1152,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/336509458/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 191772828,
+      "observer": "marcel_pepin",
+      "photo_id": 336509458,
+      "sha256": "d664e2e1f5428ff0b540e487dfb21f63698404280422f2829183de00e697a1b2",
+      "source_url": "https://www.inaturalist.org/observations/191772828",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-339619545.jpg",
+      "height": 1366,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339619545/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 193337554,
+      "observer": "rawcomposition",
+      "photo_id": 339619545,
+      "sha256": "b96c99fbd9de33ebfd8f1369acd792e512689f52be7787976a100bbaf54a97a2",
+      "source_url": "https://www.inaturalist.org/observations/193337554",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Sandy Wolkenberg, some rights reserved (CC BY)",
+      "filename": "04-355144081.jpg",
+      "height": 2048,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/355144081/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 201209566,
+      "observer": "sadawolk",
+      "photo_id": 355144081,
+      "sha256": "e77c3c919f53346d4f5bb2123de2d2e529a7ba60c3db07973ffb781d9c9cdd9a",
+      "source_url": "https://www.inaturalist.org/observations/201209566",
+      "width": 1536
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Poecile atricapillus",
+  "slug": "black-capped-chickadee",
+  "status": "approved",
+  "taxon_id": 144815
+}

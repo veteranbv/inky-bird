@@ -443,6 +443,7 @@ def safe_record_degradation(
     body: str,
     event: NotificationEvent = NotificationEvent.DEGRADED,
     now: datetime | None = None,
+    immediate: bool = False,
 ) -> dict[str, object]:
     try:
         return record_degradation(
@@ -452,6 +453,7 @@ def safe_record_degradation(
             body=body,
             event=event,
             now=now,
+            immediate=immediate,
         )
     except Exception as exc:
         _LOG.warning("Problem %s could not be recorded (%s)", key, type(exc).__name__)
@@ -623,6 +625,7 @@ def record_degradation(
     body: str,
     event: NotificationEvent = NotificationEvent.DEGRADED,
     now: datetime | None = None,
+    immediate: bool = False,
 ) -> dict[str, object]:
     if not config.notifications.enabled:
         return {"queued": False}
@@ -646,7 +649,7 @@ def record_degradation(
         cooldown_elapsed = last_notice is None or current - last_notice >= timedelta(
             minutes=config.notifications.cooldown_minutes
         )
-        should_notify = (threshold_met or duration_met) and cooldown_elapsed
+        should_notify = (immediate or threshold_met or duration_met) and cooldown_elapsed
         state[key] = {
             "incident_id": incident_id,
             "count": count,

@@ -1,0 +1,158 @@
+{
+  "approved_at": "2026-12-06T01:06:45+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "1791f1adc10d50751b84eb280a50e13ab099ef6ae81e510ace6721b92b1e3c50"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "192d81c69c8e5d2e28603720c585836a30e4480f520b532e6eedf263f09fc03c"
+    }
+  },
+  "common_name": "Pied-billed Grebe",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T01:06:44+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "An expert swimmer and diver that captures fish and aquatic invertebrates underwater. It can regulate buoyancy and sink quietly until little more than the head remains visible; it builds floating vegetation nests and is seldom seen in flight.",
+    "common_name": "Pied-billed Grebe",
+    "family": "Podicipedidae",
+    "field_marks": [
+      "Compact, chunky body with a large, blocky head",
+      "Short, deep, thick-based bill",
+      "Breeding adults have a pale bill crossed by a black vertical band",
+      "Dark crown and nape with a black throat in breeding plumage",
+      "Brown upperparts and warmer tawny-brown underparts",
+      "Tail extremely short and usually inconspicuous"
+    ],
+    "habitat": "Quiet ponds, marshes, lakes, sluggish rivers, and estuaries with fresh to slightly brackish water; breeding sites typically have dense emergent or aquatic vegetation, while larger open waters may be used outside the breeding season.",
+    "measurements": {
+      "length": "30\u201338 cm (11.8\u201315.0 in), both sexes",
+      "weight": "253\u2013568 g (8.9\u201320.0 oz), both sexes",
+      "wingspan": "45\u201362 cm (17.7\u201324.4 in), both sexes"
+    },
+    "palette": [
+      "dark brown",
+      "tawny brown",
+      "charcoal black",
+      "silvery white",
+      "yellow-brown"
+    ],
+    "scientific_name": "Podilymbus podiceps",
+    "sources": [
+      {
+        "title": "Pied-billed Grebe Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Pied-billed_Grebe/id"
+      },
+      {
+        "title": "Podilymbus podiceps \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Podilymbus_podiceps/"
+      },
+      {
+        "title": "Pied-billed grebe \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Pied-billed_grebe"
+      }
+    ],
+    "taxon_id": 4246
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The candidate consistently depicts a breeding-plumage Pied-billed Grebe: compact body, large blocky head, short thick pale bill with a black vertical band, dark crown and nape, black throat, brown upperparts, tawny-brown underparts, and an inconspicuous tail.",
+      "The primary swimming specimen has one head, one bill, one visible near-side eye, a convincing body and tail, and naturally submerged legs and feet. Its folded wings read as attached to the body; the far-side wing and both rear-set legs are naturally occluded by the lateral swimming pose and water.",
+      "The detached head and wing are clearly supplementary studies rather than extra specimens or parts attached to the primary bird. The head study preserves the diagnostic bill proportions and band; the wing study has coherent attachment, covert, secondary, and primary-feather structure.",
+      "Both depicted bills are short and deep, with coherent upper- and lower-mandible paths from base to tip. The mandibles are consistently proportioned, and neither upper mandible appears truncated or reversed.",
+      "The attached field-reference photographs support the low-sitting, rear-heavy swimming posture, compact silhouette, blocky head, thick bill, dark breeding head and throat, pale eye ring, brown plumage, and extremely short tail.",
+      "All About Birds directly supports the displayed measurement set for both sexes: length 30\u201338 cm, weight 253\u2013568 g, and wingspan 45\u201362 cm. It also supports the compact shape, blocky head, short thick bill, virtually absent tail, brown and tawny coloration, breeding black throat, and whitish bill with a black band.",
+      "Audubon independently supports the species identity and the key breeding marks: compact form, thick bill, white breeding bill with a black ring, brown overall plumage, black summer throat, short tail, marsh and pond habitat, quiet sinking behavior, and rarity in flight.",
+      "Animal Diversity Web independently confirms the scientific name, family Podicipedidae, weight range, approximately matching length range, breeding bill bar, dark upperparts, black throat, eye ring, aquatic habitat, diving behavior, rear-set feet, and floating vegetation nests. Its anomalous wingspan value does not conflict with the plate because the plate faithfully uses the directly supported All About Birds measurement set.",
+      "Every visible text line is coherent and matches the proposed profile in spelling, numbers, units, qualifiers, and word order. The common name, scientific name, family, three measurements, habitat, behavior, six field marks, palette labels, and scale annotations are correct.",
+      "The measurement diagram increases from 11.8 in (30 cm) at the bottom to 15.0 in (38 cm) at the top, matching the published length range. It is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE,\u201d and no separate marker contradicts it.",
+      "No place name, ZIP code, coordinates, map, or local-observation detail appears."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Pied-billed Grebe Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Pied-billed_Grebe/id"
+      },
+      {
+        "title": "Pied-billed Grebe \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/pied-billed-grebe"
+      },
+      {
+        "title": "Podilymbus podiceps \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Podilymbus_podiceps/"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "no rights reserved",
+      "filename": "01-70152459.jpg",
+      "height": 1194,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/70152459/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 44246965,
+      "observer": "kent_ozment",
+      "photo_id": 70152459,
+      "sha256": "58a6160390633d71c621710472dc011a16b36655d41c8ec600e6524444b90991",
+      "source_url": "https://www.inaturalist.org/observations/44246965",
+      "width": 1648
+    },
+    {
+      "attribution": "(c) Tom Kennedy, some rights reserved (CC BY)",
+      "filename": "02-172441951.jpeg",
+      "height": 1371,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/172441951/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 103078039,
+      "observer": "tomkennedy",
+      "photo_id": 172441951,
+      "sha256": "ba7180626a13c3e988978721be22cb03b0a1a204ad7635de9101fd8bdfea74e5",
+      "source_url": "https://www.inaturalist.org/observations/103078039",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-248210123.jpg",
+      "height": 1609,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/248210123/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 144599197,
+      "observer": "w_mark_c",
+      "photo_id": 248210123,
+      "sha256": "0a1e71ec3e0d26902fc4e31a0300b1492d4e931bf4e1a546ed291714e7805850",
+      "source_url": "https://www.inaturalist.org/observations/144599197",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Joseph Aubert, some rights reserved (CC BY)",
+      "filename": "04-249989437.jpeg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/249989437/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 145529777,
+      "observer": "cynodon",
+      "photo_id": 249989437,
+      "sha256": "e5898d63669bebe80cda75858680172fe4d2f2e1d81ada4139907ea1833bbdcf",
+      "source_url": "https://www.inaturalist.org/observations/145529777",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Podilymbus podiceps",
+  "slug": "pied-billed-grebe",
+  "status": "approved",
+  "taxon_id": 4246
+}

@@ -1,0 +1,42 @@
+{
+  "behavior": "A social, migratory dabbling duck that feeds while swimming, chiefly by skimming the surface, submerging its head, or tipping tail-up; it occasionally dives and may steal food from coots and diving ducks. Diet is dominated by aquatic vegetation, supplemented by invertebrates.",
+  "common_name": "Gadwall",
+  "family": "Anatidae",
+  "field_marks": [
+    "Large, fairly square head with a steep forehead",
+    "Relatively narrow bill; dark in males and orange-edged in females",
+    "Male finely patterned gray-brown with a brown head and black rear",
+    "Female mottled brown and buff with a dark eye",
+    "White secondary wing patch in both sexes, conspicuous in flight",
+    "Short, dark, rounded to wedge-shaped tail"
+  ],
+  "habitat": "Open, well-vegetated wetlands, including freshwater or alkaline lakes, ponds, marshes, reservoirs, streams, brackish marshes, and estuaries; breeding sites typically include dense emergent vegetation and nearby grassy uplands for nesting.",
+  "measurements": {
+    "length": "48\u201357 cm (18.9\u201322.4 in)",
+    "weight": "550 g\u20131.3 kg (19.4\u201345.9 oz)",
+    "wingspan": "79\u201391 cm (2 ft 7 in\u20133 ft)"
+  },
+  "palette": [
+    "slate gray",
+    "warm brown",
+    "chestnut",
+    "black",
+    "white"
+  ],
+  "scientific_name": "Mareca strepera",
+  "sources": [
+    {
+      "title": "Gadwall \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/gadwall"
+    },
+    {
+      "title": "Anas strepera (gadwall) \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Anas_strepera/"
+    },
+    {
+      "title": "Gadwall \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mareca_strepera"
+    }
+  ],
+  "taxon_id": 558439
+}

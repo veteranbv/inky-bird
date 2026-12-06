@@ -82,12 +82,19 @@ from .catalog import (
     write_candidate_manifest,
     write_collection,
 )
-from .codex_runner import CodexRunner, parse_species_profile
+from .codex_runner import (
+    CodexRunner,
+    clear_codex_auth_failure,
+    parse_species_profile,
+    record_codex_auth_failure,
+)
 from .config import AppConfig, DiscoveryProvider, NotificationEvent, discovery_source_label
 from .ebird_archive import read_ebird_archive_history
 from .errors import (
     BusyError,
     CatalogError,
+    CodexAuthError,
+    CodexQuotaError,
     DataSourceError,
     GenerationError,
     InkyBirdFrameError,
@@ -2649,15 +2656,25 @@ def generate_candidate(
     references = load_or_fetch_references(config, species)
     reference_root = state_dir / "references" / str(species.taxon_id)
     reference_paths = [reference_root / reference.filename for reference in references]
-    runner = (
-        CodexRunner(config.controller.codex_path, workspace)
-        if config.controller.codex_model is None
-        else CodexRunner(
+    if any(
+        value is not None
+        for value in (
+            config.controller.codex_model,
+            config.controller.codex_profile_model,
+            config.controller.codex_generation_model,
+            config.controller.codex_review_model,
+        )
+    ):
+        runner = CodexRunner(
             config.controller.codex_path,
             workspace,
             model=config.controller.codex_model,
+            profile_model=config.controller.codex_profile_model,
+            generation_model=config.controller.codex_generation_model,
+            review_model=config.controller.codex_review_model,
         )
-    )
+    else:
+        runner = CodexRunner(config.controller.codex_path, workspace)
     work_parent = state_dir / "work"
     work_parent.mkdir(parents=True, exist_ok=True)
     # The image tool copies its bitmap from inside Codex, so that one output
@@ -2708,7 +2725,9 @@ def generate_candidate(
                     "started_at": utc_now(),
                     "prompt_version": PROMPT_VERSION,
                     "generator": "Codex subscription / built-in gpt-image-2",
-                    "requested_model": config.controller.codex_model,
+                    "requested_model": (
+                        config.controller.codex_generation_model or config.controller.codex_model
+                    ),
                     "has_correction_source": correction_source is not None,
                     "carried_invariant_count": len(carried_invariants),
                 }
@@ -3395,6 +3414,44 @@ def approve_passing_candidates(
     return published
 
 
+MAX_KEPT_RUN_LOG_DIRS = 100
+MAX_RUN_LOG_AGE_DAYS = 30
+
+
+def _prune_old_run_logs(
+    state_dir: Path,
+    *,
+    keep_latest: int = MAX_KEPT_RUN_LOG_DIRS,
+    max_age_days: int = MAX_RUN_LOG_AGE_DAYS,
+    now: datetime | None = None,
+) -> int:
+    """Remove old diagnostic Codex run log directories while retaining recent ones."""
+    runs_root = state_dir / "runs"
+    if runs_root.is_symlink() or not runs_root.is_dir():
+        return 0
+    cutoff = (now or datetime.now(UTC)) - timedelta(days=max_age_days)
+    entries: list[tuple[datetime, Path]] = []
+    for candidate in runs_root.iterdir():
+        if candidate.is_symlink() or not candidate.is_dir():
+            continue
+        prefix, separator, stamp = candidate.name.partition("-")
+        if not separator or not prefix.isascii() or not prefix.isdigit():
+            continue
+        try:
+            recorded_at = datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+        except ValueError:
+            continue
+        entries.append((recorded_at, candidate))
+    entries.sort(key=lambda item: item[0], reverse=True)
+    removed = 0
+    for recorded_at, directory in entries[keep_latest:]:
+        if recorded_at >= cutoff:
+            continue
+        shutil.rmtree(directory, ignore_errors=True)
+        removed += 1
+    return removed
+
+
 def _sweep_abandoned_generation_work(config: AppConfig) -> None:
     """Remove work left by a generation that stopped; callers hold the cycle lock.
 
@@ -3419,6 +3476,7 @@ def _sweep_abandoned_generation_work(config: AppConfig) -> None:
             ):
                 continue
             shutil.rmtree(candidate)
+    _prune_old_run_logs(config.controller.state_dir)
 
 
 def _retry_or_stop(
@@ -3596,6 +3654,8 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
         failures: list[dict[str, object]] = list(held_candidates)
         attempted_count = 0
         stopped_for_time = False
+        codex_auth_failed = False
+        codex_quota_limited = False
         species_seconds = generation_species_timeout_seconds(config)
         cycle_seconds = species_seconds * config.controller.max_species_attempts_per_cycle
         for species in eligible:
@@ -3665,6 +3725,7 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
                         retry_store=retry_store,
                     )
                 # This run ended with a plate; a later run gets a full allowance.
+                clear_codex_auth_failure(config.controller.state_dir)
                 _research_budget(config).reset_species(species.taxon_id)
                 progress("approving")
                 try:
@@ -3698,6 +3759,35 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
                 _forget_approved_bird_retries(
                     config.controller.state_dir, retry_store, species.taxon_id
                 )
+            except CodexAuthError as exc:
+                codex_auth_failed = True
+                record_codex_auth_failure(config.controller.state_dir, str(exc))
+                failure = _retry_or_stop(
+                    config,
+                    retry_store,
+                    species,
+                    exc,
+                    counts_toward_limit=False,
+                    may_stop_for_owner=False,
+                )
+                failure["auth_error"] = True
+                failures.append(failure)
+                # Global Codex auth failure affects every species; stop the cycle now.
+                break
+            except CodexQuotaError as exc:
+                codex_quota_limited = True
+                failure = _retry_or_stop(
+                    config,
+                    retry_store,
+                    species,
+                    exc,
+                    retry_at=exc.retry_at,
+                    counts_toward_limit=False,
+                    may_stop_for_owner=False,
+                )
+                failure["quota_error"] = True
+                failures.append(failure)
+                break
             except InsufficientReferencesError as exc:
                 retry = retry_store.record_failure(
                     species.taxon_id,
@@ -3882,6 +3972,8 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
             "generated": generated,
             "failures": failures,
             "stopped_for_time": stopped_for_time,
+            "codex_auth_failed": codex_auth_failed,
+            "codex_quota_limited": codex_quota_limited,
         }
 
 

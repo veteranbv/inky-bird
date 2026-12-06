@@ -1,0 +1,38 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is identifiable as American Woodcock: a compact, plump body, large high-set rearward eye, very long straight bill, short neck and tail, short pinkish legs, warm orange-buff underparts, barred crown, and cryptically mottled upperparts agree with the reference photographs and direct source descriptions.",
+    "The primary specimen contains one head, one bill, one tail, two convincingly attached legs with feet, and a folded wing pair with the far-side wing naturally occluded by the side-on pose. No duplicated or detached anatomy appears on the specimen.",
+    "The bill study shows a coherent paired bill emerging from one base; its straight profile and proportions agree adequately with the clearest side-profile references. The detached head/bill and wing are clearly supplementary studies rather than extra birds or parts attached to the specimen.",
+    "The supplementary wing is recognizably broad and rounded, consistent with published descriptions and the species' compact flight anatomy.",
+    "The title, common name, scientific name, family, measurement text, habitat, behavior, field-mark list, palette labels, and diagram annotations are legible and internally coherent. No duplicated, omitted, substituted, or nonsensical wording was found.",
+    "Audubon's direct species page supports the plate's complete sex-specific measurement set: male 25\u201328 cm and 116\u2013219 g; female 27\u201331 cm and 151\u2013279 g; both sexes 42\u201348 cm wingspan. Cornell independently supports the combined 25\u201331 cm length, 116\u2013279 g weight, and 42\u201348 cm wingspan ranges.",
+    "The schematic ruler increases upward from 25 cm through 27 and 28 cm to 31 cm, uses matching inch equivalents, agrees with the stated sex-specific length ranges, and is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d The unlabeled intermediate ticks are harmless subdivisions.",
+    "Habitat and behavior text agrees with direct-source accounts of moist young woodland, thickets, fields and forest edges; ground nesting; earthworm probing; rocking locomotion; buzzy male calls; and aerial displays near dawn or dusk.",
+    "No place name, ZIP code, coordinates, map, or local-observation detail appears."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "American Woodcock Identification | All About Birds, Cornell Lab of Ornithology",
+      "url": "https://www.allaboutbirds.org/guide/American_Woodcock/id"
+    },
+    {
+      "title": "American Woodcock Life History | All About Birds, Cornell Lab of Ornithology",
+      "url": "https://www.allaboutbirds.org/guide/American_Woodcock/lifehistory"
+    },
+    {
+      "title": "American Woodcock | Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/american-woodcock"
+    },
+    {
+      "title": "Scolopax minor (American woodcock) | Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Scolopax_minor/"
+    }
+  ]
+}

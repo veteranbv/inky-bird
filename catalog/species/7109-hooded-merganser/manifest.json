@@ -1,0 +1,157 @@
+{
+  "approved_at": "2026-12-06T01:14:15+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "b72d63156dbe20a85024834bd40f8ce2d351eb3a99f3cf1928ccf9b36529df9f"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "b9907ebd023b552c47fa7c6ff2bad4cb9ff413fa4f09f79cba9dd1164678192e"
+    }
+  },
+  "common_name": "Hooded Merganser",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T01:14:15+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "A foot-propelled diving duck that hunts by sight underwater, grasping fish, crayfish, aquatic insects, and other prey with its slender serrated bill. It flies with rapid, shallow wingbeats and nests in tree cavities or nest boxes near water; males raise and spread the crest during courtship.",
+    "common_name": "Hooded Merganser",
+    "family": "Anatidae",
+    "field_marks": [
+      "Large, collapsible fan-shaped crest in both sexes",
+      "Breeding male has a black head with a bold white crest patch and bright yellow eye",
+      "Breeding male shows a white breast, black-and-white shoulder pattern, and rich chestnut flanks",
+      "Female and immature are gray-brown with a warm cinnamon, shaggy crest",
+      "Long, narrow, dark, serrated bill",
+      "Relatively long, rounded tail and narrow wings"
+    ],
+    "habitat": "Forested ponds, lakes, swamps, slow rivers, and other shallow freshwater wetlands; also sheltered brackish bays, estuaries, and tidal creeks outside the breeding season.",
+    "measurements": {
+      "length": "Both sexes: 15.8\u201319.3 in (40\u201349 cm)",
+      "weight": "Both sexes: 16.0\u201331.0 oz (453\u2013879 g)",
+      "wingspan": "Both sexes: 23.6\u201326.0 in (60\u201366 cm)"
+    },
+    "palette": [
+      "black",
+      "white",
+      "chestnut brown",
+      "cinnamon brown",
+      "slate gray"
+    ],
+    "scientific_name": "Lophodytes cucullatus",
+    "sources": [
+      {
+        "title": "Hooded Merganser Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Hooded_Merganser/id"
+      },
+      {
+        "title": "Hooded Merganser \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/hooded-merganser"
+      },
+      {
+        "title": "Hooded merganser \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Hooded_merganser"
+      }
+    ],
+    "taxon_id": 7109
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is an identifiable breeding male Hooded Merganser, matching the reference photographs in its large fan-shaped crest, enclosed white crest patch, yellow eye, black head, white breast, black-and-white shoulder pattern, chestnut flanks, narrow dark bill, and elongated tail.",
+      "The swimming specimen has one head, one bill, one visible eye, one tail, and a convincing folded near-side wing; the far wing and rear-set legs and feet are naturally concealed by the side-on swimming pose and water rather than visibly malformed or absent.",
+      "Both depicted bills have coherent upper and lower mandibles extending from a shared base to slender tips. Their slight terminal projection is consistent between the primary bird and detached head study and is not exaggerated, reversed, or truncated.",
+      "The detached wing is clearly presented as a supplementary study and has a plausible shoulder end, coverts, secondaries, primaries, and limited white inner-wing markings consistent with the reference flight photographs. It does not appear attached to the primary specimen.",
+      "The common name, scientific name, family, three measurement ranges, habitat paragraph, behavior paragraph, six field-mark lines, and five palette labels are legible and agree with the proposed profile. No duplicated, omitted, substituted, or nonsensical wording was found.",
+      "The proposed measurement set is directly supported by Cornell: length 15.8\u201319.3 in (40\u201349 cm), weight 16.0\u201331.0 oz (453\u2013879 g), and wingspan 23.6\u201326.0 in (60\u201366 cm), all qualified for both sexes.",
+      "The vertical body-length diagram is internally consistent: 15.8 in (40 cm) is at the bottom, 19.3 in (49 cm) is at the top, values increase upward, the endpoints match the published range, and \u201cSCHEMATIC \u2014 NOT TO SCALE\u201d prevents it from representing the printed bird\u2019s physical size.",
+      "Direct sources independently support Anatidae classification; the long narrow serrated bill; male white fan-shaped crest bordered by black and bright yellow iris; female or immature gray-brown coloration with a warm cinnamon crest; white underparts and chestnut flanks; relatively long rounded tail and narrow wings; diving by foot propulsion; sight-based feeding; rapid wingbeats; cavity or nest-box nesting; and raised-crest courtship.",
+      "The habitat and behavior statements are materially compatible with direct sources describing forested freshwater wetlands, winter use of protected fresh or brackish coastal waters, feeding on fish, crayfish or other crustaceans and aquatic insects, and nesting in tree cavities or artificial boxes.",
+      "The plate contains no place name, ZIP code, coordinates, map, or local-observation detail."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Hooded Merganser Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Hooded_merganser/id"
+      },
+      {
+        "title": "Hooded Merganser \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/hooded-merganser"
+      },
+      {
+        "title": "Lophodytes cucullatus \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Lophodytes_cucullatus/"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Justin Flint, some rights reserved (CC BY)",
+      "filename": "01-243821460.jpg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/243821460/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 142235980,
+      "observer": "bluejaybluejay",
+      "photo_id": 243821460,
+      "sha256": "78878277b03e6d96e2005784b5aad9e7c0ea468b9de1421613ad90aa48db476b",
+      "source_url": "https://www.inaturalist.org/observations/142235980",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "02-109422461.jpeg",
+      "height": 1365,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/109422461/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 67686601,
+      "observer": "radrat",
+      "photo_id": 109422461,
+      "sha256": "c06cd8cf496703bc0aa5a8398e6e129407f08ee063b535e5acccfa42e382e7af",
+      "source_url": "https://www.inaturalist.org/observations/67686601",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Chris O'Donoghue, some rights reserved (CC BY)",
+      "filename": "03-365544882.jpg",
+      "height": 1638,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/365544882/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 206704863,
+      "observer": "codonoghue",
+      "photo_id": 365544882,
+      "sha256": "f733330f2f87173c6470cecd5c483ec796795358c5be375b68950d2c2d801667",
+      "source_url": "https://www.inaturalist.org/observations/206704863",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Millie Basden, some rights reserved (CC BY)",
+      "filename": "04-605188781.jpg",
+      "height": 1365,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605188781/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 333359896,
+      "observer": "milliebasden",
+      "photo_id": 605188781,
+      "sha256": "49bce3b94a301df6810fbbad1f15ca2d25d5610a50c3cf56f1c0335a136239aa",
+      "source_url": "https://www.inaturalist.org/observations/333359896",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Lophodytes cucullatus",
+  "slug": "hooded-merganser",
+  "status": "approved",
+  "taxon_id": 7109
+}

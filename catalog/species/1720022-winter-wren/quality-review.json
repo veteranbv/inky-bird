@@ -1,0 +1,38 @@
+{
+  "anatomy_accuracy": 5,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "Species identity is consistent with Winter Wren: tiny rounded body, short neck, very short upright-cocked tail, fine pointed bill, pale eyebrow, brown upperparts, paler underparts, and extensive dark barring match the reference photographs and direct identification sources.",
+    "The primary specimen has one head, one bill, one tail, a convincing pair of legs and complete grasping feet; the far-side wing is naturally occluded by the side-on pose. No duplicated, detached, or implausibly attached structure is visible.",
+    "The separate head and detached wing are clearly supplementary studies. Both are anatomically coherent and visually separated from the primary specimen.",
+    "Bill proportions are consistent between the primary specimen and head study. Both mandibles trace cleanly from a shared base to closely aligned tips without truncation, reversal, or an exaggerated projection.",
+    "Plumage colors and patterning agree with the references: rich brown upperparts, pale tan to gray-brown underparts, pale eyebrow, and darker barring on the wings, belly, flanks, and tail.",
+    "The plate correctly identifies the bird as Winter Wren, gives the scientific name Nannus hiemalis and family Troglodytidae, and contains no contradictory species label.",
+    "Audubon directly supports the complete measurement set printed on the plate: length 8\u201310 cm (3.1\u20133.9 in), wingspan 12\u201316 cm (4.7\u20136.3 in), and weight 8\u201312 g (0.3\u20130.4 oz), with sexes similar.",
+    "Every measurement line faithfully matches the proposed profile in spelling, values, units, order, and qualifier.",
+    "The vertical body-length diagram is internally consistent: 3.1 in (8 cm) is at the bottom, 3.9 in (10 cm) is at the top, values increase upward, and the diagram is explicitly labeled \u201cSCHEMATIC \u2014 NOT TO SCALE.\u201d Its unlabeled middle tick is a permissible visual subdivision.",
+    "All habitat and behavior text is coherent and consistent with direct sources describing dense deciduous or evergreen forest understory, fallen logs, tangles, proximity to streams, low foraging, hopping or scampering, body bobbing, and rapid short flights.",
+    "Every field-mark line matches the proposed profile without omissions, substitutions, duplication, or nonsensical wording.",
+    "The four palette labels\u2014rufous brown, dark brown, pale tan, and gray-brown\u2014are legible and consistent with the illustrated plumage.",
+    "The plate contains no place name, ZIP code, coordinates, map, or local-observation detail."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Winter Wren Identification, All About Birds, Cornell Lab of Ornithology",
+      "url": "https://www.allaboutbirds.org/guide/Winter_Wren/id/"
+    },
+    {
+      "title": "Winter Wren | Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/winter-wren"
+    },
+    {
+      "title": "Winter wren",
+      "url": "https://en.wikipedia.org/wiki/Winter_wren"
+    }
+  ]
+}
