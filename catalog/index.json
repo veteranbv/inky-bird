@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:12:39+00:00",
+  "generated_at": "2026-12-06T02:20:03+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -1332,6 +1332,17 @@
       "scientific_name": "Zenaida macroura",
       "slug": "mourning-dove",
       "taxon_id": 3454
+    },
+    {
+      "approved_at": "2026-12-06T02:20:03+00:00",
+      "common_name": "Mute Swan",
+      "display_path": "species/6921-mute-swan/display.png",
+      "display_sha256": "868c129b6250bcb575abd0efa004ea65b4340c2e3de5292c4f154e7b019f356e",
+      "portrait_path": "species/6921-mute-swan/portrait.png",
+      "portrait_sha256": "0747fffec2cb0e718c5d88ee047be3437d213d788fd83afdcb4dcab2ebe9afe5",
+      "scientific_name": "Cygnus olor",
+      "slug": "mute-swan",
+      "taxon_id": 6921
     },
     {
       "approved_at": "2026-07-13T05:37:08+00:00",

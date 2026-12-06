@@ -1,0 +1,38 @@
+{
+  "behavior": "Swims with the neck curved and bill angled downward; feeds mainly by reaching underwater vegetation and grazing on land. Often territorial, especially near nests, and may hiss or raise its wings in threat displays.",
+  "common_name": "Mute Swan",
+  "family": "Anatidae",
+  "field_marks": [
+    "Large swan with wholly white adult plumage",
+    "Long neck commonly held in an S-shaped curve",
+    "Bright orange bill with black base and tip",
+    "Prominent black knob at the bill base, larger in males",
+    "Dark gray legs and large webbed feet",
+    "Juveniles are gray-brown with a gray-black bill"
+  ],
+  "habitat": "Lakes, ponds, lagoons, slow-flowing rivers, marshes, sheltered bays, and estuaries; also uses nearby grassland and other terrestrial feeding areas outside the breeding season.",
+  "measurements": {
+    "length": "144\u2013158 cm (56.69\u201362.20 in)",
+    "weight": "7,600\u201314,300 g (267.84\u2013503.96 oz)",
+    "wingspan": "2\u20132.5 m (6.56\u20138.20 ft)"
+  },
+  "palette": [
+    "white",
+    "orange",
+    "black",
+    "dark gray",
+    "juvenile gray-brown"
+  ],
+  "scientific_name": "Cygnus olor",
+  "sources": [
+    {
+      "title": "Cygnus olor (mute swan) \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Cygnus_olor/"
+    },
+    {
+      "title": "Mute swan \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mute_swan"
+    }
+  ],
+  "taxon_id": 6921
+}
