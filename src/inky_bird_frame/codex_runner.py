@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import FrameType
@@ -22,8 +23,8 @@ from typing import IO, Final, cast
 from urllib.parse import urlsplit
 
 from .birds import BirdSpecies, TaxonContext
-from .errors import GenerationError
-from .http import write_bytes_atomic
+from .errors import CodexAuthError, CodexQuotaError, GenerationError
+from .http import write_bytes_atomic, write_json_atomic
 from .models import (
     PROFILE_CONFLICT_FIELDS,
     ProfileConflict,
@@ -33,6 +34,7 @@ from .models import (
     SpeciesProfileData,
 )
 from .prompts import plate_prompt, profile_prompt, review_prompt
+from .timeutil import parse_utc_timestamp
 
 PROFILE_SCHEMA: Final[dict[str, object]] = {
     "type": "object",
@@ -575,8 +577,11 @@ class CodexRunner:
                 f"Codex timed out after {self.timeout_seconds} seconds; see {log_path.name}"
             )
         if process.returncode != 0:
-            raise GenerationError(
-                f"Codex exited with status {process.returncode}; see {log_path.name}"
+            raise _classify_codex_failure(
+                stdout_text,
+                stderr_text,
+                process.returncode,
+                log_path.name,
             )
         return subprocess.CompletedProcess(command, process.returncode, stdout_text, stderr_text)
 
@@ -1173,3 +1178,87 @@ def _parse_review(
         profile_conflicts=profile_conflicts,
         resolved_corrections=resolved_corrections,
     )
+
+
+_CODEX_AUTH_MARKERS: Final[tuple[str, ...]] = (
+    "refresh_token_invalidated",
+    "refresh_token_reused",
+    "refresh token has expired",
+    "refresh token was revoked",
+    "refresh token has been invalidated",
+    "could not parse your authentication token",
+    "failed to refresh token",
+    "unauthorized_unknown",
+    "status=401 unauthorized",
+    "unexpected status 401 unauthorized",
+    "please log out and sign in again",
+    "not logged in",
+)
+
+_CODEX_QUOTA_MARKERS: Final[tuple[str, ...]] = (
+    "hit your usage limit",
+    "usage_limit_reached",
+    "purchase more credits",
+)
+
+
+def _classify_codex_failure(
+    stdout: str,
+    stderr: str,
+    returncode: int,
+    log_name: str,
+) -> GenerationError:
+    combined = f"{stderr}\n{stdout}".casefold()
+    if any(marker in combined for marker in _CODEX_AUTH_MARKERS):
+        return CodexAuthError(
+            f"Codex authentication failed; re-run `codex login --device-auth` (see {log_name})"
+        )
+    if any(marker in combined for marker in _CODEX_QUOTA_MARKERS):
+        return CodexQuotaError(f"Codex usage limit reached; see {log_name}")
+    return GenerationError(f"Codex exited with status {returncode}; see {log_name}")
+
+
+def codex_auth_health_path(state_dir: Path) -> Path:
+    return state_dir / "codex-auth-health.json"
+
+
+def record_codex_auth_failure(
+    state_dir: Path,
+    error: str,
+    *,
+    now: datetime | None = None,
+) -> None:
+    current = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
+    with contextlib.suppress(OSError):
+        write_json_atomic(
+            codex_auth_health_path(state_dir),
+            {
+                "schema_version": 1,
+                "status": "failed",
+                "failed_at": current.isoformat(),
+                "error": error[:300],
+            },
+        )
+
+
+def clear_codex_auth_failure(state_dir: Path) -> None:
+    path = codex_auth_health_path(state_dir)
+    with contextlib.suppress(OSError):
+        path.unlink(missing_ok=True)
+
+
+def read_codex_auth_failure(state_dir: Path) -> tuple[datetime, str] | None:
+    path = codex_auth_health_path(state_dir)
+    if not path.is_file() or path.is_symlink():
+        return None
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(raw, dict) or raw.get("schema_version") != 1 or raw.get("status") != "failed":
+        return None
+    failed_at = parse_utc_timestamp(raw.get("failed_at"))
+    error = raw.get("error")
+    if failed_at is None or not isinstance(error, str) or not error.strip():
+        return None
+    return failed_at, error.strip()

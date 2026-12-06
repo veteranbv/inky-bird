@@ -367,8 +367,27 @@ def generate_command(args: argparse.Namespace) -> int:
                     title=f"Generation stopped for {item.get('common_name', 'a bird')}",
                     body="Generation reached a terminal error. Check controller logs for details.",
                 )
-            else:
+            elif not item.get("auth_error"):
                 transient_failures.append(item)
+    if result.get("codex_auth_failed") is True:
+        safe_record_degradation(
+            config,
+            key="codex-auth",
+            title="Codex authentication required",
+            body=(
+                "Bird generation paused because Codex CLI authentication failed (401). "
+                "Re-authenticate the controller service account with "
+                "`codex login --device-auth`."
+            ),
+            immediate=True,
+        )
+    elif result.get("generated"):
+        safe_record_recovery(
+            config,
+            key="codex-auth",
+            title="Codex authentication recovered",
+            body="Codex CLI authentication is working again and bird generation has resumed.",
+        )
     raw_manual_retry_count = result.get("manual_retry_required_count", 0)
     manual_retry_count = (
         raw_manual_retry_count
