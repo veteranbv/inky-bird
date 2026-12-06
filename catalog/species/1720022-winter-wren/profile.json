@@ -1,0 +1,36 @@
+{
+  "behavior": "Secretive and energetic; forages near the ground by hopping and scurrying through tangled vegetation, fallen logs, and exposed roots. Frequently cocks its tail, bobs its body, and makes short flights with rapid wingbeats. Eats mainly insects and other small invertebrates.",
+  "common_name": "Winter Wren",
+  "family": "Troglodytidae",
+  "field_marks": [
+    "Tiny, plump body with a short neck",
+    "Very short tail usually cocked upright",
+    "Rich brown upperparts with paler underparts",
+    "Dark barring across the wings, flanks, belly, and tail",
+    "Thin, pointed dark bill and a subtle pale eyebrow"
+  ],
+  "habitat": "Moist coniferous and deciduous forests with dense understory, fallen logs, exposed roots, brush piles, and other low cover, often near streams; also uses dense tangles, brushy fields, and gardens outside the breeding season.",
+  "measurements": {
+    "length": "8\u201310 cm (3.1\u20133.9 in), sexes similar",
+    "weight": "8\u201312 g (0.3\u20130.4 oz), sexes similar",
+    "wingspan": "12\u201316 cm (4.7\u20136.3 in), sexes similar"
+  },
+  "palette": [
+    "rufous brown",
+    "dark brown",
+    "pale tan",
+    "gray-brown"
+  ],
+  "scientific_name": "Nannus hiemalis",
+  "sources": [
+    {
+      "title": "Winter Wren | Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/winter-wren"
+    },
+    {
+      "title": "Winter wren \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Winter_wren"
+    }
+  ],
+  "taxon_id": 1720022
+}

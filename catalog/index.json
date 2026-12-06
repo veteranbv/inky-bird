@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T01:23:23+00:00",
+  "generated_at": "2026-12-06T01:42:00+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -2025,6 +2025,17 @@
       "scientific_name": "Anarhynchus wilsonia",
       "slug": "wilson-s-plover",
       "taxon_id": 1505633
+    },
+    {
+      "approved_at": "2026-12-06T01:42:00+00:00",
+      "common_name": "Winter Wren",
+      "display_path": "species/1720022-winter-wren/display.png",
+      "display_sha256": "8a828e12a7c763dc728078ee743f8878c998149138cd2da864d06f8f3ce01b0a",
+      "portrait_path": "species/1720022-winter-wren/portrait.png",
+      "portrait_sha256": "4f67550e573e9353339edfe1962458f6340b9820321b2d4bdbb86f0f2d6a4545",
+      "scientific_name": "Nannus hiemalis",
+      "slug": "winter-wren",
+      "taxon_id": 1720022
     },
     {
       "approved_at": "2026-07-26T01:21:30+00:00",
