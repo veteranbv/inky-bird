@@ -1,0 +1,36 @@
+{
+  "anatomy_accuracy": 5,
+  "composition_quality": 4,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen matches the breeding males in Images 2\u20134. It has a slender body, long neck, chocolate-brown head, white breast and narrow white neck stripe, finely patterned gray flanks, a buff patch ahead of the black rear, and elongated, sharply pointed central tail feathers.",
+    "The primary specimen has one head with a visible dark eye, one blue-gray bill with dark edging, two gray legs, and one tail. The folded near wing sits naturally against the body and the far wing is occluded in profile. Both feet show three forward toes joined by webbing and a small rear hallux.",
+    "The detached head study reproduces the primary head\u2019s eye placement, bill profile, and neck stripe. The detached wing study shows a tapered primary fan and a dark green speculum on the inner flight feathers with a pale trailing edge.",
+    "The common name, scientific name, family, all three measurement lines, habitat and behavior paragraphs, all six field marks, and all five palette labels match the proposed wording and values. Image 5 supports the female\u2019s mottled body, relatively plain tan face, and dark bill. The consulted accounts support the habitat and foraging descriptions.",
+    "Cornell\u2019s indexed identification-page text gives the exact three measurements under the single heading \u201cBoth Sexes.\u201d Direct retrieval of that page was unavailable. Audubon and Animal Diversity Web were inspected directly and give different measurement sets.",
+    "The right-hand schematic increases from 20.1 in (51 cm) at the bottom to 29.9 in (76 cm) at the top. Its body-length label repeats the same range and units, and the \u201cSCHEMATIC \u2014 NOT TO SCALE\u201d label is explicit. The interior ticks are unlabeled, and no separate marker contradicts the endpoints.",
+    "The detached studies and palette are visually distinct from the primary specimen. The plate contains no place name, ZIP code, coordinates, map, or local observation detail."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Northern Pintail Identification \u2014 Cornell Lab of Ornithology, All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/northern_pintail/id"
+    },
+    {
+      "title": "Northern Pintail \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/northern-pintail"
+    },
+    {
+      "title": "Anas acuta \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Anas_acuta/"
+    },
+    {
+      "title": "Northern pintail \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Northern_pintail"
+    }
+  ]
+}

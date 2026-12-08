@@ -1,0 +1,145 @@
+{
+  "approved_at": "2026-12-06T04:59:20+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "62a2ae0d654aca502480ece18e137f485a24b71ead697d973f0c000896981294"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "ddfad23103a91bd228fe8742b4fc8774014d2683ddf81c1a30b3e71f878027d7"
+    }
+  },
+  "common_name": "American Coot",
+  "generation": {
+    "attempt": 1,
+    "correction_source_sha256": "ddc66533ef927dba8f40bdb3d27fc466c6194eee1e24f0dfd7c5b46ae05c82d9",
+    "generated_at": "2026-12-06T04:59:20+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Swims and dives for aquatic vegetation and small animals, often gathers in flocks, and runs across the water to take flight. Both parents care for the young.",
+    "common_name": "American Coot",
+    "family": "Rallidae",
+    "field_marks": [
+      "Rounded, dark gray body with a blackish head and neck.",
+      "Short, thick white bill and frontal shield, often with a reddish-brown spot.",
+      "Red eye visible at close range.",
+      "Short, rounded wings and a short tail, with white beneath the tail.",
+      "Yellow-green legs and long toes with broad lobes.",
+      "Downy chicks are black with orange-red coloring on the head and neck."
+    ],
+    "habitat": "Freshwater marshes, ponds and lakes, including shallow, vegetated margins; also occurs in brackish water.",
+    "measurements": {
+      "length": "34\u201343 cm",
+      "weight": "Females: 427\u2013628 g; males: 576\u2013848 g",
+      "wingspan": "58\u201371 cm"
+    },
+    "palette": [
+      "dark gray",
+      "black",
+      "white",
+      "reddish brown",
+      "yellow-green"
+    ],
+    "scientific_name": "Fulica americana",
+    "sources": [
+      {
+        "title": "American coot \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Fulica_americana"
+      },
+      {
+        "title": "American coot \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Fulica_americana/"
+      }
+    ],
+    "taxon_id": 473
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen is recognizable as an American Coot: its dark gray body, blackish head, pale bill and frontal shield, reddish eye, and white undertail agree with the reference photographs and source descriptions.",
+      "The swimming pose is convincing. The legs and feet are submerged, and the far wing is naturally occluded. The detached head and wing are clearly supplementary studies.",
+      "The visible text matches the proposed profile. The schematic length indicator increases from 34 cm at the bottom to 43 cm at the top and is explicitly labeled not to scale.",
+      "The proposed measurements are supported by a direct source; the habitat and behavior descriptions are also supported by the sources consulted.",
+      "No place name, coordinates, map, or local-observation detail is visible."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "American coot \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Fulica_americana/"
+      },
+      {
+        "title": "American coot \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/American_coot"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Jonathan Eisen, some rights reserved (CC BY)",
+      "filename": "01-41710514.jpg",
+      "height": 1712,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/41710514/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 26846455,
+      "observer": "phylogenomics",
+      "photo_id": 41710514,
+      "sha256": "ccba7eee72624b77909c87c95ccf12da45b4751c279c0344eb5536cc5509370f",
+      "source_url": "https://www.inaturalist.org/observations/26846455",
+      "width": 1712
+    },
+    {
+      "attribution": "(c) Gavin Slater, some rights reserved (CC BY)",
+      "filename": "02-359337818.jpeg",
+      "height": 957,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/359337818/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 203386480,
+      "observer": "littlelegofan",
+      "photo_id": 359337818,
+      "sha256": "dc8a8398d01ad6d6292c1019ff82c903d0ec3dc502b89bdb5600b5d7bde410db",
+      "source_url": "https://www.inaturalist.org/observations/203386480",
+      "width": 957
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-321210807.jpg",
+      "height": 1368,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/321210807/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 184053560,
+      "observer": "sean579",
+      "photo_id": 321210807,
+      "sha256": "d0e0163804a7fa4e75321f36064e1643b566812ba321f099e15830834ad42543",
+      "source_url": "https://www.inaturalist.org/observations/184053560",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Elizabeth Axley, some rights reserved (CC BY)",
+      "filename": "04-334488289.jpg",
+      "height": 2048,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/334488289/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 190762199,
+      "observer": "actuallyaxley",
+      "photo_id": 334488289,
+      "sha256": "7581abb3ad896a21c8740b22560241c2aa8ad35a62dbb0499ae8ebff2f6b3c7d",
+      "source_url": "https://www.inaturalist.org/observations/190762199",
+      "width": 1536
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Fulica americana",
+  "slug": "american-coot",
+  "status": "approved",
+  "taxon_id": 473
+}

@@ -1,0 +1,26 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen has one head and bill, a coherent body, two legs with webbed feet, a short tail, and a folded wing; the far-side wing is naturally occluded. The detached head and wing studies read as supplementary anatomy.",
+    "The white adult plumage, long neck, dark eye, mostly black bill with a small yellow mark, and black legs are consistent with the reference photographs and direct sources. The immature description is also supported.",
+    "All visible prose, scientific and family names, measurements, and palette labels match the proposed profile. Animal Diversity Web directly supports the complete measurement set and its fully grown qualifier.",
+    "The body-length diagram is labeled schematic and not to scale. Its endpoints increase from 1.2 m at the bottom to 1.5 m at the top and match the printed range.",
+    "The habitat and behavior descriptions are supported by the direct sources. No place name, coordinates, map, ZIP code, or local-observation detail appears on the plate."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Tundra swan \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Cygnus_columbianus/"
+    },
+    {
+      "title": "Tundra Swan \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/tundra-swan"
+    }
+  ]
+}

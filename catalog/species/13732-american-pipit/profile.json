@@ -1,0 +1,38 @@
+{
+  "behavior": "Walks briskly while foraging on the ground, often bobbing its tail. Eats mainly insects and other small invertebrates, as well as seeds; often forms flocks outside the breeding season.",
+  "common_name": "American Pipit",
+  "family": "Motacillidae",
+  "field_marks": [
+    "Small, slender songbird with a short, thin bill",
+    "Gray-brown upperparts and pale buff to whitish underparts",
+    "Dark streaks across the breast and sides, varying with plumage",
+    "Dark eye bordered by a pale eye ring and eyebrow",
+    "Dark wings with pale feather edges; relatively long, dark legs",
+    "Medium-length tail with white outer edges"
+  ],
+  "habitat": "Open, sparsely vegetated habitats including tundra and alpine meadows; also fields, short grasslands, shores, mudflats, and sandbars.",
+  "measurements": {
+    "length": "15\u201317 cm (5.9\u20136.7 in)",
+    "weight": "20\u201332 g (0.7\u20131.1 oz)",
+    "wingspan": "25\u201327 cm (9.8\u201310.6 in)"
+  },
+  "palette": [
+    "gray-brown",
+    "buff",
+    "white",
+    "dark brown",
+    "blackish"
+  ],
+  "scientific_name": "Anthus rubescens",
+  "sources": [
+    {
+      "title": "American Pipit \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/american-pipit"
+    },
+    {
+      "title": "American Pipit Life History \u2014 Cornell Lab of Ornithology",
+      "url": "https://blog.allaboutbirds.org/guide/American_Pipit/lifehistory"
+    }
+  ],
+  "taxon_id": 13732
+}

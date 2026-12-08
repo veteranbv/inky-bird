@@ -1,0 +1,41 @@
+{
+  "behavior": "A buoyant diving duck that forages mostly underwater for aquatic invertebrates, crustaceans, and mollusks. It usually occurs in pairs or small flocks, takes off with a short surface run, and flies with rapid wingbeats. It nests in tree cavities.",
+  "common_name": "Bufflehead",
+  "family": "Anatidae",
+  "field_marks": [
+    "Very small, compact duck with a large, rounded head",
+    "Short, broad blue-gray to dark-gray bill",
+    "Adult male has a large white patch wrapping around the back of the head",
+    "Adult male has a white body, black back, and glossy green-purple head",
+    "Female and first-year male are gray-brown with a small oval white cheek patch"
+  ],
+  "habitat": "Breeds around wooded freshwater ponds and lakes, especially in boreal forest and aspen parkland. During migration and winter it uses lakes, ponds, reservoirs, slow rivers, sheltered bays, estuaries, and other shallow coastal waters.",
+  "measurements": {
+    "length": "32\u201340 cm (13\u201316 in)",
+    "weight": "270\u2013550 g (9.5\u201319.4 oz); males are larger than females",
+    "wingspan": "55 cm (21.6 in)"
+  },
+  "palette": [
+    "black",
+    "white",
+    "iridescent green",
+    "iridescent purple",
+    "blue-gray"
+  ],
+  "scientific_name": "Bucephala albeola",
+  "sources": [
+    {
+      "title": "Bufflehead Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Bufflehead/id"
+    },
+    {
+      "title": "Bufflehead \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/bufflehead"
+    },
+    {
+      "title": "Bufflehead \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bufflehead"
+    }
+  ],
+  "taxon_id": 6993
+}

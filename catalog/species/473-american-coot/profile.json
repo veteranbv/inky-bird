@@ -1,0 +1,38 @@
+{
+  "behavior": "Swims and dives for aquatic vegetation and small animals, often gathers in flocks, and runs across the water to take flight. Both parents care for the young.",
+  "common_name": "American Coot",
+  "family": "Rallidae",
+  "field_marks": [
+    "Rounded, dark gray body with a blackish head and neck.",
+    "Short, thick white bill and frontal shield, often with a reddish-brown spot.",
+    "Red eye visible at close range.",
+    "Short, rounded wings and a short tail, with white beneath the tail.",
+    "Yellow-green legs and long toes with broad lobes.",
+    "Downy chicks are black with orange-red coloring on the head and neck."
+  ],
+  "habitat": "Freshwater marshes, ponds and lakes, including shallow, vegetated margins; also occurs in brackish water.",
+  "measurements": {
+    "length": "34\u201343 cm",
+    "weight": "Females: 427\u2013628 g; males: 576\u2013848 g",
+    "wingspan": "58\u201371 cm"
+  },
+  "palette": [
+    "dark gray",
+    "black",
+    "white",
+    "reddish brown",
+    "yellow-green"
+  ],
+  "scientific_name": "Fulica americana",
+  "sources": [
+    {
+      "title": "American coot \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Fulica_americana"
+    },
+    {
+      "title": "American coot \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Fulica_americana/"
+    }
+  ],
+  "taxon_id": 473
+}
