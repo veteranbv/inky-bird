@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:20:03+00:00",
+  "generated_at": "2026-12-08T05:09:10+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -23,6 +23,17 @@
       "scientific_name": "Tachymarptis melba",
       "slug": "alpine-swift",
       "taxon_id": 72516
+    },
+    {
+      "approved_at": "2026-12-06T04:59:20+00:00",
+      "common_name": "American Coot",
+      "display_path": "species/473-american-coot/display.png",
+      "display_sha256": "62a2ae0d654aca502480ece18e137f485a24b71ead697d973f0c000896981294",
+      "portrait_path": "species/473-american-coot/portrait.png",
+      "portrait_sha256": "ddfad23103a91bd228fe8742b4fc8774014d2683ddf81c1a30b3e71f878027d7",
+      "scientific_name": "Fulica americana",
+      "slug": "american-coot",
+      "taxon_id": 473
     },
     {
       "approved_at": "2026-07-13T02:30:59+00:00",
@@ -78,6 +89,17 @@
       "scientific_name": "Haematopus palliatus",
       "slug": "american-oystercatcher",
       "taxon_id": 4840
+    },
+    {
+      "approved_at": "2026-12-06T19:27:43+00:00",
+      "common_name": "American Pipit",
+      "display_path": "species/13732-american-pipit/display.png",
+      "display_sha256": "6aae819c7d6649b7f15a8ebe10a79306e7f810e16edb27fe69b82483352c0f41",
+      "portrait_path": "species/13732-american-pipit/portrait.png",
+      "portrait_sha256": "0a88e31a9e8665e20e136f4712012bef26d22ba1eced303d56e9dfa91639bfe5",
+      "scientific_name": "Anthus rubescens",
+      "slug": "american-pipit",
+      "taxon_id": 13732
     },
     {
       "approved_at": "2026-08-09T13:09:59+00:00",
@@ -408,6 +430,17 @@
       "scientific_name": "Sitta pusilla",
       "slug": "brown-headed-nuthatch",
       "taxon_id": 14825
+    },
+    {
+      "approved_at": "2026-12-06T02:32:29+00:00",
+      "common_name": "Bufflehead",
+      "display_path": "species/6993-bufflehead/display.png",
+      "display_sha256": "16ad81c05963a261a1eae55d09eb3042ed8fd8295a19b843e07a20a8e68b940f",
+      "portrait_path": "species/6993-bufflehead/portrait.png",
+      "portrait_sha256": "c49fce0d5935ef022d84c9754c0d365cb092cbc207f6beffb37b37c23c670255",
+      "scientific_name": "Bucephala albeola",
+      "slug": "bufflehead",
+      "taxon_id": 6993
     },
     {
       "approved_at": "2026-07-10T17:01:12+00:00",
@@ -1422,6 +1455,17 @@
       "taxon_id": 145233
     },
     {
+      "approved_at": "2026-12-06T02:45:43+00:00",
+      "common_name": "Northern Pintail",
+      "display_path": "species/6933-northern-pintail/display.png",
+      "display_sha256": "91c4a342ffd3e4fb0916691cdc5f40b44ee1bb0bbcaed90a9d9e7f8b50ae22bd",
+      "portrait_path": "species/6933-northern-pintail/portrait.png",
+      "portrait_sha256": "0b1124ee97e8388962057a6581e3c7d52315d0ee69491f899d3502ae8e49afd2",
+      "scientific_name": "Anas acuta",
+      "slug": "northern-pintail",
+      "taxon_id": 6933
+    },
+    {
       "approved_at": "2026-08-13T16:08:49+00:00",
       "common_name": "Northern Rough-winged Swallow",
       "display_path": "species/11970-northern-rough-winged-swallow/display.png",
@@ -1970,6 +2014,17 @@
       "scientific_name": "Baeolophus bicolor",
       "slug": "tufted-titmouse",
       "taxon_id": 13632
+    },
+    {
+      "approved_at": "2026-12-08T05:09:10+00:00",
+      "common_name": "Tundra Swan",
+      "display_path": "species/6917-tundra-swan/display.png",
+      "display_sha256": "0faa5d5754e2b2251b964ac1026f1736de4ef0c92962a47e036d803400b4fe65",
+      "portrait_path": "species/6917-tundra-swan/portrait.png",
+      "portrait_sha256": "5fa16a1c711424261d6b14e6b8773fcc49cf2193e79262c978c7ffd5e1bbf229",
+      "scientific_name": "Cygnus columbianus",
+      "slug": "tundra-swan",
+      "taxon_id": 6917
     },
     {
       "approved_at": "2026-07-10T03:53:15+00:00",

@@ -1,0 +1,158 @@
+{
+  "approved_at": "2026-12-06T02:45:43+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "91c4a342ffd3e4fb0916691cdc5f40b44ee1bb0bbcaed90a9d9e7f8b50ae22bd"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "0b1124ee97e8388962057a6581e3c7d52315d0ee69491f899d3502ae8e49afd2"
+    }
+  },
+  "common_name": "Northern Pintail",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T02:45:43+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "A migratory, social dabbling duck that feeds by tipping up or filtering aquatic seeds and invertebrates with its bill; it also walks through fields to gather grain and insects.",
+    "common_name": "Northern Pintail",
+    "family": "Anatidae",
+    "field_marks": [
+      "Slender body with a long neck",
+      "Long, sharply pointed tail, especially elongated on breeding males",
+      "Breeding male has a chocolate-brown head and white breast",
+      "Thin white stripe rises along each side of the male\u2019s neck",
+      "Female is mottled brown with a plain tan face and dark bill",
+      "Bluish-gray bill and gray legs on adult males"
+    ],
+    "habitat": "Breeds around seasonal wetlands, wet meadows, grasslands, croplands, and open areas with short vegetation. Outside the breeding season, it occupies shallow freshwater or brackish wetlands, ponds, lakes, bays, tidal marshes, and flooded agricultural fields.",
+    "measurements": {
+      "length": "51\u201376 cm (20.1\u201329.9 in), both sexes",
+      "weight": "500\u20131,450 g (17.6\u201351.1 oz), both sexes",
+      "wingspan": "86.4 cm (34.0 in), both sexes"
+    },
+    "palette": [
+      "chocolate brown",
+      "pearl gray",
+      "white",
+      "black",
+      "blue-gray"
+    ],
+    "scientific_name": "Anas acuta",
+    "sources": [
+      {
+        "title": "Northern Pintail Identification \u2014 All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/Northern_Pintail/id/"
+      },
+      {
+        "title": "Northern Pintail \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/northern-pintail"
+      },
+      {
+        "title": "Northern pintail \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Northern_pintail"
+      }
+    ],
+    "taxon_id": 6933
+  },
+  "quality_review": {
+    "anatomy_accuracy": 5,
+    "composition_quality": 4,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen matches the breeding males in Images 2\u20134. It has a slender body, long neck, chocolate-brown head, white breast and narrow white neck stripe, finely patterned gray flanks, a buff patch ahead of the black rear, and elongated, sharply pointed central tail feathers.",
+      "The primary specimen has one head with a visible dark eye, one blue-gray bill with dark edging, two gray legs, and one tail. The folded near wing sits naturally against the body and the far wing is occluded in profile. Both feet show three forward toes joined by webbing and a small rear hallux.",
+      "The detached head study reproduces the primary head\u2019s eye placement, bill profile, and neck stripe. The detached wing study shows a tapered primary fan and a dark green speculum on the inner flight feathers with a pale trailing edge.",
+      "The common name, scientific name, family, all three measurement lines, habitat and behavior paragraphs, all six field marks, and all five palette labels match the proposed wording and values. Image 5 supports the female\u2019s mottled body, relatively plain tan face, and dark bill. The consulted accounts support the habitat and foraging descriptions.",
+      "Cornell\u2019s indexed identification-page text gives the exact three measurements under the single heading \u201cBoth Sexes.\u201d Direct retrieval of that page was unavailable. Audubon and Animal Diversity Web were inspected directly and give different measurement sets.",
+      "The right-hand schematic increases from 20.1 in (51 cm) at the bottom to 29.9 in (76 cm) at the top. Its body-length label repeats the same range and units, and the \u201cSCHEMATIC \u2014 NOT TO SCALE\u201d label is explicit. The interior ticks are unlabeled, and no separate marker contradicts the endpoints.",
+      "The detached studies and palette are visually distinct from the primary specimen. The plate contains no place name, ZIP code, coordinates, map, or local observation detail."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Northern Pintail Identification \u2014 Cornell Lab of Ornithology, All About Birds",
+        "url": "https://www.allaboutbirds.org/guide/northern_pintail/id"
+      },
+      {
+        "title": "Northern Pintail \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/northern-pintail"
+      },
+      {
+        "title": "Anas acuta \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Anas_acuta/"
+      },
+      {
+        "title": "Northern pintail \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Northern_pintail"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Matt Felperin, some rights reserved (CC BY)",
+      "filename": "01-353707135.jpg",
+      "height": 1366,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/353707135/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 200474404,
+      "observer": "mattyfelp",
+      "photo_id": 353707135,
+      "sha256": "29c4f804c670a24f6d96f3defc33b87e439b822151f1fe8bcff5f1d64e30b794",
+      "source_url": "https://www.inaturalist.org/observations/200474404",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "02-31966870.jpeg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/31966870/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 20733428,
+      "observer": "reuvenm",
+      "photo_id": 31966870,
+      "sha256": "fbe002a43df2485241110465e1f13aa467a65de34e6f7f2b04242c215d750f12",
+      "source_url": "https://www.inaturalist.org/observations/20733428",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Sam Kieschnick, some rights reserved (CC BY)",
+      "filename": "03-2821159.jpg",
+      "height": 1200,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2821159/large.JPG",
+      "license_code": "cc-by",
+      "observation_id": 2510501,
+      "observer": "sambiology",
+      "photo_id": 2821159,
+      "sha256": "feae599e1f063638d347207f16b19388accb60439f2e6d976c3ef5eb3a9d874a",
+      "source_url": "http://www.inaturalist.org/observations/2510501",
+      "width": 1600
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "04-736226325.jpg",
+      "height": 880,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/736226325/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 401136568,
+      "observer": "ben142",
+      "photo_id": 736226325,
+      "sha256": "5530b6a4f85756dbb15db809150cc6bb5c41141199d4aec8dcd35721f3d88a8d",
+      "source_url": "https://www.inaturalist.org/observations/401136568",
+      "width": 872
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Anas acuta",
+  "slug": "northern-pintail",
+  "status": "approved",
+  "taxon_id": 6933
+}

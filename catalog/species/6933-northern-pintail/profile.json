@@ -1,0 +1,42 @@
+{
+  "behavior": "A migratory, social dabbling duck that feeds by tipping up or filtering aquatic seeds and invertebrates with its bill; it also walks through fields to gather grain and insects.",
+  "common_name": "Northern Pintail",
+  "family": "Anatidae",
+  "field_marks": [
+    "Slender body with a long neck",
+    "Long, sharply pointed tail, especially elongated on breeding males",
+    "Breeding male has a chocolate-brown head and white breast",
+    "Thin white stripe rises along each side of the male\u2019s neck",
+    "Female is mottled brown with a plain tan face and dark bill",
+    "Bluish-gray bill and gray legs on adult males"
+  ],
+  "habitat": "Breeds around seasonal wetlands, wet meadows, grasslands, croplands, and open areas with short vegetation. Outside the breeding season, it occupies shallow freshwater or brackish wetlands, ponds, lakes, bays, tidal marshes, and flooded agricultural fields.",
+  "measurements": {
+    "length": "51\u201376 cm (20.1\u201329.9 in), both sexes",
+    "weight": "500\u20131,450 g (17.6\u201351.1 oz), both sexes",
+    "wingspan": "86.4 cm (34.0 in), both sexes"
+  },
+  "palette": [
+    "chocolate brown",
+    "pearl gray",
+    "white",
+    "black",
+    "blue-gray"
+  ],
+  "scientific_name": "Anas acuta",
+  "sources": [
+    {
+      "title": "Northern Pintail Identification \u2014 All About Birds",
+      "url": "https://www.allaboutbirds.org/guide/Northern_Pintail/id/"
+    },
+    {
+      "title": "Northern Pintail \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/northern-pintail"
+    },
+    {
+      "title": "Northern pintail \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Northern_pintail"
+    }
+  ],
+  "taxon_id": 6933
+}

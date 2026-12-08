@@ -1,0 +1,148 @@
+{
+  "approved_at": "2026-12-06T19:27:43+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "6aae819c7d6649b7f15a8ebe10a79306e7f810e16edb27fe69b82483352c0f41"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "0a88e31a9e8665e20e136f4712012bef26d22ba1eced303d56e9dfa91639bfe5"
+    }
+  },
+  "common_name": "American Pipit",
+  "generation": {
+    "attempt": 1,
+    "generated_at": "2026-12-06T19:27:43+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Walks briskly while foraging on the ground, often bobbing its tail. Eats mainly insects and other small invertebrates, as well as seeds; often forms flocks outside the breeding season.",
+    "common_name": "American Pipit",
+    "family": "Motacillidae",
+    "field_marks": [
+      "Small, slender songbird with a short, thin bill",
+      "Gray-brown upperparts and pale buff to whitish underparts",
+      "Dark streaks across the breast and sides, varying with plumage",
+      "Dark eye bordered by a pale eye ring and eyebrow",
+      "Dark wings with pale feather edges; relatively long, dark legs",
+      "Medium-length tail with white outer edges"
+    ],
+    "habitat": "Open, sparsely vegetated habitats including tundra and alpine meadows; also fields, short grasslands, shores, mudflats, and sandbars.",
+    "measurements": {
+      "length": "15\u201317 cm (5.9\u20136.7 in)",
+      "weight": "20\u201332 g (0.7\u20131.1 oz)",
+      "wingspan": "25\u201327 cm (9.8\u201310.6 in)"
+    },
+    "palette": [
+      "gray-brown",
+      "buff",
+      "white",
+      "dark brown",
+      "blackish"
+    ],
+    "scientific_name": "Anthus rubescens",
+    "sources": [
+      {
+        "title": "American Pipit \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/american-pipit"
+      },
+      {
+        "title": "American Pipit Life History \u2014 Cornell Lab of Ornithology",
+        "url": "https://blog.allaboutbirds.org/guide/American_Pipit/lifehistory"
+      }
+    ],
+    "taxon_id": 13732
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary bird is consistent with the attached American Pipit references: it has gray-brown upperparts, pale streaked underparts, a slender pointed bill, pale eyebrow and eye ring, dark legs, and a long tail. The detached wing and head studies are clearly supplementary and anatomically plausible.",
+      "The common name, scientific name and family are correct. Audubon directly supports the complete displayed measurement set, while the Animal Diversity Web independently confirms the species and family.",
+      "The habitat, behavior, field-mark and palette text agrees with the proposed profile and is consistent with the sources and reference photographs. The text is legible and contains no material transcription errors.",
+      "The body-length diagram is explicitly schematic, increases from 5.9 in (15 cm) at the bottom to 6.7 in (17 cm) at the top, and agrees with the printed length range.",
+      "No place name, coordinates, map, ZIP code or local-observation detail appears on the plate."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "American Pipit \u2014 Audubon Field Guide",
+        "url": "https://www.audubon.org/field-guide/bird/american-pipit"
+      },
+      {
+        "title": "Anthus rubescens \u2014 Animal Diversity Web classification",
+        "url": "https://animaldiversity.org/accounts/Anthus_rubescens/classification/"
+      },
+      {
+        "title": "American pipit \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/American_pipit"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Caroline Quinn, some rights reserved (CC BY)",
+      "filename": "01-175463155.jpg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/175463155/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 104684132,
+      "observer": "luo_qing",
+      "photo_id": 175463155,
+      "sha256": "c6d10ff2b6baabbef6dffc5b9efd306012169a958c3105558ec88c390d93fc41",
+      "source_url": "https://www.inaturalist.org/observations/104684132",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Zac Peterson, some rights reserved (CC BY)",
+      "filename": "02-574824586.jpg",
+      "height": 1404,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/574824586/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 318077579,
+      "observer": "zacpeterson",
+      "photo_id": 574824586,
+      "sha256": "ec968b68a280390532130030ebcf1ab101479924f4b178feb27cc67468251677",
+      "source_url": "https://www.inaturalist.org/observations/318077579",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-345136553.jpg",
+      "height": 1200,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/345136553/large.jpg",
+      "license_code": "cc0",
+      "observation_id": 196088817,
+      "observer": "rawcomposition",
+      "photo_id": 345136553,
+      "sha256": "41b93e701a86f6367d1ed2c904e4ddece804f8d37929800695d2239ec6d2e146",
+      "source_url": "https://www.inaturalist.org/observations/196088817",
+      "width": 1800
+    },
+    {
+      "attribution": "(c) Millie Basden, some rights reserved (CC BY)",
+      "filename": "04-445846106.jpeg",
+      "height": 1336,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/445846106/large.jpeg",
+      "license_code": "cc-by",
+      "observation_id": 249416737,
+      "observer": "milliebasden",
+      "photo_id": 445846106,
+      "sha256": "1004f374158553cd75fab6d7fc12741f45f61d5fd20bc116a309768649805b0a",
+      "source_url": "https://www.inaturalist.org/observations/249416737",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Anthus rubescens",
+  "slug": "american-pipit",
+  "status": "approved",
+  "taxon_id": 13732
+}

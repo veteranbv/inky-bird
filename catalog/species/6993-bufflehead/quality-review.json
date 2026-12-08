@@ -1,0 +1,36 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen and detached head study match the adult male Buffleheads in Images 2, 3, and 5. Both heads are large and rounded, with a white patch behind the dark eye and green-purple iridescence on the surrounding plumage. The primary specimen has the expected black back and white breast and flanks. Image 4 supports the small white cheek patch described for female-like plumage.",
+    "Both heads have a visible, well-placed eye and a short blue-gray bill. On each bill, the upper contour tapers into the tip and the lower edge meets it with only a slight visible rim, consistent with Images 2 and 3.",
+    "The plate shows one complete primary specimen. The folded near wing sits plausibly along the back, and the far wing is hidden by the body. Both legs and feet are below the waterline in the swimming pose. The single tail forms a short, broad wedge. The detached upperwing study shows a coherent fan of dark flight feathers and the broad white patch expected in an adult male.",
+    "The names Bufflehead and Bucephala albeola and the family Anatidae are correct. The printed length of 32\u201340 cm (13\u201316 in), wingspan of 55 cm (21.6 in), and weight of 270\u2013550 g (9.5\u201319.4 oz), with males larger than females, match one published set in the Wikipedia species account. Audubon publishes different length and weight ranges.",
+    "The habitat, behavior, field-mark, and palette text matches the proposed profile without visible transcription errors. The species accounts support wooded freshwater breeding habitat, inland and sheltered coastal waters during migration and winter, underwater foraging, small groups, a short running takeoff, rapid wingbeats, and cavity nesting. The five palette labels match the colors shown.",
+    "The vertical body-length diagram increases from 32 cm (13 in) at the bottom to 40 cm (16 in) at the top. Both endpoints match the printed range, the inner ticks carry no values, and the diagram explicitly says it is schematic and not to scale.",
+    "The primary portrait, detached studies, measurement diagram, and swatches remain visually distinct, and the text is legible. The plate contains no place names, ZIP codes, coordinates, maps, or local observation details."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Bufflehead \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/bufflehead"
+    },
+    {
+      "title": "Bufflehead \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bufflehead"
+    },
+    {
+      "title": "Bucephala albeola \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Bucephala_albeola/"
+    },
+    {
+      "title": "Bufflehead Identification \u2014 Cornell Lab of Ornithology, indexed page text",
+      "url": "https://www.allaboutbirds.org/guide/Bufflehead/id"
+    }
+  ]
+}

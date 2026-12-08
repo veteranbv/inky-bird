@@ -1,0 +1,26 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is recognizable as an American Coot: its dark gray body, blackish head, pale bill and frontal shield, reddish eye, and white undertail agree with the reference photographs and source descriptions.",
+    "The swimming pose is convincing. The legs and feet are submerged, and the far wing is naturally occluded. The detached head and wing are clearly supplementary studies.",
+    "The visible text matches the proposed profile. The schematic length indicator increases from 34 cm at the bottom to 43 cm at the top and is explicitly labeled not to scale.",
+    "The proposed measurements are supported by a direct source; the habitat and behavior descriptions are also supported by the sources consulted.",
+    "No place name, coordinates, map, or local-observation detail is visible."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "American coot \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Fulica_americana/"
+    },
+    {
+      "title": "American coot \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/American_coot"
+    }
+  ]
+}

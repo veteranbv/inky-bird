@@ -1,0 +1,30 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary bird is consistent with the attached American Pipit references: it has gray-brown upperparts, pale streaked underparts, a slender pointed bill, pale eyebrow and eye ring, dark legs, and a long tail. The detached wing and head studies are clearly supplementary and anatomically plausible.",
+    "The common name, scientific name and family are correct. Audubon directly supports the complete displayed measurement set, while the Animal Diversity Web independently confirms the species and family.",
+    "The habitat, behavior, field-mark and palette text agrees with the proposed profile and is consistent with the sources and reference photographs. The text is legible and contains no material transcription errors.",
+    "The body-length diagram is explicitly schematic, increases from 5.9 in (15 cm) at the bottom to 6.7 in (17 cm) at the top, and agrees with the printed length range.",
+    "No place name, coordinates, map, ZIP code or local-observation detail appears on the plate."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "American Pipit \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/american-pipit"
+    },
+    {
+      "title": "Anthus rubescens \u2014 Animal Diversity Web classification",
+      "url": "https://animaldiversity.org/accounts/Anthus_rubescens/classification/"
+    },
+    {
+      "title": "American pipit \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/American_pipit"
+    }
+  ]
+}

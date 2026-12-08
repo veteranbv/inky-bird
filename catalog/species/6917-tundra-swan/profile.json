@@ -1,0 +1,37 @@
+{
+  "behavior": "Feeds on aquatic vegetation, often tipping up in shallow water; also forages in fields. Migrates in flocks and flies with its neck extended.",
+  "common_name": "Tundra Swan",
+  "family": "Anatidae",
+  "field_marks": [
+    "Large, heavy-bodied swan with a long, slender neck.",
+    "Adults have white plumage, including the wings and short tail.",
+    "Mostly black bill, often with a yellow mark near the dark eye; the amount of yellow varies.",
+    "Short black legs and webbed feet.",
+    "Immatures show gray on the head, neck and wings, with a pinkish bill marked in black."
+  ],
+  "habitat": "Breeds on tundra near pools and marshes; uses lakes, rivers, estuaries, coastal waters and nearby fields during migration and winter.",
+  "measurements": {
+    "length": "1.2\u20131.5 m, fully grown",
+    "weight": "3.6\u20139.1 kg, fully grown",
+    "wingspan": "1.65\u20132.16 m, fully grown"
+  },
+  "palette": [
+    "white",
+    "black",
+    "gray",
+    "yellow",
+    "pink"
+  ],
+  "scientific_name": "Cygnus columbianus",
+  "sources": [
+    {
+      "title": "Tundra swan \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Cygnus_columbianus/"
+    },
+    {
+      "title": "Tundra swan \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Cygnus_columbianus"
+    }
+  ],
+  "taxon_id": 6917
+}
