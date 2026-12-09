@@ -1,0 +1,26 @@
+{
+  "anatomy_accuracy": 5,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen is recognizable as a breeding-plumage Dunlin: its slightly downcurved black bill, dark eye and legs, rusty upperparts, and black belly patch agree with the references. Its proportions are plausible, with a convincing visible wing, two legs and feet, and a single tail.",
+    "The detached wing and head are clearly supplementary studies. Their visible anatomy is plausible and consistent with the primary bird; the detached wing shows a pale wingbar.",
+    "The complete visible text matches the proposed profile in spelling, numbers, and word order. Animal Diversity Web directly supports the complete measurement set; Audubon gives a different published set, which does not invalidate it.",
+    "The ruler is labeled schematic and not to scale, with 16 cm at the bottom and 22 cm at the top, matching the stated length range.",
+    "No place name, ZIP code, coordinates, map, or local-observation detail is visible."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Calidris alpina (dunlin) \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Calidris_alpina/"
+    },
+    {
+      "title": "Dunlin \u2014 Audubon Field Guide",
+      "url": "https://www.audubon.org/field-guide/bird/dunlin"
+    }
+  ]
+}

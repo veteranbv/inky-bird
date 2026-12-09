@@ -1,0 +1,37 @@
+{
+  "behavior": "Forages by walking and repeatedly probing mud or sand for small invertebrates. Often gathers in flocks and flies in coordinated groups.",
+  "common_name": "Dunlin",
+  "family": "Scolopacidae",
+  "field_marks": [
+    "Small, compact shorebird with a relatively long, slightly downcurved black bill",
+    "Dark eye and black legs",
+    "Breeding adults have a prominent black belly patch and rusty brown upperparts",
+    "Nonbreeding adults are gray-brown above and pale below",
+    "Long, pointed folded wings extend toward the short tail",
+    "A narrow white wingbar is visible in flight"
+  ],
+  "habitat": "Breeds in wet tundra and marshy areas; outside the breeding season uses coastal mudflats, estuaries, and sandy shores.",
+  "measurements": {
+    "length": "16\u201322 cm",
+    "weight": "45\u201365 g",
+    "wingspan": "32\u201344 cm"
+  },
+  "palette": [
+    "gray-brown",
+    "rusty brown",
+    "white",
+    "black"
+  ],
+  "scientific_name": "Calidris alpina",
+  "sources": [
+    {
+      "title": "Dunlin",
+      "url": "https://en.wikipedia.org/wiki/Dunlin"
+    },
+    {
+      "title": "Calidris alpina: Dunlin",
+      "url": "https://animaldiversity.org/accounts/Calidris_alpina/"
+    }
+  ],
+  "taxon_id": 3857
+}
