@@ -1,0 +1,144 @@
+{
+  "approved_at": "2026-12-17T19:36:52+00:00",
+  "assets": {
+    "display": {
+      "filename": "display.png",
+      "sha256": "2d0ab291a1d545180fb2948956919c3678f3f6fb4b7f4913fbd82dd45424d53a"
+    },
+    "portrait": {
+      "filename": "portrait.png",
+      "sha256": "1191765175b5482d04edcb3e6af218bd6cde30880f9362d50f1b9309d237a07d"
+    }
+  },
+  "common_name": "Snow Goose",
+  "generation": {
+    "attempt": 2,
+    "correction_source_sha256": "7199fc1be37087aa67332674a09cabf77ac3427e82f9d89a99127a435ee0eb7c",
+    "generated_at": "2026-12-17T19:36:52+00:00",
+    "generator": "Codex subscription / built-in gpt-image-2",
+    "max_attempts": 3,
+    "prompt_version": "field-journal-v10"
+  },
+  "profile": {
+    "behavior": "Migratory and highly social, often traveling in large flocks. Forages on grasses, sedges, roots and grain; often nests in colonies.",
+    "common_name": "Snow Goose",
+    "family": "Anatidae",
+    "field_marks": [
+      "Stocky goose with a long neck and dark eye.",
+      "White morph has white plumage and contrasting black wingtips.",
+      "Blue morph has a dark gray body and a white head and neck.",
+      "Pink bill has a conspicuous black grin patch along its edge.",
+      "Pinkish-red legs and webbed feet.",
+      "White morph has a short white tail."
+    ],
+    "habitat": "Grassy tundra, marshes, estuaries, tidal flats, grasslands and agricultural fields.",
+    "measurements": {
+      "length": "70 cm on average",
+      "weight": "1,606\u20133,307 g",
+      "wingspan": "135\u2013165 cm"
+    },
+    "palette": [
+      "white",
+      "black",
+      "blue-gray",
+      "pink",
+      "reddish pink"
+    ],
+    "scientific_name": "Anser caerulescens",
+    "sources": [
+      {
+        "title": "Snow goose \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Anser_caerulescens/"
+      },
+      {
+        "title": "Snow goose \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Snow_goose"
+      }
+    ],
+    "taxon_id": 558426
+  },
+  "quality_review": {
+    "anatomy_accuracy": 4,
+    "composition_quality": 5,
+    "correction_findings": [],
+    "findings": [
+      "The primary specimen and detached studies depict the white morph with a pink bill, dark grin patch, white plumage, black outer flight feathers, and pinkish legs. The references support the species identification.",
+      "The visible text matches the proposed profile, including the measurements, habitat, behavior, field marks, and palette. The length and weight values are supported by Animal Diversity Web; the wingspan is supported by Wikipedia.",
+      "The body-length bracket has 0 cm at the bottom and 70 cm at the top and is explicitly labeled schematic and not to scale.",
+      "The plate contains no visible place name, coordinates, map, ZIP code, or local-observation detail."
+    ],
+    "location_free": true,
+    "passed": true,
+    "species_accuracy": 5,
+    "text_accuracy": 5,
+    "verification_sources": [
+      {
+        "title": "Snow goose \u2014 Animal Diversity Web",
+        "url": "https://animaldiversity.org/accounts/Anser_caerulescens/"
+      },
+      {
+        "title": "Snow goose \u2014 Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Snow_goose"
+      }
+    ]
+  },
+  "references": [
+    {
+      "attribution": "(c) Tom Field, some rights reserved (CC BY)",
+      "filename": "01-215872657.jpg",
+      "height": 800,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/215872657/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 127173859,
+      "observer": "tomfeild",
+      "photo_id": 215872657,
+      "sha256": "b0744e544fab8e57bcc1dd9dad63b3ae19cf0aeb655c6be05a17aa392fc906cd",
+      "source_url": "https://www.inaturalist.org/observations/127173859",
+      "width": 1200
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "02-56654025.jpeg",
+      "height": 1366,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/56654025/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 35890541,
+      "observer": "andywilson",
+      "photo_id": 56654025,
+      "sha256": "2a4bf7c8d0e0ca672164d4e9e1e989bf7337710a7e7e6306c55a2cb24fff2f20",
+      "source_url": "https://www.inaturalist.org/observations/35890541",
+      "width": 2048
+    },
+    {
+      "attribution": "no rights reserved",
+      "filename": "03-100142192.jpeg",
+      "height": 1365,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/100142192/large.jpeg",
+      "license_code": "cc0",
+      "observation_id": 62496341,
+      "observer": "radrat",
+      "photo_id": 100142192,
+      "sha256": "e3e724a3190a2ac104240f8926c5e90a0fce245963c41a3c5c5155d2d43330ad",
+      "source_url": "https://www.inaturalist.org/observations/62496341",
+      "width": 2048
+    },
+    {
+      "attribution": "(c) Laura Mae, some rights reserved (CC BY)",
+      "filename": "04-32205328.jpg",
+      "height": 1536,
+      "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/32205328/large.jpg",
+      "license_code": "cc-by",
+      "observation_id": 20873057,
+      "observer": "lauralovesbirds",
+      "photo_id": 32205328,
+      "sha256": "dab49180894b14275129641e7111f1d17e2ec6f3d5099a5d30f55f39f953f3c0",
+      "source_url": "https://www.inaturalist.org/observations/20873057",
+      "width": 2048
+    }
+  ],
+  "schema_version": 1,
+  "scientific_name": "Anser caerulescens",
+  "slug": "snow-goose",
+  "status": "approved",
+  "taxon_id": 558426
+}

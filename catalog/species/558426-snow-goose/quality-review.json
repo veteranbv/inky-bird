@@ -1,0 +1,25 @@
+{
+  "anatomy_accuracy": 4,
+  "composition_quality": 5,
+  "correction_findings": [],
+  "findings": [
+    "The primary specimen and detached studies depict the white morph with a pink bill, dark grin patch, white plumage, black outer flight feathers, and pinkish legs. The references support the species identification.",
+    "The visible text matches the proposed profile, including the measurements, habitat, behavior, field marks, and palette. The length and weight values are supported by Animal Diversity Web; the wingspan is supported by Wikipedia.",
+    "The body-length bracket has 0 cm at the bottom and 70 cm at the top and is explicitly labeled schematic and not to scale.",
+    "The plate contains no visible place name, coordinates, map, ZIP code, or local-observation detail."
+  ],
+  "location_free": true,
+  "passed": true,
+  "species_accuracy": 5,
+  "text_accuracy": 5,
+  "verification_sources": [
+    {
+      "title": "Snow goose \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Anser_caerulescens/"
+    },
+    {
+      "title": "Snow goose \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Snow_goose"
+    }
+  ]
+}
