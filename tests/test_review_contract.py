@@ -145,7 +145,14 @@ def test_edited_request_for_an_older_head_does_not_block() -> None:
 def test_edited_request_before_lifecycle_reset_does_not_block() -> None:
     snapshot = _base()
     old = copy.deepcopy(_request(snapshot))
-    old.update({"id": 4, "edited": True, "created_at": "2026-10-27T04:00:00Z"})
+    old.update(
+        {
+            "id": 4,
+            "edited": True,
+            "created_at": "2026-10-27T04:00:00Z",
+            "last_edited_at": "2026-10-27T04:01:00Z",
+        }
+    )
     snapshot["comments"].append(old)
     snapshot["lifecycle_events"] = [{"type": "ReopenedEvent", "created_at": "2026-10-27T05:00:00Z"}]
     assert _verdict(snapshot).qualified
@@ -819,7 +826,7 @@ def _final(head: str, events: list[dict[str, object]]) -> dict[str, object]:
         _page(head, comments=[], next_page=False)["data"],
     )
     pull = data["repository"]["pullRequest"]
-    pull["timelineItems"] = {"totalCount": len(events), "nodes": events[-1:]}
+    pull["timelineItems"] = {"filteredCount": len(events), "nodes": events[-1:]}
     return {"data": {"repository": {"pullRequest": pull}}}
 
 
