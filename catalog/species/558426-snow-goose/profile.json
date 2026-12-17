@@ -1,0 +1,38 @@
+{
+  "behavior": "Migratory and highly social, often traveling in large flocks. Forages on grasses, sedges, roots and grain; often nests in colonies.",
+  "common_name": "Snow Goose",
+  "family": "Anatidae",
+  "field_marks": [
+    "Stocky goose with a long neck and dark eye.",
+    "White morph has white plumage and contrasting black wingtips.",
+    "Blue morph has a dark gray body and a white head and neck.",
+    "Pink bill has a conspicuous black grin patch along its edge.",
+    "Pinkish-red legs and webbed feet.",
+    "White morph has a short white tail."
+  ],
+  "habitat": "Grassy tundra, marshes, estuaries, tidal flats, grasslands and agricultural fields.",
+  "measurements": {
+    "length": "70 cm on average",
+    "weight": "1,606\u20133,307 g",
+    "wingspan": "135\u2013165 cm"
+  },
+  "palette": [
+    "white",
+    "black",
+    "blue-gray",
+    "pink",
+    "reddish pink"
+  ],
+  "scientific_name": "Anser caerulescens",
+  "sources": [
+    {
+      "title": "Snow goose \u2014 Animal Diversity Web",
+      "url": "https://animaldiversity.org/accounts/Anser_caerulescens/"
+    },
+    {
+      "title": "Snow goose \u2014 Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Snow_goose"
+    }
+  ],
+  "taxon_id": 558426
+}

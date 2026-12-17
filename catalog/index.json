@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T16:24:35+00:00",
+  "generated_at": "2026-12-17T19:36:52+00:00",
   "schema_version": 1,
   "species": [
     {
@@ -1904,6 +1904,17 @@
       "scientific_name": "Limnodromus griseus",
       "slug": "short-billed-dowitcher",
       "taxon_id": 3869
+    },
+    {
+      "approved_at": "2026-12-17T19:36:52+00:00",
+      "common_name": "Snow Goose",
+      "display_path": "species/558426-snow-goose/display.png",
+      "display_sha256": "2d0ab291a1d545180fb2948956919c3678f3f6fb4b7f4913fbd82dd45424d53a",
+      "portrait_path": "species/558426-snow-goose/portrait.png",
+      "portrait_sha256": "1191765175b5482d04edcb3e6af218bd6cde30880f9362d50f1b9309d237a07d",
+      "scientific_name": "Anser caerulescens",
+      "slug": "snow-goose",
+      "taxon_id": 558426
     },
     {
       "approved_at": "2026-08-09T22:25:21+00:00",
