@@ -114,7 +114,7 @@ from .prompts import PROMPT_VERSION
 from .references import download_references, fetch_reference_candidates
 from .research import ResearchBudget
 from .retry import RetryRecord, RetryStore, parse_retry_profile_conflicts
-from .retry_requests import prepare_retry_requests, retry_requests
+from .retry_requests import complete_operator_retry, prepare_retry_requests, retry_requests
 from .timeutil import parse_utc_timestamp
 
 REVIEW_FAILURE_FALLBACK = "The previous attempt did not meet every automated review threshold."
@@ -2059,7 +2059,7 @@ def retry_approved_candidate(
                 )
                 active_count = _write_active_catalog(config, observed)
                 reset_research_allowance(config, taxon_id)
-                return {
+                result: dict[str, object] = {
                     "taxon_id": taxon_id,
                     "status": "eligible",
                     "archived": moved,
@@ -2074,99 +2074,103 @@ def retry_approved_candidate(
                     "active_approved_count": active_count,
                     "queued_for_generation": True,
                 }
-
-            if approved_entry is not None and approved_path is not None:
-                species = _replacement_species(
-                    taxon_id,
-                    approved_entry.common_name,
-                    approved_entry.scientific_name,
-                    approved_path / "manifest.json",
-                )
-                withdrawn: Path | None = None
-            elif invalid_approved:
-                assert approved_path is not None
-                species = _invalid_approved_species(
-                    approved_path,
-                    taxon_id,
-                    [
-                        queued,
-                        next((item for item in observed if item.taxon_id == taxon_id), None),
-                    ],
-                )
-                withdrawn = None
             else:
-                assert resumable is not None
-                withdrawn, species = resumable
+                if approved_entry is not None and approved_path is not None:
+                    species = _replacement_species(
+                        taxon_id,
+                        approved_entry.common_name,
+                        approved_entry.scientific_name,
+                        approved_path / "manifest.json",
+                    )
+                    withdrawn: Path | None = None
+                elif invalid_approved:
+                    assert approved_path is not None
+                    species = _invalid_approved_species(
+                        approved_path,
+                        taxon_id,
+                        [
+                            queued,
+                            next((item for item in observed if item.taxon_id == taxon_id), None),
+                        ],
+                    )
+                    withdrawn = None
+                else:
+                    assert resumable is not None
+                    withdrawn, species = resumable
 
-            if queued is not None and (
-                queued.common_name != species.common_name
-                or queued.scientific_name != species.scientific_name
-            ):
-                raise CatalogError(f"Generation queue identity differs for taxon {taxon_id}")
-            _migrate_legacy_queue_before_human_review(config, queued_species, taxon_id)
+                if queued is not None and (
+                    queued.common_name != species.common_name
+                    or queued.scientific_name != species.scientific_name
+                ):
+                    raise CatalogError(f"Generation queue identity differs for taxon {taxon_id}")
+                _migrate_legacy_queue_before_human_review(config, queued_species, taxon_id)
 
-            rejected_paths = sorted(
-                (config.controller.state_dir / "rejected").glob(f"{taxon_id}-*")
-            )
-            old_sources = [pending] if pending is not None else []
-            old_sources.extend(
-                sorted((config.controller.state_dir / "failed").glob(f"{taxon_id}-*"))
-            )
-            old_sources.extend(path for path in rejected_paths if path != withdrawn)
-            if cleared_cached_profile:
-                old_sources.append(profile_cache)
-            if cleared_cached_references:
-                old_sources.append(reference_cache)
-            moved = _archive_controller_paths(config.controller.state_dir, old_sources)
-
-            if queued is None:
-                queued_species.append(species)
-                _write_generation_queue(config, queued_species)
-            deferred = retry_store.get(taxon_id) is not None
-            retry_store.clear(taxon_id)
-            guidance = retry_store.set_quality_guidance(
-                taxon_id,
-                (rejection_reason,),
-                invariant_findings=(rejection_reason,),
-            )
-
-            if invalid_approved:
-                archived = archive_invalid_approved_candidate(
-                    config.controller.state_dir,
-                    config.controller.catalog_dir,
-                    taxon_id,
+                rejected_paths = sorted(
+                    (config.controller.state_dir / "rejected").glob(f"{taxon_id}-*")
                 )
-                active_count = _write_active_catalog_after_removal(config, observed, taxon_id)
-                if archived is not None:
-                    moved.append(str(archived))
-            else:
-                if withdrawn is None:
-                    withdrawn = withdraw_approved_candidate(
+                old_sources = [pending] if pending is not None else []
+                old_sources.extend(
+                    sorted((config.controller.state_dir / "failed").glob(f"{taxon_id}-*"))
+                )
+                old_sources.extend(path for path in rejected_paths if path != withdrawn)
+                if cleared_cached_profile:
+                    old_sources.append(profile_cache)
+                if cleared_cached_references:
+                    old_sources.append(reference_cache)
+                moved = _archive_controller_paths(config.controller.state_dir, old_sources)
+
+                if queued is None:
+                    queued_species.append(species)
+                    _write_generation_queue(config, queued_species)
+                deferred = retry_store.get(taxon_id) is not None
+                retry_store.clear(taxon_id)
+                guidance = retry_store.set_quality_guidance(
+                    taxon_id,
+                    (rejection_reason,),
+                    invariant_findings=(rejection_reason,),
+                )
+
+                if invalid_approved:
+                    archived = archive_invalid_approved_candidate(
                         config.controller.state_dir,
                         config.controller.catalog_dir,
                         taxon_id,
-                        rejection_reason,
                     )
-                active_count = _write_active_catalog_after_removal(config, observed, taxon_id)
-                moved.extend(_archive_controller_paths(config.controller.state_dir, [withdrawn]))
-            # The owner's replacement starts a new run.
-            reset_research_allowance(config, taxon_id)
+                    active_count = _write_active_catalog_after_removal(config, observed, taxon_id)
+                    if archived is not None:
+                        moved.append(str(archived))
+                else:
+                    if withdrawn is None:
+                        withdrawn = withdraw_approved_candidate(
+                            config.controller.state_dir,
+                            config.controller.catalog_dir,
+                            taxon_id,
+                            rejection_reason,
+                        )
+                    active_count = _write_active_catalog_after_removal(config, observed, taxon_id)
+                    moved.extend(
+                        _archive_controller_paths(config.controller.state_dir, [withdrawn])
+                    )
+                # The owner's replacement starts a new run.
+                reset_research_allowance(config, taxon_id)
+                result = {
+                    "taxon_id": taxon_id,
+                    "status": "eligible",
+                    "archived": moved,
+                    "cleared_deferred_retry": deferred,
+                    "cleared_cached_profile": cleared_cached_profile,
+                    "cleared_cached_references": cleared_cached_references,
+                    "preserved_quality_findings_count": len(guidance.findings),
+                    "replaced_approved": True,
+                    "resumed": resumable is not None,
+                    "source_attempt": None,
+                    "preserved_correction_source": False,
+                    "active_approved_count": active_count,
+                    "queued_for_generation": True,
+                }
+        complete_operator_retry(config.controller.state_dir, taxon_id)
 
-    return {
-        "taxon_id": taxon_id,
-        "status": "eligible",
-        "archived": moved,
-        "cleared_deferred_retry": deferred,
-        "cleared_cached_profile": cleared_cached_profile,
-        "cleared_cached_references": cleared_cached_references,
-        "preserved_quality_findings_count": len(guidance.findings),
-        "replaced_approved": True,
-        "resumed": resumable is not None,
-        "source_attempt": None,
-        "preserved_correction_source": False,
-        "active_approved_count": active_count,
-        "queued_for_generation": True,
-    }
+    return result
 
 
 def _collection_summary(

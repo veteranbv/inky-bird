@@ -1040,5 +1040,232 @@ class NotificationFailureLogTests(unittest.TestCase):
         self.assertTrue(all("refresh" in line and "OSError" in line for line in logs.output))
 
 
+class NotificationConcurrencyAndTargetTests(unittest.TestCase):
+    def _config(self, temporary: str, *, threshold: int = 1) -> AppConfig:
+        path = Path(temporary) / "config.toml"
+        path.write_text(
+            CONFIG.replace(
+                "degradation_failure_threshold = 2",
+                f"degradation_failure_threshold = {threshold}",
+            )
+        )
+        return load_config(path)
+
+    def test_concurrent_degradation_and_recovery_never_loses_recovery_alert(self) -> None:
+        import threading
+
+        now = datetime(2026, 7, 10, tzinfo=UTC)
+        with TemporaryDirectory() as temporary:
+            config = self._config(temporary, threshold=1)
+            entered_notify = threading.Event()
+            release_notify = threading.Event()
+            real_enqueue = enqueue_notification
+            first_call = True
+
+            def slowed_enqueue(*args: object, **kwargs: object) -> bool:
+                nonlocal first_call
+                if first_call:
+                    first_call = False
+                    entered_notify.set()
+                    release_notify.wait(timeout=2.0)
+                return real_enqueue(*args, **kwargs)  # type: ignore[arg-type]
+
+            degrade_result: dict[str, object] = {}
+            recover_result: dict[str, object] = {}
+
+            def run_degrade() -> None:
+                degrade_result.update(
+                    record_degradation(config, key="refresh", title="down", body="down", now=now)
+                )
+
+            def run_recover() -> None:
+                entered_notify.wait(timeout=2.0)
+                recover_result.update(record_recovery(config, key="refresh", title="up", body="up"))
+
+            with patch(
+                "inky_bird_frame.notifications.enqueue_notification", side_effect=slowed_enqueue
+            ):
+                t_degrade = threading.Thread(target=run_degrade)
+                t_recover = threading.Thread(target=run_recover)
+                t_degrade.start()
+                t_recover.start()
+                self.assertTrue(entered_notify.wait(timeout=2.0))
+                # Give recover a moment to attempt acquiring the notification lock.
+                t_recover.join(timeout=0.05)
+                self.assertTrue(t_recover.is_alive())
+                release_notify.set()
+                t_degrade.join(timeout=5.0)
+                t_recover.join(timeout=5.0)
+
+            state = json.loads((config.controller.state_dir / "notifications.json").read_text())
+            events = [item["event"] for item in state["pending"]]
+
+        self.assertTrue(degrade_result.get("queued"))
+        self.assertTrue(recover_result.get("queued"))
+        self.assertEqual(events, ["degraded", "recovered"])
+
+    def test_concurrent_degradations_within_cooldown_send_only_one_alert(self) -> None:
+        import threading
+
+        now = datetime(2026, 7, 10, tzinfo=UTC)
+        with TemporaryDirectory() as temporary:
+            config = self._config(temporary, threshold=1)
+            entered_notify = threading.Event()
+            release_notify = threading.Event()
+            real_enqueue = enqueue_notification
+            first_call = True
+
+            def slowed_enqueue(*args: object, **kwargs: object) -> bool:
+                nonlocal first_call
+                if first_call:
+                    first_call = False
+                    entered_notify.set()
+                    release_notify.wait(timeout=2.0)
+                return real_enqueue(*args, **kwargs)  # type: ignore[arg-type]
+
+            results: list[dict[str, object]] = [{}, {}]
+
+            def run_first() -> None:
+                results[0] = record_degradation(
+                    config, key="refresh", title="down", body="down", now=now
+                )
+
+            def run_second() -> None:
+                entered_notify.wait(timeout=2.0)
+                results[1] = record_degradation(
+                    config,
+                    key="refresh",
+                    title="down",
+                    body="down",
+                    now=now + timedelta(seconds=1),
+                )
+
+            with patch(
+                "inky_bird_frame.notifications.enqueue_notification", side_effect=slowed_enqueue
+            ):
+                t1 = threading.Thread(target=run_first)
+                t2 = threading.Thread(target=run_second)
+                t1.start()
+                t2.start()
+                self.assertTrue(entered_notify.wait(timeout=2.0))
+                t2.join(timeout=0.05)
+                self.assertTrue(t2.is_alive())
+                release_notify.set()
+                t1.join(timeout=5.0)
+                t2.join(timeout=5.0)
+
+            state = json.loads((config.controller.state_dir / "notifications.json").read_text())
+
+        self.assertTrue(results[0].get("queued"))
+        self.assertFalse(results[1].get("queued"))
+        self.assertEqual(len(state["pending"]), 1)
+
+    def test_concurrent_recovery_and_redegradation_creates_fresh_incident_id(self) -> None:
+        import threading
+
+        now = datetime(2026, 7, 10, tzinfo=UTC)
+        with TemporaryDirectory() as temporary:
+            config = self._config(temporary, threshold=1)
+            record_degradation(config, key="refresh", title="down", body="down", now=now)
+            entered_recovery_notify = threading.Event()
+            release_recovery_notify = threading.Event()
+            real_enqueue = enqueue_notification
+            gated = True
+
+            def slowed_enqueue(*args: object, **kwargs: object) -> bool:
+                nonlocal gated
+                if gated:
+                    gated = False
+                    entered_recovery_notify.set()
+                    release_recovery_notify.wait(timeout=2.0)
+                return real_enqueue(*args, **kwargs)  # type: ignore[arg-type]
+
+            def run_recover() -> None:
+                record_recovery(config, key="refresh", title="up", body="up")
+
+            def run_redegrade() -> None:
+                entered_recovery_notify.wait(timeout=2.0)
+                record_degradation(
+                    config,
+                    key="refresh",
+                    title="down again",
+                    body="down again",
+                    now=now + timedelta(minutes=1),
+                )
+
+            with patch(
+                "inky_bird_frame.notifications.enqueue_notification", side_effect=slowed_enqueue
+            ):
+                t_recover = threading.Thread(target=run_recover)
+                t_degrade = threading.Thread(target=run_redegrade)
+                t_recover.start()
+                t_degrade.start()
+                self.assertTrue(entered_recovery_notify.wait(timeout=2.0))
+                t_degrade.join(timeout=0.05)
+                self.assertTrue(t_degrade.is_alive())
+                release_recovery_notify.set()
+                t_recover.join(timeout=5.0)
+                t_degrade.join(timeout=5.0)
+
+            second_recovery = record_recovery(config, key="refresh", title="up2", body="up2")
+            state = json.loads((config.controller.state_dir / "notifications.json").read_text())
+            events = [item["event"] for item in state["pending"]]
+
+        self.assertTrue(second_recovery.get("queued"))
+        self.assertEqual(events, ["degraded", "recovered", "degraded", "recovered"])
+
+    def test_pending_notification_without_subscribed_destination_dead_letters(self) -> None:
+        now = datetime(2026, 7, 10, tzinfo=UTC)
+        with TemporaryDirectory() as temporary:
+            config = self._config(temporary)
+            self.assertTrue(
+                enqueue_notification(
+                    config,
+                    NotificationEvent.DEGRADED,
+                    dedupe_key="orphaned",
+                    title="Down",
+                    body="Down",
+                    now=now,
+                )
+            )
+            unsubscribed = AppConfig(
+                discovery=config.discovery,
+                controller=config.controller,
+                display_node=config.display_node,
+                schedule=config.schedule,
+                public_catalog=config.public_catalog,
+                research=config.research,
+                notifications=NotificationsConfig(
+                    enabled=True,
+                    destinations=(
+                        NotificationDestination(
+                            name="second",
+                            url="ntfy://example-topic",
+                            events=(NotificationEvent.TERMINAL_ERROR,),
+                        ),
+                    ),
+                    delivery_retry_minutes=5,
+                    max_delivery_attempts=2,
+                ),
+            )
+            dispatch_notifications(unsubscribed, now=now)
+            after_first = json.loads(
+                (config.controller.state_dir / "notifications.json").read_text()
+            )
+            dispatch_notifications(unsubscribed, now=now + timedelta(minutes=5))
+            after_second = json.loads(
+                (config.controller.state_dir / "notifications.json").read_text()
+            )
+
+        self.assertEqual(len(after_first["pending"]), 1)
+        self.assertEqual(
+            after_first["pending"][0]["last_error"], "No configured destination accepts event"
+        )
+        self.assertEqual(after_first["delivered_ids"], [])
+        self.assertEqual(after_second["pending"], [])
+        self.assertEqual(len(after_second["dead_letters"]), 1)
+        self.assertEqual(after_second["delivered_ids"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

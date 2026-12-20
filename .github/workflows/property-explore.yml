@@ -1,0 +1,71 @@
+name: property-explore
+
+on:
+  schedule:
+    # Weekly rotating-seed exploration every Sunday at 07:23 UTC.
+    - cron: "23 7 * * 0"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Optional non-negative integer Hypothesis seed (defaults to UTC YYYYMMDD)
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: property-explore-${{ github.event_name }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  explore:
+    name: Property-based exploration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/catalog/species/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: "false"
+
+      - name: Install dependencies
+        run: uv sync --extra dev --locked
+
+      - name: Run rotating-seed property exploration
+        shell: bash
+        env:
+          HYPOTHESIS_PROFILE: explore
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(tests/test_*_properties.py)
+          if [[ "${#files[@]}" -eq 0 ]]; then
+            echo "No property test modules found under tests/test_*_properties.py" >&2
+            exit 1
+          fi
+          seed="${INPUT_SEED:-$(date -u +%Y%m%d)}"
+          if [[ ! "$seed" =~ ^[0-9]+$ ]]; then
+            echo "Invalid Hypothesis seed (must be non-negative integer): ${seed}" >&2
+            exit 1
+          fi
+          echo "Running Hypothesis explore profile (max_examples=500) with seed=${seed}"
+          uv run pytest "${files[@]}" --hypothesis-seed="${seed}" --hypothesis-show-statistics -v

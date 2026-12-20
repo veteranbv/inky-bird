@@ -878,7 +878,7 @@ def _record_throttling(
     failures += 1
     default = min(THROTTLE_FIRST_WAIT * 2 ** min(failures - 1, 16), THROTTLE_MAX_WAIT)
     if isinstance(hint, timedelta):
-        until = current + max(hint, timedelta(minutes=1))
+        until = current + min(max(hint, timedelta(minutes=1)), THROTTLE_HINT_LIMIT)
     elif isinstance(hint, datetime):
         until = min(max(hint, current + timedelta(minutes=1)), current + THROTTLE_HINT_LIMIT)
     else:

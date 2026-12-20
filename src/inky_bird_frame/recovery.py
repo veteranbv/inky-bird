@@ -660,14 +660,12 @@ def retry_species(
             )
         if not reason:
             raise ValueError("--replace-approved requires a non-empty --reason")
-        result = retry_approved_candidate(
+        return retry_approved_candidate(
             config,
             taxon_id,
             reason,
             refresh_research=refresh_research,
         )
-        complete_operator_retry(config.controller.state_dir, taxon_id)
-        return result
     if raw_reason is not None:
         raise ValueError("--reason requires --replace-approved")
 
