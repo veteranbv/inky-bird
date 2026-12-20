@@ -7,8 +7,7 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -22,6 +21,8 @@ jobs:
       - detect-changes
     if: needs.detect-changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # Includes the full catalog checkout, which GitHub served in 415 s of a
     # 690 s successful run on 2026-11-03 (normally about 15 s of 240 s).
     timeout-minutes: 35
@@ -136,7 +137,23 @@ jobs:
         run: uv run mypy
 
       - name: Pytest
+        env:
+          HYPOTHESIS_PROFILE: ci
         run: uv run pytest
+
+      - name: Property-based tests (deterministic CI profile)
+        shell: bash
+        env:
+          HYPOTHESIS_PROFILE: ci
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(tests/test_*_properties.py)
+          if [[ "${#files[@]}" -eq 0 ]]; then
+            echo "No property test modules found under tests/test_*_properties.py" >&2
+            exit 1
+          fi
+          uv run pytest "${files[@]}" --hypothesis-show-statistics
 
       - name: Validate Compose configuration
         run: |
@@ -265,6 +282,8 @@ jobs:
       - detect-changes
     if: needs.detect-changes.outputs.python_compat == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -302,6 +321,8 @@ jobs:
       # The installer matrix runs in full in its own shards and in default form in
       # Core quality. It tests shell installers against fakes, not this Python.
       - name: Run tests
+        env:
+          HYPOTHESIS_PROFILE: ci
         run: uv run pytest -m "not repository_catalog" --ignore=tests/test_installer_matrix.py
 
   browser-acceptance:
@@ -310,6 +331,8 @@ jobs:
       - detect-changes
     if: needs.detect-changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # No run history yet: about 2 minutes locally plus browser installation.
     timeout-minutes: 20
     steps:
@@ -427,12 +450,15 @@ jobs:
   detect-changes:
     name: Detect changed paths
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 2
     outputs:
       docs_only: ${{ steps.changes.outputs.docs_only }}
       installer: ${{ steps.changes.outputs.installer }}
       python_compat: ${{ steps.changes.outputs.python_compat }}
       browser: ${{ steps.changes.outputs.browser }}
+      tla: ${{ steps.changes.outputs.tla }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -464,6 +490,7 @@ jobs:
               echo "installer=true"
               echo "python_compat=true"
               echo "browser=true"
+              echo "tla=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -478,6 +505,7 @@ jobs:
               echo "installer=true"
               echo "python_compat=true"
               echo "browser=true"
+              echo "tla=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -485,6 +513,7 @@ jobs:
           installer="false"
           python_compat="false"
           browser="false"
+          tla="false"
           for f in "${files[@]}"; do
             if [[ ! "$f" =~ ^(docs/.*\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md)$ ]]; then
               docs_only="false"
@@ -494,6 +523,7 @@ jobs:
             fi
             if [[ ! "$f" =~ ^(docs/.*\.md|README\.md|CONTRIBUTING\.md|SECURITY\.md|catalog/species/|evals/) ]]; then
               python_compat="true"
+              tla="true"
             fi
             if [[ "$f" =~ ^(src/|tests/web/|catalog/index\.json|pyproject\.toml|uv\.lock|\.github/workflows/ci\.yml) ]]; then
               browser="true"
@@ -504,8 +534,73 @@ jobs:
             echo "installer=${installer}"
             echo "python_compat=${python_compat}"
             echo "browser=${browser}"
+            echo "tla=${tla}"
           } >> "$GITHUB_OUTPUT"
-          echo "Classified ${#files[@]} changed files: docs_only=${docs_only} installer=${installer} python_compat=${python_compat} browser=${browser}"
+          echo "Classified ${#files[@]} changed files: docs_only=${docs_only} installer=${installer} python_compat=${python_compat} browser=${browser} tla=${tla}"
+
+  tla:
+    name: TLA+ formal verification
+    needs:
+      - detect-changes
+    if: needs.detect-changes.outputs.tla == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      # Full commit history plus all blobs under 1 MiB so check_spec_drift.py
+      # can diff specs and covered source files without downloading species PNGs.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:limit=1m
+          sparse-checkout: |
+            /*
+            !/catalog/species/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check TLA+ spec drift
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            test -n "${PR_BASE_SHA}"
+            python3 formal/tla/check_spec_drift.py --repo . --strict --pr-base "${PR_BASE_SHA}" --format text
+          else
+            python3 formal/tla/check_spec_drift.py --repo . --strict --format text
+          fi
+
+      - name: Set up Java for TLC
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Run TLC model checker
+        shell: bash
+        env:
+          # Immutable upstream stable release (never pin rolling v1.8.0 or nightly).
+          TLA2TOOLS_VERSION: "1.7.4"
+          TLA2TOOLS_SHA256: "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+        run: |
+          set -euo pipefail
+          tla_dir="${RUNNER_TEMP}/tlaplus"
+          mkdir -p "$tla_dir"
+          jar="${tla_dir}/tla2tools.jar"
+          url="https://github.com/tlaplus/tlaplus/releases/download/v${TLA2TOOLS_VERSION}/tla2tools.jar"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 10 --max-time 120 -o "$jar" "$url"
+          printf '%s  %s\n' "$TLA2TOOLS_SHA256" "$jar" | sha256sum -c -
+          python3 formal/tla/run_tlc.py \
+            --jar "$jar" \
+            --expected-sha256 "$TLA2TOOLS_SHA256" \
+            --workers 1 \
+            --coverage 1 \
+            --fail-on-dead-actions
 
   installer-matrix:
     name: Installer matrix ${{ matrix.shard }}/12
@@ -513,6 +608,8 @@ jobs:
       - detect-changes
     if: needs.detect-changes.outputs.installer == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # Eight shards ran 26 to 40 minutes once the system-service groups were added;
     # twelve keep each well inside the limit.
     timeout-minutes: 40
@@ -560,6 +657,8 @@ jobs:
       - detect-changes
     if: needs.detect-changes.outputs.installer == 'true'
     runs-on: macos-latest
+    permissions:
+      contents: read
     # Two shards ran 23 to 40 minutes once the system-service groups were added;
     # four keep each well inside the limit.
     timeout-minutes: 40
@@ -611,6 +710,7 @@ jobs:
       - core-quality
       - python-compatibility
       - browser-acceptance
+      - tla
       - installer-matrix
       - installer-matrix-macos
     runs-on: ubuntu-latest
@@ -624,9 +724,11 @@ jobs:
           INSTALLER_RUN: ${{ needs.detect-changes.outputs.installer }}
           PYTHON_COMPAT_RUN: ${{ needs.detect-changes.outputs.python_compat }}
           BROWSER_RUN: ${{ needs.detect-changes.outputs.browser }}
+          TLA_RUN: ${{ needs.detect-changes.outputs.tla }}
           CORE_RESULT: ${{ needs.core-quality.result }}
           COMPATIBILITY_RESULT: ${{ needs.python-compatibility.result }}
           BROWSER_RESULT: ${{ needs.browser-acceptance.result }}
+          TLA_RESULT: ${{ needs.tla.result }}
           MATRIX_RESULT: ${{ needs.installer-matrix.result }}
           MACOS_MATRIX_RESULT: ${{ needs.installer-matrix-macos.result }}
         run: |
@@ -646,6 +748,11 @@ jobs:
             test "$BROWSER_RESULT" = "success"
           else
             test "$BROWSER_RESULT" = "skipped"
+          fi
+          if [ "$TLA_RUN" = "true" ]; then
+            test "$TLA_RESULT" = "success"
+          else
+            test "$TLA_RESULT" = "skipped"
           fi
           if [ "$INSTALLER_RUN" = "true" ]; then
             test "$MATRIX_RESULT" = "success"

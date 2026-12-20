@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import logging
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
     import apprise
 
 _LOG = logging.getLogger(__name__)
+_NOTIFICATION_LOCK_STATE = threading.local()
 
 
 @dataclass(frozen=True)
@@ -151,11 +153,26 @@ def _new_notifier() -> apprise.Apprise:
 @contextmanager
 def _notification_lock(state_dir: Path) -> Iterator[None]:
     state_dir.mkdir(parents=True, exist_ok=True)
-    with (state_dir / "notifications.lock").open("a+") as handle:
-        lock_wait.flock(handle.fileno(), fcntl.LOCK_EX)
+    resolved = state_dir.resolve()
+    depths: dict[Path, int] | None = getattr(_NOTIFICATION_LOCK_STATE, "depths", None)
+    if depths is None:
+        depths = {}
+        _NOTIFICATION_LOCK_STATE.depths = depths
+    depth = depths.get(resolved, 0)
+    if depth > 0:
+        depths[resolved] = depth + 1
         try:
             yield
         finally:
+            depths[resolved] -= 1
+        return
+    with (state_dir / "notifications.lock").open("a+") as handle:
+        lock_wait.flock(handle.fileno(), fcntl.LOCK_EX)
+        depths[resolved] = 1
+        try:
+            yield
+        finally:
+            depths.pop(resolved, None)
             fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
@@ -286,7 +303,7 @@ def _deliver_notification_state(
             for destination in destinations.values()
             if item.event in destination.events
         }
-        if configured_targets.issubset(delivered_to):
+        if configured_targets and configured_targets.issubset(delivered_to):
             delivered_ids.append(item.item_id)
             continue
 
@@ -659,17 +676,16 @@ def record_degradation(
             "notified": bool(item.get("notified")),
         }
         _write_health(path, state)
-    if not should_notify:
-        return {"queued": False, "failure_count": count}
-    result = safe_notify(
-        config,
-        event,
-        dedupe_key=f"{key}:{current.isoformat()}",
-        title=title,
-        body=body,
-    )
-    if result.get("queued") is True:
-        with _notification_lock(config.controller.state_dir):
+        if not should_notify:
+            return {"queued": False, "failure_count": count}
+        result = safe_notify(
+            config,
+            event,
+            dedupe_key=f"{key}:{current.isoformat()}",
+            title=title,
+            body=body,
+        )
+        if result.get("queued") is True:
             state = _read_health(path)
             latest = state.get(key)
             if latest is not None and latest.get("incident_id") == incident_id:
@@ -695,27 +711,23 @@ def record_recovery(
         item = state.get(key)
         if item is None:
             return {"queued": False}
-    if not item.get("notified"):
-        with _notification_lock(config.controller.state_dir):
-            state = _read_health(path)
-            if state.get(key) == item:
-                state.pop(key)
-                _write_health(path, state)
-        return {"queued": False}
-    incident_id = item.get("incident_id")
-    if not isinstance(incident_id, str) or not incident_id:
-        incident_id = str(item.get("first_failure", "unknown"))
-    result = safe_notify(
-        config,
-        event,
-        dedupe_key=f"{key}:{incident_id}",
-        title=title,
-        body=body,
-    )
-    failed = result.get("failed", 0)
-    if isinstance(failed, int) and not isinstance(failed, bool) and failed > 0:
-        return result
-    with _notification_lock(config.controller.state_dir):
+        if not item.get("notified"):
+            state.pop(key)
+            _write_health(path, state)
+            return {"queued": False}
+        incident_id = item.get("incident_id")
+        if not isinstance(incident_id, str) or not incident_id:
+            incident_id = str(item.get("first_failure", "unknown"))
+        result = safe_notify(
+            config,
+            event,
+            dedupe_key=f"{key}:{incident_id}",
+            title=title,
+            body=body,
+        )
+        failed = result.get("failed", 0)
+        if isinstance(failed, int) and not isinstance(failed, bool) and failed > 0:
+            return result
         state = _read_health(path)
         if state.get(key) == item:
             state.pop(key)

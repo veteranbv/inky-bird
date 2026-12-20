@@ -464,3 +464,52 @@ def test_provider_activity_tracks_io_and_preserves_last_success_without_errors(
     assert failed["status"] == "failed" and failed["last_success_at"] == first["last_success_at"]
     assert failed["first_started_at"] == first["first_started_at"]
     assert "PRIVATE_" not in json.dumps(read_activity(config.controller.state_dir))
+
+
+def test_replace_approved_completes_operator_retry_under_cycle_lock(tmp_path: Path) -> None:
+    import fcntl
+
+    from inky_bird_frame.controller import ControllerCycleBusyError
+    from inky_bird_frame.retry_requests import complete_operator_retry as real_complete
+
+    config = app(tmp_path)
+    state = config.controller.state_dir
+    bird = BirdSpecies(101, "Example Bird", "Avis exemplum", 1, "fixture")
+    ensure_generation_retry(config, bird.taxon_id, bird.common_name, bird.scientific_name, state)
+    # Prepare an already-prepared replacement state so retry_approved_candidate takes the
+    # resumed path without needing full PNG catalog fixtures.
+    from inky_bird_frame.retry import RetryStore
+
+    RetryStore(state / "generation-retries.json").set_quality_guidance(
+        bird.taxon_id,
+        ("Wrong plumage.",),
+        invariant_findings=("Wrong plumage.",),
+    )
+    queue_retries(state, [bird.taxon_id])
+    lock_held_during_complete = False
+
+    def spy_complete(state_dir: Path, taxon_id: int) -> None:
+        nonlocal lock_held_during_complete
+        try:
+            with exclusive_cycle_lock(state_dir):
+                lock_held_during_complete = False
+        except ControllerCycleBusyError:
+            lock_held_during_complete = True
+        with (
+            (state_dir / "controller.lock").open("a+") as handle,
+            pytest.raises(BlockingIOError),
+        ):
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        real_complete(state_dir, taxon_id)
+
+    with patch("inky_bird_frame.controller.complete_operator_retry", side_effect=spy_complete):
+        result = retry_species(
+            config,
+            bird.taxon_id,
+            replace_approved=True,
+            reason="Wrong plumage.",
+        )
+
+    assert result["replaced_approved"] is True
+    assert lock_held_during_complete is True
+    assert retry_requests(state)[-1].status == "eligible"

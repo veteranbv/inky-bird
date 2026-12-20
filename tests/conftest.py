@@ -22,9 +22,29 @@ from collections.abc import Iterator
 from ipaddress import ip_address
 from typing import Any
 
+import hypothesis
 import pytest
 
 from inky_bird_frame import lock_wait
+
+# Deterministic CI profile by default; weekly exploration uses HYPOTHESIS_PROFILE=explore.
+hypothesis.settings.register_profile(
+    "ci",
+    derandomize=True,
+    database=None,
+    deadline=None,
+    print_blob=True,
+    max_examples=100,
+)
+hypothesis.settings.register_profile(
+    "explore",
+    derandomize=False,
+    database=None,
+    deadline=None,
+    print_blob=True,
+    max_examples=500,
+)
+hypothesis.settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "ci"))
 
 # Keep tests hermetic against the developer's git configuration; global
 # url.<base>.insteadOf rewrites otherwise change `git remote get-url` output
