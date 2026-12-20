@@ -32,6 +32,7 @@ VARIABLES
     activeItemDelivered,\* SUBSET Destinations
     \* Second outbox item tracking concurrent enqueue/requeue during dispatch merge
     sideItemStatus,     \* {"dead", "pending"}
+    sideRequeued,       \* BOOLEAN ghost history: sideItem was requeued from dead_letters
     configuredTargets,  \* SUBSET Destinations (may change between dispatches)
     \* Worker program counters (two degrade callers, one recover caller, one dispatcher)
     d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
@@ -45,7 +46,7 @@ vars == <<clock, nextIncident, notifLock, dispatchLock,
           healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
           degradedQueued, degradedNoticeTimes, recoveredQueued,
           activeItemStatus, activeItemAttempts, activeItemDelivered,
-          sideItemStatus, configuredTargets,
+          sideItemStatus, sideRequeued, configuredTargets,
           d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
           d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued,
           rPc, rInc,
@@ -72,6 +73,7 @@ TypeOK ==
     /\ activeItemAttempts \in 0..MaxAttempts
     /\ activeItemDelivered \subseteq Destinations
     /\ sideItemStatus \in {"dead", "pending"}
+    /\ sideRequeued \in BOOLEAN
     /\ configuredTargets \subseteq Destinations
     /\ d1Pc \in {"idle", "enqueuing", "finishing", "done"}
     /\ d1Inc \in 0..MaxIncidents
@@ -111,6 +113,7 @@ Init ==
     /\ activeItemAttempts = 0
     /\ activeItemDelivered = {}
     /\ sideItemStatus = "dead"
+    /\ sideRequeued = FALSE
     /\ configuredTargets = Destinations
     /\ d1Pc = "idle" /\ d1Inc = 0 /\ d1Time = 0 /\ d1ShouldNotify = FALSE /\ d1Enqueued = FALSE
     /\ d2Pc = "idle" /\ d2Inc = 0 /\ d2Time = 0 /\ d2ShouldNotify = FALSE /\ d2Enqueued = FALSE
@@ -157,7 +160,7 @@ D1Begin == \* src/inky_bird_frame/notifications.py:650-680
     /\ d1Enqueued' = FALSE
     /\ UNCHANGED <<dispatchLock, degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
                    dispSnapSideStatus, dispNextStatus, dispNextAttempts, dispNextDelivered>>
@@ -176,7 +179,7 @@ D1EnqueueOk == \* src/inky_bird_frame/notifications.py:681-687
     /\ d1Pc' = "finishing"
     /\ UNCHANGED <<clock, nextIncident, notifLock, dispatchLock,
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
-                   recoveredQueued, sideItemStatus, configuredTargets, d1Inc, d1Time, d1ShouldNotify,
+                   recoveredQueued, sideItemStatus, sideRequeued, configuredTargets, d1Inc, d1Time, d1ShouldNotify,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
                    dispSnapSideStatus, dispNextStatus, dispNextAttempts, dispNextDelivered>>
@@ -190,7 +193,7 @@ D1EnqueueFail == \* src/inky_bird_frame/notifications.py:426-435
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets, d1Inc, d1Time, d1ShouldNotify,
+                   sideItemStatus, sideRequeued, configuredTargets, d1Inc, d1Time, d1ShouldNotify,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
                    dispSnapSideStatus, dispNextStatus, dispNextAttempts, dispNextDelivered>>
@@ -208,7 +211,7 @@ D1Finish == \* src/inky_bird_frame/notifications.py:688-695
                    healthPresent, healthIncident, healthCount,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -249,7 +252,7 @@ D2Begin == \* src/inky_bird_frame/notifications.py:650-680
     /\ d2Enqueued' = FALSE
     /\ UNCHANGED <<dispatchLock, degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
                    dispSnapSideStatus, dispNextStatus, dispNextAttempts, dispNextDelivered>>
@@ -264,7 +267,7 @@ D2EnqueueOk == \* src/inky_bird_frame/notifications.py:681-687
     /\ UNCHANGED <<clock, nextIncident, notifLock, dispatchLock,
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    recoveredQueued, activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets, d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
+                   sideItemStatus, sideRequeued, configuredTargets, d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Inc, d2Time, d2ShouldNotify, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
                    dispSnapSideStatus, dispNextStatus, dispNextAttempts, dispNextDelivered>>
@@ -282,7 +285,7 @@ D2Finish == \* src/inky_bird_frame/notifications.py:688-695
                    healthPresent, healthIncident, healthCount,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -307,7 +310,7 @@ RBeginUnnotified == \* src/inky_bird_frame/notifications.py:708-717
     /\ UNCHANGED <<clock, nextIncident, notifLock, dispatchLock,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -325,7 +328,7 @@ RBeginNotified == \* src/inky_bird_frame/notifications.py:708-720
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -340,7 +343,7 @@ REnqueueOk == \* src/inky_bird_frame/notifications.py:721-730
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -356,7 +359,7 @@ REnqueueFail == \* src/inky_bird_frame/notifications.py:728-730
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -376,7 +379,7 @@ RFinish == \* src/inky_bird_frame/notifications.py:731-735
     /\ UNCHANGED <<clock, nextIncident, dispatchLock,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -395,7 +398,7 @@ ConfigDropDestinations == \* Operator removes subscribed destinations before dis
     /\ UNCHANGED <<clock, nextIncident, notifLock, dispatchLock,
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
-                   activeItemStatus, activeItemAttempts, activeItemDelivered, sideItemStatus,
+                   activeItemStatus, activeItemAttempts, activeItemDelivered, sideItemStatus, sideRequeued,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -409,7 +412,7 @@ ConfigRestoreDestinations == \* Operator restores destinations after dead-letter
     /\ UNCHANGED <<clock, nextIncident, notifLock, dispatchLock,
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
-                   activeItemStatus, activeItemAttempts, activeItemDelivered, sideItemStatus,
+                   activeItemStatus, activeItemAttempts, activeItemDelivered, sideItemStatus, sideRequeued,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispSnapStatus, dispSnapAttempts, dispSnapDelivered,
@@ -430,7 +433,7 @@ DispatchSnapshot == \* src/inky_bird_frame/notifications.py:239-251
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispNextStatus, dispNextAttempts, dispNextDelivered>>
@@ -455,7 +458,7 @@ DispatchDeliver == \* src/inky_bird_frame/notifications.py:283-333
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
                    activeItemStatus, activeItemAttempts, activeItemDelivered,
-                   sideItemStatus, configuredTargets,
+                   sideItemStatus, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispSnapStatus, dispSnapAttempts, dispSnapDelivered, dispSnapSideStatus>>
@@ -477,7 +480,7 @@ DispatchMerge == \* src/inky_bird_frame/notifications.py:253-262, 342-364
     /\ dispNextStatus' = "none" /\ dispNextAttempts' = 0 /\ dispNextDelivered' = {}
     /\ UNCHANGED <<clock, nextIncident, notifLock,
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
-                   degradedQueued, degradedNoticeTimes, recoveredQueued, configuredTargets,
+                   degradedQueued, degradedNoticeTimes, recoveredQueued, sideRequeued, configuredTargets,
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued,
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc>>
 
@@ -491,8 +494,9 @@ RequeueDeadLetters == \* src/inky_bird_frame/notifications.py:608-634
             /\ activeItemAttempts' = 0
        ELSE UNCHANGED <<activeItemStatus, activeItemAttempts>>
     /\ IF sideItemStatus = "dead"
-       THEN sideItemStatus' = "pending"
-       ELSE UNCHANGED sideItemStatus
+       THEN /\ sideItemStatus' = "pending"
+            /\ sideRequeued' = TRUE
+       ELSE UNCHANGED <<sideItemStatus, sideRequeued>>
     /\ UNCHANGED <<clock, nextIncident, notifLock, dispatchLock,
                    healthPresent, healthIncident, healthCount, healthNotified, healthLastNotice,
                    degradedQueued, degradedNoticeTimes, recoveredQueued,
@@ -554,7 +558,7 @@ NoSilentDeliveryWithoutDestination ==
 DispatchLockConsistent ==
     dispatchLock <=> (dispPc # "idle")
 
-\* A side item requeued while dispatch was in flight is never reverted back to dead.
+\* A side item requeued from dead_letters is never reverted back to dead by a merge.
 MergePreservesRequeued ==
-    (dispPc = "idle" /\ sideItemStatus = "pending") => (dispSnapSideStatus = "dead")
+    sideRequeued => sideItemStatus = "pending"
 ====
