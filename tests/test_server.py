@@ -1652,7 +1652,7 @@ def test_telemetry_survives_deep_nesting_and_a_dropped_client(
         type(record.exc_info[1])
         for record in caplog.records
         if record.name == "inky_bird_frame.server"
-        and record.exc_info is not None
+        and isinstance(record.exc_info, tuple)
         and record.exc_info[2] is not None
     ]
     assert logged.count(RecursionError) >= 1 and logged.count(ClientDisconnect) == 1

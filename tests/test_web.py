@@ -934,7 +934,7 @@ def _logged_failures(
         record
         for record in caplog.records
         if record.name == "inky_bird_frame.web"
-        and record.exc_info is not None
+        and isinstance(record.exc_info, tuple)
         and record.exc_info[2] is not None
         and (
             record.exc_info[1] is failure
@@ -1170,7 +1170,7 @@ def test_screen_state_failures_keep_their_safe_message(
     # Whatever the owner is shown, the private log keeps the original error.
     logged = _logged_failures(caplog, CatalogError)
     assert [r.levelname for r in logged] == ["WARNING"]
-    assert logged[0].exc_info is not None and logged[0].exc_info[1] is not None
+    assert isinstance(logged[0].exc_info, tuple) and logged[0].exc_info[1] is not None
     assert logged[0].exc_info[1].__cause__ is failure
 
 

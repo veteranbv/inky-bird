@@ -117,7 +117,7 @@ class ProviderIsolationTests(unittest.TestCase):
 
         # The service log keeps the traceback that the stored status leaves out.
         exc_info = logs.records[0].exc_info
-        assert exc_info is not None
+        assert isinstance(exc_info, tuple)
         self.assertIs(exc_info[0], KeyError)
 
         self.assertEqual(result.species, [FIELD_BIRD])
@@ -152,7 +152,7 @@ class ProviderIsolationTests(unittest.TestCase):
 
         # The service log keeps the traceback that the stored status leaves out.
         exc_info = logs.records[0].exc_info
-        assert exc_info is not None
+        assert isinstance(exc_info, tuple)
         self.assertIs(exc_info[0], RuntimeError)
 
         self.assertEqual(result.species, [YARD_BIRD])

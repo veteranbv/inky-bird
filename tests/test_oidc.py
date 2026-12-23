@@ -413,7 +413,7 @@ def test_an_unexpected_background_refresh_failure_is_logged_once_and_paused(
     assert oidc._metadata_cache[CONFIG.issuer].failure is not None
     logged = [record for record in caplog.records if record.name == "inky_bird_frame.oidc"]
     assert len(logged) == 1
-    assert logged[0].exc_info is not None
+    assert isinstance(logged[0].exc_info, tuple)
     assert logged[0].exc_info[0] is KeyError
 
 
