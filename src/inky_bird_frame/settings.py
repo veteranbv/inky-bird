@@ -23,6 +23,7 @@ from .config import (
     _private_value,
     load_config,
     parse_config,
+    refuse_control_characters,
 )
 from .errors import ConfigurationError, InkyBirdFrameError
 from .http import write_bytes_atomic
@@ -247,8 +248,9 @@ def _load_newly_active_secrets(raw: dict[str, object], before: AppConfig, after:
     """Read the secrets of what this save turns on, as the scheduled commands will.
 
     They refuse the whole file when an active source or destination lacks its
-    secret. What was active before is not read, so an owner with a missing
-    variable can still turn things off or change something else.
+    secret, and a source with a malformed key fails every time. What was active
+    before is not read, so an owner with a missing variable can still turn things
+    off or change something else.
     """
     discovery = cast(dict[str, object], raw["discovery"])
     for source, key, name in (
@@ -256,7 +258,10 @@ def _load_newly_active_secrets(raw: dict[str, object], before: AppConfig, after:
         (DiscoveryProvider.BIRDWEATHER, "birdweather_token", "BirdWeather"),
     ):
         if source in after.discovery.sources and source not in before.discovery.sources:
-            _private_value(discovery, key, required=True, provider_name=name, load_secret=True)
+            secret, variable = _private_value(
+                discovery, key, required=True, provider_name=name, load_secret=True
+            )
+            refuse_control_characters(secret or "", f"{name} {variable or key}")
     if after.notifications.enabled and not before.notifications.enabled:
         notifications = cast(dict[str, object], raw["notifications"])
         _notification_destinations(notifications.get("destinations"), load_secrets=True)
@@ -308,6 +313,11 @@ def save_settings(
                     raise SettingsError("Confirm AI use before enabling generation")
                 if key in PRIVATE_FIELDS and f"{key}_env" in target:
                     raise SettingsError("This credential belongs to the installer environment")
+                if key in PRIVATE_FIELDS and isinstance(value, str):
+                    try:
+                        refuse_control_characters(value.strip(), key)
+                    except ConfigurationError as exc:
+                        raise SettingsError(f"Settings are not valid: {exc}") from exc
                 if (
                     section == "notifications"
                     and key == "destinations"
@@ -362,7 +372,7 @@ def save_settings(
             _load_newly_active_secrets(raw, config, updated)
         except ConfigurationError as exc:
             raise SettingsError(
-                f"The service could not load these settings: {exc}. "
+                f"The service cannot use these settings: {exc}. "
                 "Correct that first, restart the service and try again."
             ) from exc
         # Browser saves drop comments and formatting, and .previous keeps one

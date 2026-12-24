@@ -1372,6 +1372,19 @@ daily = 1
         self.assertIsNone(config.discovery.ebird_api_key)
         self.assertEqual(config.discovery.ebird_api_key_env, "TEST_EBIRD_KEY")
 
+    def test_a_malformed_key_does_not_stop_the_configuration(self) -> None:
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "config.toml"
+            # Only its own source fails, and the frame goes on with the others.
+            for value, expected in (("a\\nb", "a\nb"), ("\\n key \\n", "key")):
+                path.write_text(
+                    CONFIG.replace(
+                        "[discovery]\n",
+                        f'[discovery]\nsources = ["ebird"]\nebird_api_key = "{value}"\n',
+                    )
+                )
+                self.assertEqual(load_config(path).discovery.ebird_api_key, expected)
+
     def test_reads_configuration_as_utf8_and_rejects_other_encodings(self) -> None:
         configured = CONFIG.replace(
             'commit_name = "Catalog Publisher"', 'commit_name = "Café Publisher"'

@@ -251,6 +251,52 @@ def test_turning_on_what_the_environment_lacks_is_refused(
     load_config(path)
 
 
+@pytest.mark.parametrize("key", ["ebird_api_key", "birdweather_token", "geoapify_api_key"])
+@pytest.mark.parametrize("character", ["\n", "\r", "\x00", "\x7f", "\x85"])
+def test_a_key_no_request_can_carry_is_refused_without_its_value(
+    tmp_path: Path, key: str, character: str
+) -> None:
+    path = fixture(tmp_path)
+    config = load_config(path)
+    before = path.read_bytes()
+    with pytest.raises(SettingsError, match=f"{key} must not contain a line break") as raised:
+        save_settings(
+            config,
+            revision=str(settings_status(config)["revision"]),
+            changes={"discovery": {key: f"DO_NOT_ECHO{character}more"}},
+        )
+    assert "DO_NOT_ECHO" not in str(raised.value)
+    assert path.read_bytes() == before
+    if key != "geoapify_api_key":
+        save_settings(
+            config,
+            revision=str(settings_status(config)["revision"]),
+            changes={"discovery": {key: " key\n"}},
+        )
+        assert key in tomllib.loads(path.read_text())["discovery"]
+
+
+def test_turning_on_a_source_with_an_unusable_saved_key_is_refused(tmp_path: Path) -> None:
+    path = fixture(tmp_path)
+    path.write_text(
+        path.read_text().replace(
+            "[discovery]\n", '[discovery]\nebird_api_key = "DO_NOT_ECHO\\nsecond line"\n'
+        )
+    )
+    config = load_config(path)
+    before = path.read_bytes()
+    with pytest.raises(
+        SettingsError, match="eBird ebird_api_key must not contain a line"
+    ) as raised:
+        save_settings(
+            config,
+            revision=str(settings_status(config)["revision"]),
+            changes={"discovery": {"sources": ["ebird"]}},
+        )
+    assert "DO_NOT_ECHO" not in str(raised.value)
+    assert path.read_bytes() == before
+
+
 @pytest.mark.parametrize(
     "changes",
     [

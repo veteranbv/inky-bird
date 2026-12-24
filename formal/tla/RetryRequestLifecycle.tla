@@ -6,6 +6,8 @@
 \* cycle preparation and holds (prepare_retry_requests, _retry_preparation_holds),
 \* crash-interrupted preparation reconciliation, and explicit CLI operator recovery
 \* including --replace-approved serialized under exclusive_cycle_lock.
+\* Bird discovery (discover_species in controller.py) is outside this model: it
+\* changes none of the state below.
 EXTENDS Naturals
 
 CONSTANTS MaxCrashes

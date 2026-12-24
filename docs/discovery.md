@@ -113,7 +113,9 @@ do not inherit your installation shell, so those installations need the key in
 the private mode-`0600` configuration file.
 
 Keep the configuration outside the checkout with mode `0600`. The application
-never writes the key to state, logs, catalog files, or command output.
+never writes the key to state, logs, catalog files, or command output. No
+request can carry a key or token with a line break inside it. The source then
+reports `Could not send a valid request` and the other sources go on.
 
 Verify both sources with `discover`, then inspect the `inaturalist` and `ebird`
 entries in `providers`. Location, network, or upstream API failures stay

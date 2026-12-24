@@ -301,6 +301,10 @@ def _fetch(
             if deadline.spent and not isinstance(exc, HTTPError):
                 raise DataSourceError(f"Timed out reading {display_url}") from exc
             raise _transport_error(exc, display_url) from exc
+        except ValueError:
+            # http.client quotes a header it refuses, and a header can hold a key.
+            # Leave its text out of the message and out of any traceback.
+            raise DataSourceError(f"Could not send a valid request to {display_url}") from None
         if deadline.expired and not framed:
             raise DataSourceError(f"Timed out reading {display_url}")
         return body

@@ -7,6 +7,7 @@ import json
 import math
 import re
 import tomllib
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -765,6 +766,14 @@ def _executable_path(value: str, base_dir: Path) -> Path:
         return _path(value, base_dir)
     resolved = which(value)
     return Path(resolved) if resolved is not None else path
+
+
+def refuse_control_characters(value: str, name: str) -> None:
+    """Refuse to save a secret that no request can carry; never repeat its value."""
+    if any(unicodedata.category(character) == "Cc" for character in value):
+        raise ConfigurationError(
+            f"{name} must not contain a line break or another control character"
+        )
 
 
 def _private_value(
