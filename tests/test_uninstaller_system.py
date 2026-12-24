@@ -9,6 +9,7 @@ synthetic accounts, owners and service managers as the installers' tests.
 from __future__ import annotations
 
 import shlex
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -16,6 +17,9 @@ import pytest
 import test_installer_system as linux
 import test_installer_system_macos as macos
 from test_installer_behaviour import MACOS_BASH, TIMER_UNITS, Host, run_contained
+from test_system_service import account as service_account
+
+from inky_bird_frame.system_service import remove_code
 
 UNINSTALLERS = {"Linux": "uninstall-controller-systemd.sh", "Darwin": "uninstall-controller.sh"}
 SYSTEMS = ["Linux", "Darwin"]
@@ -216,6 +220,39 @@ def test_a_job_that_will_not_stop_keeps_the_code_and_a_rerun_finishes(
     result = uninstall(host)
     assert result.returncode == 0, result.stdout + result.stderr
     assert not jobs(host, "inky-bird") and not host.app.exists()
+
+
+@pytest.mark.parametrize("system", SYSTEMS)
+def test_a_rerun_finishes_a_code_removal_that_was_cut_off(
+    tmp_path: Path, system: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A folder's entries have no fixed order, so a power loss can leave the
+    installed Python in place after its package has gone."""
+    host = installed(tmp_path, system)
+    assert host.install_root is not None
+    data = kept(host)
+    # The code goes last, once every job has been stopped and removed.
+    folder = host.units if system == "Linux" else host.agents
+    for name in jobs(host, "inky-bird"):
+        (folder / name).unlink()
+    for manager in ("systemd", "launchd"):
+        host.save_state(manager, {})
+    remove = shutil.rmtree
+
+    def cut_off(code: Path) -> None:
+        for package in code.rglob("src/inky_bird_frame"):
+            remove(package)
+        raise InterruptedError("power loss")
+
+    monkeypatch.setattr(shutil, "rmtree", cut_off)
+    with pytest.raises(InterruptedError):
+        remove_code(host.install_root, service_account(host.install_root))
+    monkeypatch.undo()
+    assert host.app.is_dir()
+    result = uninstall(host)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not host.app.exists()
+    assert kept(host) == data
 
 
 def test_printed_removal_commands_quote_an_install_root_with_a_space_and_a_quote(

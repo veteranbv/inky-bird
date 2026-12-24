@@ -439,6 +439,9 @@ def test_remove_code_deletes_only_the_install_root_s_own_code_folder(tmp_path: P
     assert (root / "config").is_dir()
     # Already gone: nothing to do.
     assert remove_code(root, owner)
+    # An environment inside the folder, not linked from it, goes with the rest.
+    (root / "app/.venv/bin").mkdir(parents=True)
+    assert remove_code(root, owner) and not (root / "app").exists()
     # A link where the code was is never followed.
     (root / "app").symlink_to(outside)
     assert not remove_code(root, owner)

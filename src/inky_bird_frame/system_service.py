@@ -360,6 +360,11 @@ def remove_code(install_root: Path, account: Account) -> bool:
         or not contained(install_root, install_root, code, account)
     ):
         return False
+    # An uninstaller run again asks the installed Python for running work. A
+    # removal that is cut off must not leave that Python without its package.
+    venv = code / ".venv"
+    if venv.is_symlink():
+        venv.unlink()
     shutil.rmtree(code)
     return True
 
