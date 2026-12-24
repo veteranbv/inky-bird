@@ -142,7 +142,6 @@ class PresentationAccess:
                         type(stamp) not in {int, float} or not 0 <= stamp < 10**11
                         for stamp in (grant.created_at, grant.expires_at, grant.last_seen_at)
                     )
-                    or grant.expires_at <= grant.created_at
                 ):
                     raise ValueError("grant")
                 _view(grant.view)
@@ -301,6 +300,7 @@ class PresentationAccess:
                     name=_name(name),
                     view=selected,
                     pairing_code="",
+                    created_at=now,
                     expires_at=now + cast(int, days) * 86400,
                 )
             elif action == "revoke":
