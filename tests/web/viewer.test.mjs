@@ -75,11 +75,17 @@ async function open(t, route) {
     else delete globalThis.navigator;
   });
   loads += 1;
-  await import(
+  let loadError;
+  // Not awaited: the page waits for its first answer, which can hang.
+  const page = import(
     'data:text/javascript;base64,' +
       Buffer.from(viewerSource + '\n// load ' + loads).toString('base64')
   );
+  page.catch((error) => {
+    loadError = error;
+  });
   await flush();
+  if (loadError) throw loadError;
   return { doc, main, requests, reloads };
 }
 const views = (requests) => requests.filter((request) => request.path === '/v1/screen/view').length;
@@ -270,3 +276,66 @@ test('the screen asks for the full revisioned plate and lets the browser cache i
     [[bird.portrait_url, undefined]],
   );
 });
+
+const pageText = (main) => main.children.map((node) => node.textContent).join(' | ');
+for (const [name, fail] of [
+  ['is refused', () => Promise.reject(new TypeError('network'))],
+  ['hangs', hang],
+  [
+    'finds damaged state',
+    () => Promise.resolve(json({ code: 'journal_unavailable', message: 'Check storage.' }, 503)),
+  ],
+  ['reaches only a proxy', () => Promise.resolve(new Response('Bad gateway', { status: 502 }))],
+])
+  test(`a paired screen that reloads while its request ${name} tries again`, async (t) => {
+    let working = false;
+    const screen = await open(t, (path, options) => {
+      if (path !== '/v1/screen/view') return Promise.resolve(png());
+      return working ? Promise.resolve(json({ species: [bird] })) : fail(options);
+    });
+    for (let failures = 1; failures <= 3; failures++) {
+      if (name === 'hangs') {
+        t.mock.timers.tick(20000);
+        await flush();
+      }
+      assert.equal(views(screen.requests), failures);
+      assert.match(pageText(screen.main), /tries again every 15 seconds/);
+      assert(!findButton(screen.main, 'Pair this screen'));
+      if (failures === 3) working = true;
+      t.mock.timers.tick(14999);
+      await flush();
+      assert.equal(views(screen.requests), failures, 'it does not hurry');
+      t.mock.timers.tick(1);
+      await flush();
+    }
+    assert(screen.doc.body.classList.contains('presenting'));
+    assert(screen.main.querySelector('img').src, 'the plate is showing');
+  });
+
+for (const code of ['sign_in_required', 'secure_access_required'])
+  test(`a browser refused with ${code} gets the pairing page and stops asking`, async (t) => {
+    let answer = json({ code: 'operation_busy', message: 'Busy.' }, 409);
+    const screen = await open(t, () => Promise.resolve(answer));
+    assert.match(pageText(screen.main), /^Connecting to Inky \| Busy\./);
+    answer = json({ code, message: 'Refused.' }, 401);
+    t.mock.timers.tick(15000);
+    await flush();
+    assert(findButton(screen.main, 'Pair this screen'));
+    t.mock.timers.tick(60000);
+    await flush();
+    assert.equal(views(screen.requests), 2);
+  });
+
+for (const code of ['sign_in_required', 'secure_access_required'])
+  test(`a presenting screen refused with ${code} clears its plate`, async (t) => {
+    let refused = false;
+    const screen = await open(t, (path) => {
+      if (path !== '/v1/screen/view') return Promise.resolve(png());
+      return Promise.resolve(refused ? json({ code, message: 'Refused.' }, 401) : json({ species: [bird] }));
+    });
+    refused = true;
+    t.mock.timers.tick(15000);
+    await flush();
+    assert.match(pageText(screen.main), /^Screen access ended \| Refused\./);
+    assert(!screen.main.querySelector('img'));
+  });
