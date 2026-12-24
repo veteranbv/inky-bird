@@ -527,6 +527,47 @@ class DisplayNodeTests(unittest.TestCase):
 
         self.assertEqual(state_after_failure, original_state)
 
+    def test_a_plate_replaced_by_a_draw_that_never_finished_is_drawn_again(self) -> None:
+        """A power loss or a panel error in the middle of a draw leaves the
+        panel without the plate the state still names."""
+        images = {1: b"one", 2: b"two"}
+        with TemporaryDirectory() as temporary:
+            state_path = Path(temporary) / "state.json"
+            config = DisplayNodeConfig("http://controller.test", Path(temporary))
+
+            def cycle(taxon_id: int, show: Callable[..., object]) -> dict[str, object]:
+                payload = catalog_payload({taxon_id: images[taxon_id]})
+                with (
+                    patch("inky_bird_frame.display_node.get_json", return_value=payload),
+                    patch(
+                        "inky_bird_frame.display_node.get_bytes", side_effect=asset_response(images)
+                    ),
+                    patch("inky_bird_frame.display_node.show_on_inky", side_effect=show),
+                ):
+                    return run_display_cycle(config)
+
+            def cut_off(*_args: object, **_kwargs: object) -> None:
+                # What a frame that loses its power now starts from.
+                before_the_draw.update(json.loads(state_path.read_text()))
+                raise OSError("panel failed")
+
+            before_the_draw: dict[str, object] = {}
+            cycle(1, show=lambda *_args, **_kwargs: (1600, 1200))
+            drawn = json.loads(state_path.read_text())
+            with self.assertRaisesRegex(OSError, "panel failed"):
+                cycle(2, show=cut_off)
+            self.assertEqual(before_the_draw, drawn | {"last_sha256": ""})
+            self.assertEqual(json.loads(state_path.read_text()), before_the_draw)
+            self.post_json.reset_mock()
+            with self.assertRaisesRegex(OSError, "panel failed"):
+                cycle(1, show=cut_off)
+            events = [call.args[0].rsplit("/", 1)[-1] for call in self.post_json.call_args_list]
+            self.assertEqual(events, ["display-fetch"])
+            again = cycle(1, show=lambda *_args, **_kwargs: (1600, 1200))
+            self.assertEqual((again["display_update"], again["taxon_id"]), ("sent", 1))
+            settled = cycle(1, show=lambda *_args, **_kwargs: (1600, 1200))
+            self.assertEqual(settled["display_update"], "unchanged")
+
     def test_rejects_malformed_state_and_accepts_legacy_state(self) -> None:
         with TemporaryDirectory() as temporary:
             state_path = Path(temporary) / "state.json"

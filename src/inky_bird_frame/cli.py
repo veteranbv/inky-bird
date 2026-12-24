@@ -58,7 +58,7 @@ from .controller import (
     run_generation_cycle,
 )
 from .display import show_on_inky
-from .display_node import run_display_cycle
+from .display_node import run_display_cycle, show_outside_rotation
 from .ebird_archive import import_ebird_archive, read_ebird_archive_history
 from .errors import (
     BusyError,
@@ -84,6 +84,7 @@ from .installation import (
     setup,
 )
 from .journal import JournalError
+from .native_names import resolve_native_layout
 from .notifications import (
     check_display_heartbeat,
     dispatch_notifications,
@@ -1343,10 +1344,20 @@ def scheduler_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _show_image(image: Path, config_path: Path | None) -> tuple[int, int]:
+    """Draw on the panel; a frame installed here must not count its last plate as still shown."""
+    if config_path is None:
+        config_path = resolve_native_layout(check_services=False).config_path
+        if not config_path.is_file():
+            return show_on_inky(image)
+    config = load_config(config_path, load_secrets=False)
+    return show_outside_rotation(image, config.display_node.state_dir)
+
+
 def prepare_image_command(args: argparse.Namespace) -> int:
     portrait, display = prepare_uploaded_image(args.image, args.output_dir)
     if args.display:
-        show_on_inky(display)
+        _show_image(display, args.config)
     print_result(
         {
             "source": str(args.image),
@@ -1359,7 +1370,7 @@ def prepare_image_command(args: argparse.Namespace) -> int:
 
 
 def display_image_command(args: argparse.Namespace) -> int:
-    size = show_on_inky(args.image)
+    size = _show_image(args.image, args.config)
     print_result({"display_update": "sent", "image": str(args.image), "display_size": size})
     return 0
 
@@ -1394,6 +1405,14 @@ def add_config_argument(parser: argparse.ArgumentParser) -> None:
         type=Path,
         required=True,
         help="Path to TOML configuration",
+    )
+
+
+def add_frame_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config",
+        type=Path,
+        help="Configuration of the frame on this computer (default: the installed one, if any)",
     )
 
 
@@ -1854,12 +1873,14 @@ def build_parser() -> argparse.ArgumentParser:
     prepare_parser.add_argument("image", type=Path)
     prepare_parser.add_argument("--output-dir", type=Path, default=Path("output"))
     prepare_parser.add_argument("--display", action="store_true")
+    add_frame_config_argument(prepare_parser)
     prepare_parser.set_defaults(func=prepare_image_command)
 
     display_parser = subparsers.add_parser(
         "display-image", help="Send a canonical 1600x1200 image to a supported Inky"
     )
     display_parser.add_argument("image", type=Path)
+    add_frame_config_argument(display_parser)
     display_parser.set_defaults(func=display_image_command)
     return parser
 

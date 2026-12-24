@@ -632,6 +632,12 @@ prepared display asset to a locally attached Inky panel, or copy the file to
 the display node and use `display-image`. Prepared images are local output
 only; they never enter the approved catalog or rotation.
 
+If a frame is installed on that computer, its next display cycle replaces the
+image with a plate, also when the frame shows only one bird. Both commands look
+for the frame's configuration at its default path. If yours is elsewhere, add
+`--config`; without it, the frame may report its last plate as still shown.
+While a display cycle is running, the commands stop with `busy`.
+
 ## Failure recovery
 
 - Network or source failure: inspect the refresh or generation log and JSON
