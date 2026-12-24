@@ -104,6 +104,11 @@ The start time is kept in `controller-started.json` under `state_dir`. A real
 outage that begins just before a restart is therefore reported up to that much
 later.
 
+A refilled wall view gets the same grace, because the display completes its
+next update only at its next rotation. The grace runs from the last display
+check that found the wall view empty, kept in `wall-last-empty.json` under
+`state_dir`.
+
 Routine successes do not notify. Transient failures notify only after
 `degradation_failure_threshold` consecutive failures or
 `degradation_window_minutes` has elapsed. `cooldown_minutes` suppresses repeat

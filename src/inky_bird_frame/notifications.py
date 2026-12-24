@@ -103,6 +103,10 @@ def controller_started_path(config: AppConfig) -> Path:
     return config.controller.state_dir / "controller-started.json"
 
 
+def wall_last_empty_path(config: AppConfig) -> Path:
+    return config.controller.state_dir / "wall-last-empty.json"
+
+
 def record_controller_start(config: AppConfig, *, now: datetime | None = None) -> None:
     """Note when the web server that receives display reports started."""
     current = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
@@ -116,14 +120,25 @@ def record_controller_start(config: AppConfig, *, now: datetime | None = None) -
         _LOG.warning("Controller start time could not be saved")
 
 
-def _controller_started_at(config: AppConfig) -> datetime | None:
+def _record_wall_empty(config: AppConfig, current: datetime) -> None:
     try:
-        raw = json.loads(controller_started_path(config).read_text())
+        write_json_atomic(
+            wall_last_empty_path(config),
+            {"schema_version": 1, "empty_at": current.isoformat()},
+        )
+    except OSError:
+        # Without the record a refilled wall view simply gets no grace.
+        _LOG.warning("Empty wall view time could not be saved")
+
+
+def _recorded_time(path: Path, key: str) -> datetime | None:
+    try:
+        raw = json.loads(path.read_text())
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return None
     if not isinstance(raw, dict) or raw.get("schema_version") != 1:
         return None
-    return _health_datetime(raw.get("started_at"))
+    return _health_datetime(raw.get(key))
 
 
 def display_stale_threshold(config: AppConfig) -> timedelta:
@@ -132,7 +147,8 @@ def display_stale_threshold(config: AppConfig) -> timedelta:
 
 
 def _resume_grace(config: AppConfig) -> timedelta:
-    # After the controller starts, the display needs up to one rotation to report again.
+    # After the controller starts or an empty wall view is refilled, the display
+    # needs up to one rotation to report again.
     schedule = config.schedule
     return timedelta(
         minutes=schedule.rotation_minutes + 5,
@@ -500,7 +516,10 @@ def safe_record_recovery(
 
 def check_display_heartbeat(config: AppConfig, *, now: datetime | None = None) -> dict[str, object]:
     current = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
-    started_at = _controller_started_at(config)
+    resumed_at = [
+        _recorded_time(controller_started_path(config), "started_at"),
+        _recorded_time(wall_last_empty_path(config), "empty_at"),
+    ]
     success_at, success_warning, _ = _read_display_heartbeat(
         display_success_path(config), "succeeded_at"
     )
@@ -534,20 +553,28 @@ def check_display_heartbeat(config: AppConfig, *, now: datetime | None = None) -
     # leaves the panel unchanged. That is a pause, not a failure. Only a fetch
     # recorded on the wall route proves such a display; a record without a
     # route (older controllers) or from /v1/catalog keeps the stale alert.
-    paused = (
-        stale
+    # Note the empty view from the first missed rotation on, before the update
+    # counts as stale: the view can be refilled at any point after that.
+    waiting = (
+        (stale or current - seen_at > timedelta(minutes=config.schedule.rotation_minutes))
         and fetched_at is not None
         and fetch_route == "wall"
         and current - fetched_at <= threshold
         and _wall_view_is_empty(config)
     )
-    # Right after the web server starts, an old update may only show that the
-    # display could not reach it; wait one rotation before calling it stale.
+    if waiting:
+        _record_wall_empty(config, current)
+    paused = stale and waiting
+    # Right after the web server starts or the wall view is refilled, an old
+    # update may only show that the display had no chance to complete one; wait
+    # one rotation before calling it stale.
     resuming = (
         stale
         and not paused
-        and started_at is not None
-        and timedelta(0) <= current - started_at <= _resume_grace(config)
+        and any(
+            at is not None and timedelta(0) <= current - at <= _resume_grace(config)
+            for at in resumed_at
+        )
     )
     if paused:
         assert fetched_at is not None
