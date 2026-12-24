@@ -1946,6 +1946,76 @@ def test_a_second_stop_inside_the_cleanup_still_lets_it_finish(tmp_path: Path, s
     assert_previous_running(host)
 
 
+# The real command with only the machine it believes it runs on replaced.
+SETUP_COMMAND = """import platform, sys
+platform.system = lambda: sys.argv[1]
+from inky_bird_frame.cli import main
+sys.exit(main(sys.argv[2:]))
+"""
+
+
+def run_setup(host: Host, role: str) -> subprocess.CompletedProcess[str]:
+    """``inky-bird setup ROLE --yes``, in one process group with its installer."""
+    host.config.write_text((ROOT / "config.example.toml").read_text())
+    host.config.chmod(0o600)
+    name = {"Darwin": "install-controller.sh", "Linux": "install-controller-systemd.sh"}
+    host.script("install-display-local.sh" if role == "display" else name[host.system])
+    options = ["--app-dir", str(host.app)]
+    options += (
+        ["--venv", str(host.venv)] if role == "display" else ["--support-dir", str(host.support)]
+    )
+    return run_contained(
+        [sys.executable, "-c", SETUP_COMMAND, host.system, "setup", role, "--yes"]
+        + ["--config", str(host.config), "--source-dir", str(host.source), *options],
+        host.environment(
+            FAKE_AGENTS="serve refresh",
+            FAKE_UNITS=TIMER_UNITS,
+            INKY_BIRD_NONINTERACTIVE_SUDO="true",
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("role", "system", "call"),
+    [
+        ("controller", "Darwin", ("launchctl", "bootout")),
+        ("controller", "Linux", ("systemctl", "stop")),
+        ("display", "Linux", ("systemctl", "daemon-reload")),
+    ],
+)
+def test_ctrl_c_during_setup_lets_the_installer_put_everything_back(
+    tmp_path: Path, role: str, system: str, call: tuple[str, str]
+) -> None:
+    """The terminal sends Ctrl-C to setup and to the installer it runs. Setup
+    waits for the installer's cleanup and then reports the stop as an error."""
+
+    def machine(name: str) -> Host:
+        if role == "display":
+            return display_host(tmp_path / name)
+        return controller_host(tmp_path / name, system)
+
+    probe = machine("probe")
+    finished = run_setup(probe, role)
+    assert finished.returncode == 0, finished.stdout + finished.stderr
+    host = machine("run")
+    (host.fake / "inject").write_text(f"{step_of(probe, *call)} interrupt\n")
+    result = run_setup(host, role)
+    assert ["stop-sent", "interrupt"] in host.calls()
+    assert "Traceback" not in result.stderr
+    assert "Setup was stopped" in result.stderr
+    error = json.loads(result.stdout)["error"]["message"]
+    assert "Setup was stopped. Installer exited with status 130" in error
+    assert result.returncode == 1
+    assert not list(host.support.glob("install.*"))
+    assert not list(host.tmp.iterdir())
+    assert runtime_dirs(host) == []
+    if role == "display":
+        assert set(host.state_of("pip")) == {"inky-bird-frame"}
+        assert "# old" in host.unit_text("display.timer")
+    else:
+        assert_previous_running(host)
+
+
 def test_a_stop_at_the_health_check_puts_the_previous_serve_back_while_launchd_still_stops_it(
     tmp_path: Path,
 ) -> None:

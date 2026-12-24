@@ -8,11 +8,14 @@ import platform
 import plistlib
 import re
 import shutil
+import signal
 import ssl
 import stat
 import subprocess
 import sys
-from collections.abc import Callable, Iterable, Mapping, Sequence
+import time
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -36,6 +39,8 @@ CODEX_CALL_TIMEOUT_SECONDS = 1200
 # Discovery refresh, reference downloads and stopping the agent cleanly.
 GENERATION_UNIT_MARGIN_SECONDS = 900
 INSTALLER_TIMEOUT_SECONDS = 3600
+# How long a stopped installer may take to put back what it changed.
+INSTALLER_CLEANUP_SECONDS = 600
 # One native sign-in credential, bounded below normal OS environment limits.
 MAX_NATIVE_ACCESS_BYTES = 64 * 1024
 # One JSON-quoted path; the separate PEM bound leaves room for combined root sets.
@@ -1343,6 +1348,69 @@ def _authorize_linux_setup() -> None:
         raise InstallationError("Administrator authorization failed; run sudo -v and try again")
 
 
+@contextmanager
+def _recorded_interrupts() -> Iterator[list[int]]:
+    """Record Ctrl-C instead of ending setup, which must outlive its installer.
+
+    A handler is not inherited, so the installer can still trap the signal; it
+    could not if setup ignored it.
+    """
+    interrupts: list[int] = []
+    previous = signal.signal(signal.SIGINT, lambda number, _frame: interrupts.append(number))
+    try:
+        yield interrupts
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+def _run_installer(script: Path, environment: Mapping[str, str], interrupts: list[int]) -> None:
+    """Run an installer. However it is stopped, give it time to put back what it changed."""
+    try:
+        process = subprocess.Popen([str(script)], stdout=sys.stderr, env=environment)
+    except OSError as exc:
+        raise InstallationError(f"Installer could not run: {exc}") from exc
+    deadline = time.monotonic() + INSTALLER_TIMEOUT_SECONDS
+    stopped = ""
+    answered = 0
+    while True:
+        try:
+            status = process.wait(timeout=0.5)
+            break
+        except subprocess.TimeoutExpired:
+            expired = time.monotonic() >= deadline
+        if stopped and expired:
+            process.kill()
+            process.wait()
+            raise InstallationError(
+                f"{stopped}, but the installer did not finish putting things back within "
+                f"{INSTALLER_CLEANUP_SECONDS // 60} minutes, so it was ended. Services may be "
+                "stopped. Run the same command again to repair the installation"
+            )
+        if not stopped and (interrupts or expired):
+            stopped = (
+                "Setup was stopped"
+                if interrupts
+                else f"Setup reached its limit of {INSTALLER_TIMEOUT_SECONDS // 60} minutes"
+            )
+            # A terminal has already sent Ctrl-C to the installer too; it stops only once.
+            process.send_signal(signal.SIGINT if interrupts else signal.SIGTERM)
+            deadline = time.monotonic() + INSTALLER_CLEANUP_SECONDS
+        elif len(interrupts) == answered:
+            continue
+        answered = len(interrupts)
+        print(
+            f"{stopped}. The installer first puts back what it changed, for at most "
+            f"{INSTALLER_CLEANUP_SECONDS // 60} minutes; Ctrl-C does not skip this.",
+            file=sys.stderr,
+        )
+    if status != 0:
+        reason = stopped or ("Setup was stopped" if interrupts else "")
+        raise InstallationError(
+            f"{reason + '. ' if reason else ''}"
+            f"Installer exited with status {status}; review the output above"
+        )
+
+
 def validate_native_controller_setup(
     config: AppConfig, config_path: Path, *, system_service: bool = False
 ) -> None:
@@ -1454,9 +1522,6 @@ def setup(
         result["confirmation"] = "Repeat the same command with --yes to apply these changes."
         return result
 
-    if platform.system() == "Linux":
-        _authorize_linux_setup()
-
     environment = os.environ.copy()
     for variable in (
         "INKY_BIRD_APP_DIR",
@@ -1478,20 +1543,10 @@ def setup(
         environment["INKY_BIRD_PYTHON_VERSION"] = python_version
     if venv is not None:
         environment["INKY_BIRD_DISPLAY_VENV"] = str(venv.expanduser().resolve())
-    try:
-        completed = subprocess.run(
-            [str(script)],
-            check=False,
-            stdout=sys.stderr,
-            timeout=INSTALLER_TIMEOUT_SECONDS,
-            env=environment,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise InstallationError(f"Installer could not run: {exc}") from exc
-    if completed.returncode != 0:
-        raise InstallationError(
-            f"Installer exited with status {completed.returncode}; review the output above"
-        )
+    with _recorded_interrupts() as interrupts:
+        if platform.system() == "Linux":
+            _authorize_linux_setup()
+        _run_installer(script, environment, interrupts)
     result["applied"] = True
     result["summary"] = "Installer completed successfully."
     return result

@@ -913,6 +913,14 @@ services it stopped and says so, or lists any it could not start with the
 command to start them. It does not undo state or catalog changes the new
 version already made.
 
+Ctrl-C during `setup controller --yes` or `setup display --yes` stops the
+installer, which then puts back what it changed in the same way. Setup waits
+for it, for up to 10 minutes, and then reports the stop as an error. Pressing
+Ctrl-C again does not skip this wait. A setup that still runs after 60 minutes
+is stopped the same way. If the installer cannot finish putting things back in
+those 10 minutes, setup ends it and says that services may be stopped. Run the
+same command again to repair the installation.
+
 ### Run a command while the services are stopped
 
 The native controller installers (`deploy/install-controller.sh` on macOS,
