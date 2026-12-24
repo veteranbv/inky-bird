@@ -207,6 +207,30 @@ def test_a_send_that_cannot_be_recorded_still_counts_toward_the_limit(tmp_path: 
     assert (dead["attempts"], dead["last_error"]) == (3, "first: RuntimeError")
 
 
+def test_a_message_whose_every_attempt_was_stopped_is_not_sent_again(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config, NotificationEvent.DEGRADED, dedupe_key="one", title="One", body="Body", now=now
+    )
+    with patch("inky_bird_frame.notifications._deliver", side_effect=_Stopped) as deliver:
+        for day in range(3):
+            with pytest.raises(_Stopped):
+                dispatch_notifications(config, now=now + timedelta(days=day))
+        with patch("inky_bird_frame.notifications._LOG") as log:
+            result = dispatch_notifications(config, now=now + timedelta(days=3))
+
+    assert deliver.call_count == 3
+    assert (result["attempted"], result["pending"], result["dead_letters"]) == (0, 0, 1)
+    (dead,) = _outbox(config)["dead_letters"]
+    assert (dead["attempts"], dead["last_error"]) == (3, "Stopped during the last attempt")
+    log.error.assert_called_once()
+
+    requeue_dead_letters(config, now=now + timedelta(days=4))
+    with patch("inky_bird_frame.notifications._deliver"):
+        assert dispatch_notifications(config, now=now + timedelta(days=4))["delivered"] == 1
+
+
 def test_a_message_every_remaining_destination_has_is_finished_without_a_send(
     tmp_path: Path,
 ) -> None:

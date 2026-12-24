@@ -293,6 +293,12 @@ def _deliver_item(
     if targets and not waiting:
         _save_item(config, item, done=True)
         return
+    if item.attempts >= config.notifications.max_delivery_attempts:
+        # A stop during the last attempt, or a lowered limit, leaves it pending.
+        _dead_letter_item(
+            config, replace(item, last_error=item.last_error or "Stopped during the last attempt")
+        )
+        return
     # Count the attempt first. If the outbox cannot be written, nothing is sent.
     attempts = item.attempts + 1
     item = replace(
@@ -316,16 +322,21 @@ def _deliver_item(
     if waiting and not errors:
         return
     item = replace(item, last_error="; ".join(errors) or "No configured destination accepts event")
-    dead = attempts >= config.notifications.max_delivery_attempts
-    if dead:
-        _LOG.error(
-            "Notification %s (%s) moved to dead letters after %d attempts: %s",
-            item.item_id,
-            item.event.value,
-            attempts,
-            item.last_error,
-        )
-    _save_item(config, item, dead=dead)
+    if attempts >= config.notifications.max_delivery_attempts:
+        _dead_letter_item(config, item)
+    else:
+        _save_item(config, item)
+
+
+def _dead_letter_item(config: AppConfig, item: NotificationItem) -> None:
+    _LOG.error(
+        "Notification %s (%s) moved to dead letters after %d attempts: %s",
+        item.item_id,
+        item.event.value,
+        item.attempts,
+        item.last_error,
+    )
+    _save_item(config, item, dead=True)
 
 
 def _save_item(

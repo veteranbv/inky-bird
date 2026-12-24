@@ -158,8 +158,9 @@ for inspection. With the defaults (5 minutes, 20 attempts) that happens after
 about 82 hours of failures. A bounded event ledger prevents completed messages
 from being resent after a restart. Each attempt is recorded before the message
 is sent and each delivery right after it, so a stop can repeat only the send in
-progress. If the outbox cannot be written, nothing is sent. A slow provider
-cannot block or overwrite application events.
+progress. A stopped attempt counts toward `max_delivery_attempts` too. If the
+outbox cannot be written, nothing is sent. A slow provider cannot block or
+overwrite application events.
 
 `notifications status` shows `pending`, `dead_letters`, `oldest_pending_at`,
 `next_attempt_at` and a `retry` object with `first_delay_minutes`,
