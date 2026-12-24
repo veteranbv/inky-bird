@@ -2972,11 +2972,14 @@ def generate_candidate(
                 )
             raise
 
+        fsync_tree(work)
         with catalog_state_lock(state_dir):
             failed = state_dir / "failed" / f"{species.taxon_id}-{_timestamp()}"
             failed.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(work, failed)
-            fsync_tree(failed)
+            # In one step, so a stop or a full disk never leaves a partial run that holds
+            # the bird. The temporary directory accepts that it is already gone.
+            work.rename(failed)
+            fsync_directory(failed.parent)
         reason = terminal_detail or (
             "the configured maximum of "
             f"{config.controller.max_generation_attempts} attempts was exhausted"

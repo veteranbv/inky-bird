@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import errno
 import io
 import json
+import shutil
 import signal
 import unittest
 from argparse import Namespace
@@ -50,6 +52,7 @@ from inky_bird_frame.installation import (
 )
 from inky_bird_frame.journal import JournalService, terminal_failure
 from inky_bird_frame.models import ProfileConflict, QualityReview, SpeciesProfileData
+from inky_bird_frame.recovery import retry_species
 from inky_bird_frame.research import ResearchBudget
 from inky_bird_frame.retry import RetryStore
 
@@ -1148,6 +1151,59 @@ class KeptAttemptTests(unittest.TestCase):
         if guidance is not None:
             self.assertEqual(guidance.findings, ("Owner correction",))
             self.assertIsNone(guidance.source_plate)
+
+
+@contextmanager
+def no_room_for_copies(*directories: str) -> Iterator[None]:
+    """A disk that fills up while a file is copied below one of these directories."""
+    copy = shutil.copyfile
+
+    def copyfile(source: Path, destination: Path, **options: bool) -> object:
+        if any(f"/{name}/" in str(destination) for name in directories):
+            Path(destination).write_bytes(b"")
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return copy(source, destination, **options)
+
+    with patch("shutil.copyfile", copyfile):
+        yield
+
+
+class FailedRunTests(unittest.TestCase):
+    def test_a_failed_run_is_saved_whole_on_a_full_disk(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            refresh(config, [CARDINAL])
+            with fake_codex([None] * 3, [FAILED_REVIEW] * 3), no_room_for_copies("failed"):
+                result = run_generation_cycle(config)
+            failed = list((config.controller.state_dir / "failed").iterdir())
+            contents = sorted(path.name for path in failed[0].iterdir())
+            work = list((config.controller.state_dir / "work").iterdir())
+            retried = retry_species(config, CARDINAL.taxon_id)
+
+        self.assertIs(first_failure(result)["terminal"], True)
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(
+            contents,
+            ["attempt-01", "attempt-02", "attempt-03", "attempt-history.json", "profile.json"],
+        )
+        self.assertEqual(work, [])
+        self.assertEqual(retried["taxon_id"], CARDINAL.taxon_id)
+
+    def test_a_stop_before_a_failed_run_is_saved_leaves_no_partial_one(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            with (
+                fake_codex([None] * 3, [FAILED_REVIEW] * 3),
+                patch(
+                    "inky_bird_frame.controller.fsync_tree",
+                    side_effect=GenerationStopRequested(signal.SIGTERM),
+                ),
+                self.assertRaises(GenerationStopRequested),
+            ):
+                generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+            failed = list((config.controller.state_dir / "failed").glob("*"))
+
+        self.assertEqual(failed, [])
 
 
 def kept_runs(config: AppConfig, taxon_id: int) -> list[str]:
