@@ -54,6 +54,6 @@ covered module changes. The job runs `check_spec_drift.py --repo . --strict`
 
 | Spec | Config | Covered Files | Key Invariants |
 | :--- | :--- | :--- | :--- |
-| `NotificationOutboxLifecycle.tla` | `NotificationOutboxLifecycle.cfg` | `src/inky_bird_frame/notifications.py` | `TypeOK`, `NoLostRecovery`, `CooldownRespected`, `NoStaleIncidentReuse`, `RecoveryMatchesDegradation`, `NoSilentDeliveryWithoutDestination`, `DispatchLockConsistent`, `MergePreservesRequeued` |
+| `NotificationOutboxLifecycle.tla` | `NotificationOutboxLifecycle.cfg` | `src/inky_bird_frame/notifications.py` | `TypeOK`, `NoLostRecovery`, `CooldownRespected`, `NoStaleIncidentReuse`, `RecoveryMatchesDegradation`, `NoSilentDeliveryWithoutDestination`, `DispatchLockConsistent`, `MergePreservesRequeued`, `AtMostOneUnsavedSend`, `EverySendIsCounted`, `AttemptsStayWithinLimit` |
 | `RetryRequestLifecycle.tla` | `RetryRequestLifecycle.cfg` | `src/inky_bird_frame/retry_requests.py`, `src/inky_bird_frame/recovery.py`, `src/inky_bird_frame/controller.py` | `TypeOK`, `SingleCycleHolder`, `ApprovedNeverReplacedByBrowser`, `ActivePreparingProtected`, `InterruptedPreparationHeld`, `HoldBlocksGeneration` |
 | `CatalogApprovalLifecycle.tla` | `CatalogApprovalLifecycle.cfg` | `src/inky_bird_frame/catalog.py`, `src/inky_bird_frame/display_node.py` | `TypeOK`, `ApprovedAlwaysValid`, `NoImplicitOverwriteOfApproved`, `NoPlateLostDuringApproval`, `DisplayPanelMatchesStateAtRest`, `StateNeverAheadOfPanel`, `DeferralScopedToCriticalSection` |

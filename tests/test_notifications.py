@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import unittest
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 from inky_bird_frame.config import (
     AppConfig,
@@ -112,6 +116,185 @@ name = "first"
 url = "pover://user@token"
 events = ["display_stale", "display_recovered"]
 """
+
+
+class _Stopped(BaseException):
+    """A stop signal: nothing in the dispatcher may catch it."""
+
+
+def _two_destinations(tmp_path: Path) -> AppConfig:
+    path = tmp_path / "config.toml"
+    path.write_text(CONFIG)
+    return load_config(path)
+
+
+def _outbox(config: AppConfig) -> dict[str, list[dict[str, object]]]:
+    raw = json.loads((config.controller.state_dir / "notifications.json").read_text())
+    return {key: raw[key] for key in ("pending", "dead_letters", "delivered_ids")}
+
+
+def test_a_stop_repeats_only_the_send_in_progress(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    for title in ("One", "Two"):
+        enqueue_notification(
+            config,
+            NotificationEvent.TERMINAL_ERROR,
+            dedupe_key=title,
+            title=title,
+            body="Body",
+            now=now,
+        )
+    sent: list[tuple[str, str]] = []
+    stop_at = ("second", "Two")
+
+    def deliver(destination: NotificationDestination, item: NotificationItem) -> None:
+        sent.append((destination.name, item.title))
+        if sent.count(stop_at) == 1 and sent[-1] == stop_at:
+            raise _Stopped
+
+    with patch("inky_bird_frame.notifications._deliver", deliver):
+        with pytest.raises(_Stopped):
+            dispatch_notifications(config, now=now)
+        after_stop = _outbox(config)
+        early = dispatch_notifications(config, now=now)
+        last = dispatch_notifications(config, now=now + timedelta(minutes=5))
+
+    (waiting,) = after_stop["pending"]
+    assert (waiting["title"], waiting["attempts"], waiting["delivered_to"]) == ("Two", 1, ["first"])
+    assert len(after_stop["delivered_ids"]) == 1
+    assert early["attempted"] == 0
+    assert (last["delivered"], last["pending"]) == (1, 0)
+    assert sent == [("first", "One"), ("second", "One"), ("first", "Two"), stop_at, stop_at]
+
+
+def test_nothing_is_sent_when_the_outbox_cannot_be_written(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config, NotificationEvent.DEGRADED, dedupe_key="one", title="One", body="Body", now=now
+    )
+    with (
+        patch("inky_bird_frame.notifications._deliver") as deliver,
+        patch(
+            "inky_bird_frame.notifications.write_json_atomic",
+            side_effect=OSError(errno.ENOSPC, "No space left on device"),
+        ),
+        pytest.raises(OSError, match="No space left"),
+    ):
+        dispatch_notifications(config, now=now)
+
+    deliver.assert_not_called()
+
+
+def test_a_send_that_cannot_be_recorded_still_counts_toward_the_limit(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config, NotificationEvent.DEGRADED, dedupe_key="one", title="One", body="Body", now=now
+    )
+    with (
+        patch("inky_bird_frame.notifications._deliver", side_effect=_Stopped),
+        pytest.raises(_Stopped),
+    ):
+        dispatch_notifications(config, now=now)
+    with patch("inky_bird_frame.notifications._deliver", side_effect=RuntimeError("down")):
+        dispatch_notifications(config, now=now + timedelta(minutes=5))
+        assert _outbox(config)["dead_letters"] == []
+        dispatch_notifications(config, now=now + timedelta(hours=1))
+
+    (dead,) = _outbox(config)["dead_letters"]
+    assert (dead["attempts"], dead["last_error"]) == (3, "first: RuntimeError")
+
+
+def test_a_message_whose_every_attempt_was_stopped_is_not_sent_again(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config, NotificationEvent.DEGRADED, dedupe_key="one", title="One", body="Body", now=now
+    )
+    with patch("inky_bird_frame.notifications._deliver", side_effect=_Stopped) as deliver:
+        for day in range(3):
+            with pytest.raises(_Stopped):
+                dispatch_notifications(config, now=now + timedelta(days=day))
+        with patch("inky_bird_frame.notifications._LOG") as log:
+            result = dispatch_notifications(config, now=now + timedelta(days=3))
+
+    assert deliver.call_count == 3
+    assert (result["attempted"], result["pending"], result["dead_letters"]) == (0, 0, 1)
+    (dead,) = _outbox(config)["dead_letters"]
+    assert (dead["attempts"], dead["last_error"]) == (3, "Stopped during the last attempt")
+    log.error.assert_called_once()
+
+    requeue_dead_letters(config, now=now + timedelta(days=4))
+    with patch("inky_bird_frame.notifications._deliver"):
+        assert dispatch_notifications(config, now=now + timedelta(days=4))["delivered"] == 1
+
+
+def test_a_message_every_remaining_destination_has_is_finished_without_a_send(
+    tmp_path: Path,
+) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config,
+        NotificationEvent.TERMINAL_ERROR,
+        dedupe_key="one",
+        title="One",
+        body="Body",
+        now=now,
+    )
+    with patch("inky_bird_frame.notifications._deliver", side_effect=[None, RuntimeError("down")]):
+        dispatch_notifications(config, now=now)
+    only_first = replace(
+        config,
+        notifications=replace(
+            config.notifications, destinations=config.notifications.destinations[:1]
+        ),
+    )
+    with patch("inky_bird_frame.notifications._deliver") as deliver:
+        result = dispatch_notifications(only_first, now=now + timedelta(minutes=5))
+
+    deliver.assert_not_called()
+    assert (result["attempted"], result["pending"], result["dead_letters"]) == (0, 0, 0)
+    assert len(_outbox(config)["delivered_ids"]) == 1
+
+
+def test_a_destination_that_failed_before_one_that_worked_is_tried_again(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config,
+        NotificationEvent.TERMINAL_ERROR,
+        dedupe_key="one",
+        title="One",
+        body="Body",
+        now=now,
+    )
+    with patch("inky_bird_frame.notifications._deliver", side_effect=[RuntimeError("down"), None]):
+        dispatch_notifications(config, now=now)
+    (waiting,) = _outbox(config)["pending"]
+    with patch("inky_bird_frame.notifications._deliver") as retry:
+        result = dispatch_notifications(config, now=now + timedelta(minutes=5))
+
+    assert (waiting["delivered_to"], waiting["last_error"]) == (["second"], "first: RuntimeError")
+    assert [call.args[0].name for call in retry.call_args_list] == ["first"]
+    assert result["pending"] == 0
+
+
+def test_nothing_is_sent_while_notifications_are_off(tmp_path: Path) -> None:
+    now = datetime(2026, 7, 10, tzinfo=UTC)
+    config = _two_destinations(tmp_path)
+    enqueue_notification(
+        config, NotificationEvent.DEGRADED, dedupe_key="one", title="One", body="Body", now=now
+    )
+    off = replace(config, notifications=replace(config.notifications, enabled=False))
+    with patch("inky_bird_frame.notifications._deliver") as deliver:
+        result = dispatch_notifications(off, now=now)
+
+    deliver.assert_not_called()
+    assert (result["attempted"], result["pending"]) == (0, 1)
+    assert _outbox(config)["pending"][0]["attempts"] == 0
 
 
 def _retry_config(temporary: str, retry_settings: str) -> AppConfig:

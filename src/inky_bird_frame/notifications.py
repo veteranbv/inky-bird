@@ -9,7 +9,7 @@ import logging
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -265,119 +265,102 @@ def dispatch_notifications(config: AppConfig, *, now: datetime | None = None) ->
         try:
             with _notification_lock(config.controller.state_dir):
                 state = _read_state(notification_state_path(config))
-            next_state, counts = _deliver_notification_state(config, state, current)
+            counts = {"attempted": 0, "delivered": 0, "failed": 0}
+            if config.notifications.enabled:
+                for item in state.pending:
+                    if item.next_attempt_at <= current:
+                        _deliver_item(config, item, current, counts)
             with _notification_lock(config.controller.state_dir):
-                latest = _read_state(notification_state_path(config))
-                merged = _merge_delivery_state(state, next_state, latest)
-                _write_state(notification_state_path(config), merged)
+                state = _read_state(notification_state_path(config))
             return {
-                **_delivery_result(merged, **counts),
+                **_delivery_result(state, **counts),
                 "dispatcher_busy": False,
             }
         finally:
             fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
-def _deliver_notification_state(
-    config: AppConfig, state: NotificationState, current: datetime
-) -> tuple[NotificationState, dict[str, int]]:
-    if not config.notifications.enabled:
-        return state, {"attempted": 0, "delivered": 0, "failed": 0}
-
-    pending: list[NotificationItem] = []
-    dead_letters = list(state.dead_letters)
-    delivered_ids = list(state.delivered_ids)
-    attempted = 0
-    delivered = 0
-    failed = 0
-    destinations = {item.name: item for item in config.notifications.destinations}
-
-    for item in state.pending:
-        if item.next_attempt_at > current:
-            pending.append(item)
-            continue
-        targets = [
-            destination
-            for destination in destinations.values()
-            if item.event in destination.events and destination.name not in item.delivered_to
-        ]
-        delivered_to = list(item.delivered_to)
-        errors: list[str] = []
-        for destination in targets:
-            attempted += 1
-            try:
-                _deliver(destination, item)
-            except Exception as exc:  # Apprise plugins expose provider-specific exceptions.
-                failed += 1
-                errors.append(f"{destination.name}: {type(exc).__name__}")
-            else:
-                delivered += 1
-                delivered_to.append(destination.name)
-
-        configured_targets = {
-            destination.name
-            for destination in destinations.values()
-            if item.event in destination.events
-        }
-        if configured_targets and configured_targets.issubset(delivered_to):
-            delivered_ids.append(item.item_id)
-            continue
-
-        attempts = item.attempts + 1
-        updated = NotificationItem(
-            item_id=item.item_id,
-            event=item.event,
-            title=item.title,
-            body=item.body,
-            created_at=item.created_at,
-            attempts=attempts,
-            next_attempt_at=current + retry_delay(config.notifications, attempts),
-            delivered_to=tuple(delivered_to),
-            last_error="; ".join(errors) if errors else "No configured destination accepts event",
+def _deliver_item(
+    config: AppConfig, item: NotificationItem, current: datetime, counts: dict[str, int]
+) -> None:
+    """Send one due item, saving each step so a stop can repeat only the send in progress."""
+    targets = {
+        destination.name: destination
+        for destination in config.notifications.destinations
+        if item.event in destination.events
+    }
+    waiting = [target for name, target in targets.items() if name not in item.delivered_to]
+    if targets and not waiting:
+        _save_item(config, item, done=True)
+        return
+    if item.attempts >= config.notifications.max_delivery_attempts:
+        # A stop during the last attempt, or a lowered limit, leaves it pending.
+        _dead_letter_item(
+            config, replace(item, last_error=item.last_error or "Stopped during the last attempt")
         )
-        if attempts >= config.notifications.max_delivery_attempts:
-            _LOG.error(
-                "Notification %s (%s) moved to dead letters after %d attempts: %s",
-                updated.item_id,
-                updated.event.value,
-                attempts,
-                updated.last_error,
-            )
-            dead_letters.append(updated)
+        return
+    # Count the attempt first. If the outbox cannot be written, nothing is sent.
+    attempts = item.attempts + 1
+    item = replace(
+        item,
+        attempts=attempts,
+        next_attempt_at=current + retry_delay(config.notifications, attempts),
+    )
+    _save_item(config, item)
+    errors: list[str] = []
+    for destination in waiting:
+        counts["attempted"] += 1
+        try:
+            _deliver(destination, item)
+        except Exception as exc:  # Apprise plugins expose provider-specific exceptions.
+            counts["failed"] += 1
+            errors.append(f"{destination.name}: {type(exc).__name__}")
         else:
-            pending.append(updated)
+            counts["delivered"] += 1
+            item = replace(item, delivered_to=(*item.delivered_to, destination.name))
+            _save_item(config, item, done=not errors and destination is waiting[-1])
+    if waiting and not errors:
+        return
+    item = replace(item, last_error="; ".join(errors) or "No configured destination accepts event")
+    if attempts >= config.notifications.max_delivery_attempts:
+        _dead_letter_item(config, item)
+    else:
+        _save_item(config, item)
 
-    next_state = NotificationState(
-        pending=tuple(pending),
-        dead_letters=tuple(dead_letters),
-        delivered_ids=tuple(delivered_ids[-1000:]),
+
+def _dead_letter_item(config: AppConfig, item: NotificationItem) -> None:
+    _LOG.error(
+        "Notification %s (%s) moved to dead letters after %d attempts: %s",
+        item.item_id,
+        item.event.value,
+        item.attempts,
+        item.last_error,
     )
-    return next_state, {"attempted": attempted, "delivered": delivered, "failed": failed}
+    _save_item(config, item, dead=True)
 
 
-def _merge_delivery_state(
-    snapshot: NotificationState,
-    delivered: NotificationState,
-    latest: NotificationState,
-) -> NotificationState:
-    snapshot_pending_ids = {item.item_id for item in snapshot.pending}
-    snapshot_dead_ids = {item.item_id for item in snapshot.dead_letters}
-    pending = (
-        *delivered.pending,
-        *(item for item in latest.pending if item.item_id not in snapshot_pending_ids),
-    )
-    new_dead_letters = (
-        item for item in delivered.dead_letters if item.item_id not in snapshot_dead_ids
-    )
-    dead_letters = (*latest.dead_letters, *new_dead_letters)
-    delivered_ids = tuple(dict.fromkeys((*latest.delivered_ids, *delivered.delivered_ids)).keys())[
-        -1000:
-    ]
-    return NotificationState(
-        pending=pending,
-        dead_letters=dead_letters,
-        delivered_ids=delivered_ids,
-    )
+def _save_item(
+    config: AppConfig, item: NotificationItem, *, done: bool = False, dead: bool = False
+) -> None:
+    """Update one pending item in the outbox as it is now, or move it out of pending."""
+    path = notification_state_path(config)
+    with _notification_lock(config.controller.state_dir):
+        state = _read_state(path)
+        moved = done or dead
+        _write_state(
+            path,
+            NotificationState(
+                pending=tuple(
+                    item if kept.item_id == item.item_id else kept
+                    for kept in state.pending
+                    if not (moved and kept.item_id == item.item_id)
+                ),
+                dead_letters=(*state.dead_letters, item) if dead else state.dead_letters,
+                delivered_ids=(
+                    (*state.delivered_ids, item.item_id)[-1000:] if done else state.delivered_ids
+                ),
+            ),
+        )
 
 
 def notification_status(config: AppConfig) -> dict[str, object]:
