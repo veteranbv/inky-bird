@@ -718,6 +718,58 @@ def test_pasted_native_restore_fills_empty_paths_privately(tmp_path: Path) -> No
     assert Path(paths["CONFIG"]).stat().st_mode & 0o777 == 0o600
 
 
+@pytest.mark.skipif(
+    shutil.which("bash") is None or shutil.which("rsync") is None, reason="requires bash and rsync"
+)
+def test_pasted_native_backup_and_restore_bring_back_every_private_file(tmp_path: Path) -> None:
+    host = _NativeHost(tmp_path, "inky-bird")
+    paths = _restore_paths(tmp_path)
+    folder = Path(paths["CONFIG"]).parent
+    for path in (folder, *(Path(paths[name]) for name in ("WORKSPACE", "CATALOG", "STATE"))):
+        path.mkdir(parents=True)
+    private = {
+        name: f"synthetic {name}\n"
+        for name in ("config.toml", "native-access.env", "native-tls.env", "private.env")
+    }
+    for name, content in private.items():
+        (folder / name).write_text(content)
+        (folder / name).chmod(0o600)
+    copy, check, *_ = _bash_blocks(_guide_part("### 4. Copy a consistent", "### 5. Restart"))
+
+    assert host.status(host.run(copy, **paths)) == 0
+    checked = host.run(check, **paths)
+    assert (checked.stdout, checked.stderr) == ("block-status=0\n", "")
+    # A private file the copy missed is not a clean check.
+    for name in private:
+        saved = (host.backup / "config" / name).rename(tmp_path / name)
+        assert name in host.run(check, **paths).stderr
+        saved.rename(host.backup / "config" / name)
+
+    folder.parent.rename(tmp_path / "aside")
+    result = host.paste(_native_restore_blocks(), **paths)
+    assert host.status(result) == 0, result.stderr
+    assert {path.name: path.read_text() for path in folder.iterdir()} == private
+    assert {path.stat().st_mode & 0o777 for path in folder.iterdir()} == {0o600}
+    # A private file that is still there is never overwritten.
+    for name in private:
+        for other in private:
+            (folder / other).unlink(missing_ok=True)
+        (folder / name).write_text("live\n")
+        for kind in ("WORKSPACE", "CATALOG", "STATE"):
+            if Path(paths[kind]).is_dir():
+                Path(paths[kind]).rmdir()
+        result = host.paste(_native_restore_blocks(), **paths)
+        assert host.status(result) != 0 and name in result.stderr
+        assert (folder / name).read_text() == "live\n"
+
+
+def test_backup_guide_restores_a_system_service_with_its_own_installer() -> None:
+    part = _guide_part("### Restore a system service", "\n## Docker backup")
+    commands = "\n".join(_bash_blocks(part))
+    assert "./deploy/install-controller-systemd.sh --service-account inky-bird" in commands
+    assert "setup controller" not in commands
+
+
 def _docker_blocks(start: str, end: str, backup: Path) -> list[str]:
     part = _guide_part(start, end).replace("/path/to/private-backup/inky-bird-docker", str(backup))
     return _bash_blocks(part)

@@ -4,6 +4,7 @@ import inspect
 import json
 import os
 import plistlib
+import signal
 import stat
 import subprocess
 import sys
@@ -14,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from xml.parsers.expat import ExpatError
 
 import pytest
@@ -1062,7 +1063,7 @@ display_startup_delay_seconds = 30
             config = write_config(root, codex)
             with (
                 patch("inky_bird_frame.installation.platform.system", return_value="Darwin"),
-                patch("inky_bird_frame.installation.subprocess.run") as run,
+                patch("inky_bird_frame.installation.subprocess.Popen") as run,
             ):
                 result = setup(InstallationRole.CONTROLLER, config, apply=False)
 
@@ -1130,11 +1131,9 @@ display_startup_delay_seconds = 30
             resolved_script = script.resolve()
             with (
                 patch("inky_bird_frame.installation.platform.system", return_value="Darwin"),
-                patch(
-                    "inky_bird_frame.installation.subprocess.run",
-                    return_value=subprocess.CompletedProcess([], 0, "installed", ""),
-                ) as run,
+                patch("inky_bird_frame.installation.subprocess.Popen") as run,
             ):
+                run.return_value.wait.return_value = 0
                 result = setup(
                     InstallationRole.CONTROLLER,
                     config,
@@ -1163,11 +1162,9 @@ display_startup_delay_seconds = 30
                     },
                 ),
                 patch("inky_bird_frame.installation.platform.system", return_value="Darwin"),
-                patch(
-                    "inky_bird_frame.installation.subprocess.run",
-                    return_value=subprocess.CompletedProcess([], 0, "installed", ""),
-                ) as run,
+                patch("inky_bird_frame.installation.subprocess.Popen") as run,
             ):
+                run.return_value.wait.return_value = 0
                 result = setup(
                     InstallationRole.CONTROLLER,
                     config,
@@ -1196,15 +1193,13 @@ display_startup_delay_seconds = 30
             script = source / "deploy/install-display-local.sh"
             script.parent.mkdir(parents=True)
             script.touch(mode=0o700)
+            calls = Mock()
+            calls.run.return_value = subprocess.CompletedProcess(["sudo", "-v"], 0)
+            calls.Popen.return_value.wait.return_value = 0
             with (
                 patch("inky_bird_frame.installation.platform.system", return_value="Linux"),
-                patch(
-                    "inky_bird_frame.installation.subprocess.run",
-                    side_effect=(
-                        subprocess.CompletedProcess(["sudo", "-v"], 0),
-                        subprocess.CompletedProcess([], 0),
-                    ),
-                ) as run,
+                patch("inky_bird_frame.installation.subprocess.run", calls.run),
+                patch("inky_bird_frame.installation.subprocess.Popen", calls.Popen),
             ):
                 result = setup(
                     InstallationRole.DISPLAY,
@@ -1213,7 +1208,8 @@ display_startup_delay_seconds = 30
                     source_dir=source,
                 )
 
-        authorization, installer = run.call_args_list
+        self.assertEqual([call[0] for call in calls.mock_calls], ["run", "Popen", "Popen().wait"])
+        authorization, installer = calls.run.call_args, calls.Popen.call_args
         self.assertEqual(authorization.args[0], ["sudo", "-v"])
         self.assertNotIn("capture_output", authorization.kwargs)
         self.assertEqual(installer.args[0], [str(script.resolve())])
@@ -1224,6 +1220,12 @@ display_startup_delay_seconds = 30
         self.assertEqual(result["summary"], "Installer completed successfully.")
 
     def test_linux_setup_stops_when_sudo_authorization_fails(self) -> None:
+        def ctrl_c_at_the_prompt(
+            command: list[str], **_: object
+        ) -> subprocess.CompletedProcess[str]:
+            os.kill(os.getpid(), signal.SIGINT)
+            return subprocess.CompletedProcess(command, 1)
+
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             codex = root / "codex"
@@ -1237,7 +1239,7 @@ display_startup_delay_seconds = 30
                 patch("inky_bird_frame.installation.platform.system", return_value="Linux"),
                 patch(
                     "inky_bird_frame.installation.subprocess.run",
-                    return_value=subprocess.CompletedProcess(["sudo", "-v"], 1),
+                    side_effect=ctrl_c_at_the_prompt,
                 ) as run,
                 self.assertRaisesRegex(InstallationError, "Administrator authorization failed"),
             ):
@@ -1400,14 +1402,87 @@ display_startup_delay_seconds = 30
             before = os.environ.copy()
             with (
                 patch("inky_bird_frame.installation.platform.system", return_value="Darwin"),
-                patch(
-                    "inky_bird_frame.installation.subprocess.run",
-                    return_value=subprocess.CompletedProcess([], 0, "installed", ""),
-                ),
+                patch("inky_bird_frame.installation.subprocess.Popen") as run,
             ):
+                run.return_value.wait.return_value = 0
                 setup(InstallationRole.CONTROLLER, config, apply=True)
 
         self.assertEqual(os.environ, before)
+
+
+def run_installer_script(root: Path, body: str) -> dict[str, object]:
+    """Run ``body`` as the installer of a controller setup, in ``root``."""
+    codex = root / "codex"
+    codex.touch(mode=0o700)
+    script = root / "source/deploy/install-controller.sh"
+    script.parent.mkdir(parents=True)
+    script.write_text(f"#!/bin/sh\ncd '{root}'\n{body}")
+    script.chmod(0o700)
+    with patch("inky_bird_frame.installation.platform.system", return_value="Darwin"):
+        return setup(
+            InstallationRole.CONTROLLER,
+            write_config(root, codex),
+            apply=True,
+            source_dir=root / "source",
+        )
+
+
+WORK = "for second in 1 2 3 4 5 6 7 8 9 10; do sleep 1; done\n"
+
+
+def test_setup_waits_for_the_installer_after_every_ctrl_c(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    before = signal.getsignal(signal.SIGINT)
+    with pytest.raises(
+        InstallationError, match=r"^Setup was stopped\. Installer exited with .* 130;"
+    ):
+        # The signals go to setup alone, so it also has to pass the stop on.
+        run_installer_script(
+            tmp_path,
+            "stop() { sleep 1; kill -INT $PPID; sleep 1; touch restored; exit 130; }\n"
+            f"trap stop INT\nkill -INT $PPID\n{WORK}",
+        )
+    assert (tmp_path / "restored").exists()
+    assert capfd.readouterr().err.count("first puts back what it changed") == 2
+    assert signal.getsignal(signal.SIGINT) == before
+
+
+def test_setup_reports_an_installer_that_cannot_start(tmp_path: Path) -> None:
+    with (
+        patch("inky_bird_frame.installation.subprocess.Popen", side_effect=OSError("synthetic")),
+        pytest.raises(InstallationError, match="Installer could not run: synthetic"),
+    ):
+        run_installer_script(tmp_path, "")
+
+
+def test_an_installer_that_ends_at_once_still_reports_the_ctrl_c(tmp_path: Path) -> None:
+    with pytest.raises(InstallationError, match=r"^Setup was stopped\. Installer exited"):
+        run_installer_script(tmp_path, "kill -INT $PPID\nexit 130\n")
+
+
+def test_an_installer_that_finishes_despite_ctrl_c_is_a_success(tmp_path: Path) -> None:
+    result = run_installer_script(tmp_path, "trap '' INT\nkill -INT $PPID\nsleep 1\n")
+    assert result["applied"] is True
+
+
+def test_setup_past_its_time_limit_lets_the_installer_clean_up(tmp_path: Path) -> None:
+    with (
+        patch("inky_bird_frame.installation.INSTALLER_TIMEOUT_SECONDS", 2),
+        pytest.raises(InstallationError, match=r"reached its limit .* exited with status 143;"),
+    ):
+        run_installer_script(tmp_path, f"trap 'sleep 1; touch restored; exit 143' TERM\n{WORK}")
+    assert (tmp_path / "restored").exists()
+
+
+def test_setup_ends_an_installer_whose_cleanup_hangs(tmp_path: Path) -> None:
+    with (
+        patch("inky_bird_frame.installation.INSTALLER_TIMEOUT_SECONDS", 2),
+        patch("inky_bird_frame.installation.INSTALLER_CLEANUP_SECONDS", 1),
+        pytest.raises(InstallationError, match="Run the same command again to repair"),
+    ):
+        run_installer_script(tmp_path, f"trap '' TERM\n{WORK}touch ended\n")
+    assert not (tmp_path / "ended").exists()
 
 
 if __name__ == "__main__":
