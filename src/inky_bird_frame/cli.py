@@ -107,7 +107,7 @@ from .publisher import (
 )
 from .recovery import retry_species
 from .retry import RetryStore
-from .scheduler import ScheduledJob, SubprocessCommandRunner, run_scheduler
+from .scheduler import BUSY_EXIT_CODE, ScheduledJob, SubprocessCommandRunner, run_scheduler
 from .server import serve_catalog
 from .settings import SettingsError, initialize_config
 
@@ -135,7 +135,7 @@ ERROR_CODES = (
     "storage",
     "internal",
 )
-EXIT_CODES = {"usage": 2, "busy": 3}
+EXIT_CODES = {"usage": 2, "busy": BUSY_EXIT_CODE}
 UNEXPECTED_ERROR_MESSAGE = "The command stopped on an unexpected error. Check the service log."
 
 
