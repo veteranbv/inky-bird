@@ -26,9 +26,10 @@ often, review and raise `max_searches_per_day` to match. Cached profiles do not
 consume the budget again. Use `seed` for a broad historical catalog instead of
 making the active observation window permanently broad.
 
-The daily research limit resets at midnight UTC. When it is reached, the
-controller records the next attempt at that reset instead of running backoff
-retries that cannot succeed. `max_searches_per_species` is a total for each
+The daily research limit resets at midnight UTC, and a clock that steps back
+over midnight does not reset it. When it is reached, the controller records the
+next attempt at that reset instead of running backoff retries that cannot
+succeed. `max_searches_per_species` is a total for each
 bird, not a daily count. It goes back to zero when a run produces a plate,
 when the bird stops and waits for you, and when you retry or replace it.
 Automatic retries keep it. A search that ends without an answer (a timeout, an
