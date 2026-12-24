@@ -11,6 +11,7 @@ import unittest
 from argparse import Namespace
 from collections.abc import Iterator
 from contextlib import contextmanager, redirect_stdout
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -122,6 +123,20 @@ FAILED_REVIEW = QualityReview(
     True,
     ("Crest is too short",),
     correction_findings=("Crest is too short",),
+)
+
+PASSED_REVIEW = QualityReview(
+    True,
+    5,
+    5,
+    5,
+    5,
+    True,
+    (),
+    verification_sources=(
+        {"title": "Cornell", "url": "https://www.allaboutbirds.org/x"},
+        {"title": "Audubon", "url": "https://www.audubon.org/y"},
+    ),
 )
 
 
@@ -1154,12 +1169,12 @@ class KeptAttemptTests(unittest.TestCase):
 
 
 @contextmanager
-def no_room_for_copies(*directories: str) -> Iterator[None]:
-    """A disk that fills up while a file is copied below one of these directories."""
+def no_room_for_plates() -> Iterator[None]:
+    """A full disk below the state directory: a small file still fits, a copied plate does not."""
     copy = shutil.copyfile
 
     def copyfile(source: Path, destination: Path, **options: bool) -> object:
-        if any(f"/{name}/" in str(destination) for name in directories):
+        if "/state/" in str(destination) and str(destination).endswith(".png"):
             Path(destination).write_bytes(b"")
             raise OSError(errno.ENOSPC, "No space left on device")
         return copy(source, destination, **options)
@@ -1173,7 +1188,7 @@ class FailedRunTests(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             config = load(temporary)
             refresh(config, [CARDINAL])
-            with fake_codex([None] * 3, [FAILED_REVIEW] * 3), no_room_for_copies("failed"):
+            with fake_codex([None] * 3, [FAILED_REVIEW] * 3), no_room_for_plates():
                 result = run_generation_cycle(config)
             failed = list((config.controller.state_dir / "failed").iterdir())
             contents = sorted(path.name for path in failed[0].iterdir())
@@ -1204,6 +1219,168 @@ class FailedRunTests(unittest.TestCase):
             failed = list((config.controller.state_dir / "failed").glob("*"))
 
         self.assertEqual(failed, [])
+
+
+class InterruptedSaveTests(unittest.TestCase):
+    """A stop or a full disk after the last review must not cost the paid plates."""
+
+    def interrupt_save(self, config: AppConfig, reviews: list[QualityReview]) -> None:
+        # The save step waits for the catalog lock; the stop signal ends that wait.
+        stop = GenerationStopRequested(signal.SIGTERM)
+        with (
+            fake_codex([None] * len(reviews), reviews),
+            patch("inky_bird_frame.controller.catalog_state_lock", side_effect=stop),
+            self.assertRaises(GenerationStopRequested),
+        ):
+            generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+
+    def kept_plate(self, config: AppConfig) -> Path:
+        return next((config.controller.state_dir / "archive").glob("*/attempt-*/portrait.png"))
+
+    def test_a_full_disk_does_not_lose_a_passed_plate(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            refresh(config, [CARDINAL])
+            with fake_codex([None], [PASSED_REVIEW]), no_room_for_plates():
+                result = run_generation_cycle(config)
+
+        self.assertEqual(result["failures"], [])
+        generated = result["generated"]
+        assert isinstance(generated, list)
+        self.assertEqual([item["taxon_id"] for item in generated], [CARDINAL.taxon_id])
+
+    def test_the_next_cycle_approves_a_passed_plate_that_a_stop_left_unsaved(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            refresh(config, [CARDINAL])
+            self.interrupt_save(config, [FAILED_REVIEW, PASSED_REVIEW])
+            plate = self.kept_plate(config).read_bytes()
+            stray = config.controller.state_dir / "archive/mine-interrupted/attempt-01"
+            stray.mkdir(parents=True)
+            (stray / "manifest.json").write_text("{}")
+            seed_failures(config, CARDINAL.taxon_id, 1)
+            with generation(AssertionError("paid again")) as call:
+                result = run_generation_cycle(config)
+            approved = config.controller.catalog_dir / "species/9083-northern-cardinal"
+            approved_plate = (approved / "portrait.png").read_bytes()
+            left = [*kept_runs(config, 9083), *(config.controller.state_dir / "pending").iterdir()]
+            store = retries(config)
+
+        call.assert_not_called()
+        published = result["published_pending"]
+        assert isinstance(published, list)
+        self.assertEqual([item["taxon_id"] for item in published], [CARDINAL.taxon_id])
+        self.assertEqual(approved_plate, plate)
+        self.assertEqual(left, [])
+        self.assertIsNone(store.get(CARDINAL.taxon_id))
+        self.assertIsNone(store.quality_guidance(CARDINAL.taxon_id))
+
+    def test_a_stop_right_after_the_save_leaves_the_plate_in_pending(self) -> None:
+        flushed: list[str] = []
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            with (
+                fake_codex([None], [PASSED_REVIEW]),
+                patch(
+                    "inky_bird_frame.controller.fsync_tree",
+                    side_effect=lambda path: flushed.append(path.name),
+                ),
+                patch(
+                    "inky_bird_frame.controller.fsync_directory",
+                    side_effect=GenerationStopRequested(signal.SIGTERM),
+                ),
+                self.assertNoLogs("inky_bird_frame.controller"),
+                self.assertRaises(GenerationStopRequested),
+            ):
+                generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+            pending = config.controller.state_dir / "pending/9083-northern-cardinal"
+            saved = sorted(path.name for path in pending.iterdir())
+            runs = kept_runs(config, CARDINAL.taxon_id)
+
+        self.assertEqual(flushed, ["attempt-01"])
+        self.assertEqual(
+            saved,
+            ["display.png", "manifest.json", "portrait.png", "profile.json", "quality-review.json"],
+        )
+        self.assertEqual(runs, [])
+
+    def test_a_stop_before_a_failed_run_is_saved_keeps_its_last_review(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            self.interrupt_save(config, [FAILED_REVIEW] * 3)
+            guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+            runs = kept_runs(config, CARDINAL.taxon_id)
+
+        self.assertEqual(len(runs), 1)
+        assert guidance is not None
+        self.assertEqual(guidance.findings, ("Crest is too short",))
+        self.assertEqual(guidance.source_plate, f"archive/{runs[0]}/attempt-03/portrait.png")
+
+    def test_a_kept_plate_that_waits_for_the_owner_leaves_only_lasting_corrections(self) -> None:
+        unsourced = replace(PASSED_REVIEW, verification_sources=())
+        for lasting in ((), ("Owner correction",)):
+            with self.subTest(lasting=lasting), TemporaryDirectory() as temporary:
+                config = load(temporary)
+                refresh(config, [CARDINAL])
+                self.interrupt_save(config, [unsourced])
+                source = self.kept_plate(config).relative_to(config.controller.state_dir)
+                retries(config).set_quality_guidance(
+                    CARDINAL.taxon_id,
+                    ("Crest is too short",),
+                    source_plate=source.as_posix(),
+                    invariant_findings=lasting,
+                )
+                with generation(AssertionError("paid again")) as call:
+                    run_generation_cycle(config)
+                pending = [
+                    path.name for path in (config.controller.state_dir / "pending").iterdir()
+                ]
+                runs = kept_runs(config, CARDINAL.taxon_id)
+                guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+
+                call.assert_not_called()
+                self.assertEqual(pending, ["9083-northern-cardinal"])
+                self.assertEqual(runs, [])
+                self.assertEqual(guidance.findings if guidance is not None else (), lasting)
+                self.assertIsNone(guidance.source_plate if guidance is not None else None)
+
+    def test_a_kept_plate_does_not_override_a_newer_decision(self) -> None:
+        def owner_correction(config: AppConfig) -> None:
+            retries(config).set_quality_guidance(CARDINAL.taxon_id, ("Owner correction",))
+
+        def rejected(config: AppConfig) -> None:
+            (config.controller.state_dir / "rejected/9083-northern-cardinal").mkdir(parents=True)
+
+        def damaged(config: AppConfig) -> None:
+            self.kept_plate(config).with_name("manifest.json").write_text("{")
+
+        def nameless(config: AppConfig) -> None:
+            self.kept_plate(config).with_name("manifest.json").write_text("{}")
+
+        for change in (owner_correction, rejected, damaged, nameless):
+            with self.subTest(change=change.__name__), TemporaryDirectory() as temporary:
+                config = load(temporary)
+                self.interrupt_save(config, [PASSED_REVIEW])
+                change(config)
+                with patch("inky_bird_frame.controller.rebuild_catalog_index", return_value=[]):
+                    published = approve_passing_candidates(config)
+                pending = list((config.controller.state_dir / "pending").glob("*"))
+
+                self.assertEqual(published, [])
+                self.assertEqual(pending, [])
+
+    def test_a_kept_plate_of_an_approved_bird_is_not_offered_again(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            self.interrupt_save(config, [PASSED_REVIEW])
+            with patch(
+                "inky_bird_frame.controller.approved_taxon_ids", return_value={CARDINAL.taxon_id}
+            ):
+                published = approve_passing_candidates(config)
+            pending = list((config.controller.state_dir / "pending").glob("*"))
+
+        self.assertEqual(published, [])
+        self.assertEqual(pending, [])
 
 
 def kept_runs(config: AppConfig, taxon_id: int) -> list[str]:

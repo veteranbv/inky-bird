@@ -106,14 +106,14 @@ from .errors import (
 )
 from .geo import DiscoveryLocation, resolve_discovery_location
 from .http import read_private_json, write_json_atomic
-from .images import prepare_generated_plate
+from .images import prepare_generated_plate, slugify
 from .installation import generation_species_timeout_seconds
 from .models import ProfileConflict, ReferencePhoto, SpeciesProfileData
 from .notifications import safe_notify, safe_record_degradation, safe_record_recovery
 from .prompts import PROMPT_VERSION
 from .references import download_references, fetch_reference_candidates
 from .research import ResearchBudget
-from .retry import RetryRecord, RetryStore, parse_retry_profile_conflicts
+from .retry import RetryGuidance, RetryRecord, RetryStore, parse_retry_profile_conflicts
 from .retry_requests import complete_operator_retry, prepare_retry_requests, retry_requests
 from .timeutil import parse_utc_timestamp
 
@@ -2712,7 +2712,6 @@ def generate_candidate(
         terminal_detail: str | None = None
         history: list[dict[str, object]] = []
         corrections_ready = False
-        passed = False
         try:
             for attempt in range(1, config.controller.max_generation_attempts + 1):
                 progress("generating", attempt=attempt)
@@ -2862,7 +2861,6 @@ def generate_candidate(
                 correction_source = portrait_path
                 corrections_ready = True
                 if review.passed:
-                    passed = True
                     shutil.copy2(profile_path, attempt_dir / "profile.json")
                     write_candidate_manifest(
                         attempt_dir,
@@ -2876,11 +2874,7 @@ def generate_candidate(
                         max_attempts=config.controller.max_generation_attempts,
                         correction_source_sha256=correction_source_sha256,
                     )
-                    # Build the candidate outside pending/ and rename it in, so a
-                    # crash never leaves a partial directory that looks approvable.
-                    staged_candidate = work / "pending-candidate"
-                    shutil.copytree(attempt_dir, staged_candidate)
-                    fsync_tree(staged_candidate)
+                    fsync_tree(attempt_dir)
                     with catalog_state_lock(state_dir):
                         if species.taxon_id in approved_taxon_ids(config.controller.catalog_dir):
                             raise CatalogError(f"Taxon {species.taxon_id} is already approved")
@@ -2893,7 +2887,9 @@ def generate_candidate(
                             )
                         destination = candidate_directory(state_dir, species)
                         destination.parent.mkdir(parents=True, exist_ok=True)
-                        staged_candidate.rename(destination)
+                        # In one step, so a crash never leaves a partial directory that
+                        # looks approvable, and a full disk does not lose the plate.
+                        attempt_dir.rename(destination)
                         fsync_directory(destination.parent)
                     return destination
 
@@ -2956,8 +2952,18 @@ def generate_candidate(
                     history_entry["profile_refresh"] = "completed"
                     history_entry["profile_changed"] = before_refresh != profile
                     _write_attempt_history(logs, work, history)
+
+            fsync_tree(work)
+            with catalog_state_lock(state_dir):
+                failed = state_dir / "failed" / f"{species.taxon_id}-{_timestamp()}"
+                failed.parent.mkdir(parents=True, exist_ok=True)
+                # In one step, so a stop or a full disk never leaves a partial run that
+                # holds the bird. The temporary directory accepts that it is already gone.
+                work.rename(failed)
+                fsync_directory(failed.parent)
         except BaseException:
-            if corrections_ready and not passed and correction_source is not None:
+            # A plate that is already in pending/ or failed/ is no longer in the work directory.
+            if corrections_ready and correction_source is not None and correction_source.is_file():
                 _keep_interrupted_attempts(
                     state_dir,
                     species,
@@ -2972,14 +2978,6 @@ def generate_candidate(
                 )
             raise
 
-        fsync_tree(work)
-        with catalog_state_lock(state_dir):
-            failed = state_dir / "failed" / f"{species.taxon_id}-{_timestamp()}"
-            failed.parent.mkdir(parents=True, exist_ok=True)
-            # In one step, so a stop or a full disk never leaves a partial run that holds
-            # the bird. The temporary directory accepts that it is already gone.
-            work.rename(failed)
-            fsync_directory(failed.parent)
         reason = terminal_detail or (
             "the configured maximum of "
             f"{config.controller.max_generation_attempts} attempts was exhausted"
@@ -3039,6 +3037,51 @@ def _keep_interrupted_attempts(
             species.taxon_id,
             type(exc).__name__,
         )
+
+
+def _return_kept_candidates(state_dir: Path, catalog_dir: Path, retry_store: RetryStore) -> None:
+    """Move passed plates whose save was cut off to pending/, so nobody pays for them twice.
+
+    Callers hold the catalog lock. Only the plate that the bird's next try would
+    resume from counts: a newer decision by the owner replaces that guidance.
+    """
+    for manifest_path in sorted((state_dir / "archive").glob("*-interrupted*/*/manifest.json")):
+        plate = manifest_path.with_name("portrait.png").relative_to(state_dir).as_posix()
+        prefix = manifest_path.parts[-3].partition("-")[0]
+        guidance = retry_store.quality_guidance(int(prefix)) if prefix.isdecimal() else None
+        if (
+            guidance is None
+            or guidance.source_plate != plate
+            or _has_terminal_state(state_dir, guidance.taxon_id)
+            or guidance.taxon_id in approved_taxon_ids(catalog_dir)
+        ):
+            continue
+        try:
+            manifest = read_json(manifest_path)
+        except CatalogError:
+            continue
+        name = manifest.get("common_name") if isinstance(manifest, dict) else None
+        if not isinstance(name, str):
+            continue
+        destination = state_dir / "pending" / f"{guidance.taxon_id}-{slugify(name)}"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.parent.rename(destination)
+        fsync_directory(destination.parent)
+        _keep_lasting_guidance(retry_store, guidance)
+        _remove_unused_kept_runs(state_dir, retry_store, guidance.taxon_id)
+
+
+def _keep_lasting_guidance(retry_store: RetryStore, guidance: RetryGuidance) -> None:
+    """Drop the corrections of a plate that is gone, but not the owner's lasting ones."""
+    if guidance.invariant_findings or guidance.profile_conflicts:
+        retry_store.set_quality_guidance(
+            guidance.taxon_id,
+            guidance.invariant_findings,
+            invariant_findings=guidance.invariant_findings,
+            profile_conflicts=guidance.profile_conflicts,
+        )
+    else:
+        retry_store.clear_quality_guidance(guidance.taxon_id)
 
 
 def _remove_unused_kept_runs(state_dir: Path, retry_store: RetryStore, taxon_id: int) -> None:
@@ -3385,6 +3428,7 @@ def approve_passing_candidates(
     published: list[dict[str, object]] = []
     clear_catalog_staging(config.controller.catalog_dir)
     retry_store = RetryStore(config.controller.state_dir / "generation-retries.json")
+    _return_kept_candidates(config.controller.state_dir, config.controller.catalog_dir, retry_store)
     pending_root = config.controller.state_dir / "pending"
     for manifest_path in sorted(pending_root.glob("*/manifest.json")):
         directory = manifest_path.parent
@@ -3722,15 +3766,7 @@ def run_generation_cycle(
                             guidance.source_plate,
                         )
                     except SpeciesStateError:
-                        if guidance.invariant_findings or guidance.profile_conflicts:
-                            retry_store.set_quality_guidance(
-                                species.taxon_id,
-                                guidance.invariant_findings,
-                                invariant_findings=guidance.invariant_findings,
-                                profile_conflicts=guidance.profile_conflicts,
-                            )
-                        else:
-                            retry_store.clear_quality_guidance(species.taxon_id)
+                        _keep_lasting_guidance(retry_store, guidance)
                         raise
                     invariant_findings = set(guidance.invariant_findings)
                     current_findings = tuple(

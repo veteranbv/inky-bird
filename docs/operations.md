@@ -136,7 +136,9 @@ before the job ends. A cycle does not start a bird whose longest possible run
 would not fit the time left in the cycle; the result then reports
 `stopped_for_time: true`. When a later step fails after a reviewed attempt, the
 attempts are kept under `state_dir/archive/<taxon>-<time>-interrupted/` and the
-next try starts from their corrections. When iNaturalist renames a bird, its
+next try starts from their corrections. A plate that passed review but was not
+saved yet is kept there too, and the next cycle approves it without paying for
+it again. When iNaturalist renames a bird, its
 cached profile is archived and, with research enabled, researched again under
 the new name; that uses research budget.
 

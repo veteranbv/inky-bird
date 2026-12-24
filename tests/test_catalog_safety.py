@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import threading
 from pathlib import Path
 from time import monotonic
@@ -290,19 +289,12 @@ def prepare(_source: Path, portrait: Path, display: Path) -> None:
 
 def test_interrupted_pending_creation_leaves_nothing_in_pending(tmp_path: Path) -> None:
     config = load_test_config(tmp_path)
-    original_copytree = shutil.copytree
-
-    def interrupted_copy(source: Path, destination: Path) -> object:
-        original_copytree(source, destination)
-        (Path(destination) / "display.png").unlink()
-        raise OSError("disk full")
-
     with (
         patch("inky_bird_frame.controller.load_or_fetch_references", return_value=[]),
         patch("inky_bird_frame.controller.fetch_taxon_context"),
         patch("inky_bird_frame.controller.CodexRunner", PassingRunner),
         patch("inky_bird_frame.controller.prepare_generated_plate", side_effect=prepare),
-        patch("inky_bird_frame.controller.shutil.copytree", side_effect=interrupted_copy),
+        patch("inky_bird_frame.controller.fsync_tree", side_effect=OSError("disk full")),
         pytest.raises(OSError, match="disk full"),
     ):
         generate_candidate(config, CARDINAL, config.controller.workspace_dir)
