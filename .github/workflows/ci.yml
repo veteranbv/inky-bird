@@ -729,6 +729,13 @@ jobs:
       - name: Check the macOS shell is Bash 3.2
         run: /bin/bash -c 'test "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" = 3.2'
 
+      # The matrix uses a fake rsync. A missing rsync would only skip this test.
+      - name: Run the installers' copy with the real macOS rsync
+        if: matrix.shard == 1
+        run: |
+          test -x /usr/bin/rsync
+          uv run pytest tests/test_deployment_scripts.py -k real_macos_rsync -p no:cacheprovider
+
       - name: Run the macOS groups of the full installer matrix
         env:
           INKY_INSTALLER_MATRIX: full
