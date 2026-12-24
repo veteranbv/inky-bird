@@ -16,6 +16,7 @@ import warnings
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager, nullcontext
 from datetime import UTC, date, datetime
+from functools import partial
 from pathlib import Path
 
 from . import __version__, lock_wait
@@ -296,25 +297,8 @@ def refresh_command(args: argparse.Namespace) -> int:
     return 0
 
 
-def generate_command(args: argparse.Namespace) -> int:
-    config = _config(args)
-    if not config.controller.generation_enabled:
-        print_result(run_generation_cycle(config))
-        return 0
-    try:
-        with _stop_signal_raises():
-            result = run_generation_cycle(config)
-    except GenerationStopRequested as stopped:
-        return _end_as_stopped(stopped)
-    except Exception as exc:
-        if not _is_busy(exc):
-            safe_record_degradation(
-                config,
-                key="generation-cycle",
-                title="Bird generation is degraded",
-                body=_failure_notification("Generation cycle", exc),
-            )
-        raise
+def _notify_bird_results(config: AppConfig, result: dict[str, object]) -> None:
+    """Queue one notice per approved or stopped bird; the outbox drops repeats."""
     notified_taxa: set[int] = set()
     for result_key in ("published_pending", "generated"):
         approved = result.get(result_key)
@@ -354,21 +338,45 @@ def generate_command(args: argparse.Namespace) -> int:
                     body="The generated plate passed factual and visual review.",
                 )
     failures = result.get("failures")
-    transient_failures = []
-    if isinstance(failures, list):
-        for item in failures:
-            if not isinstance(item, dict):
-                continue
-            if item.get("terminal") is True:
-                safe_notify(
-                    config,
-                    NotificationEvent.TERMINAL_ERROR,
-                    dedupe_key=f"generation:{item.get('taxon_id')}:{item.get('failure')}",
-                    title=f"Generation stopped for {item.get('common_name', 'a bird')}",
-                    body="Generation reached a terminal error. Check controller logs for details.",
-                )
-            elif not item.get("auth_error"):
-                transient_failures.append(item)
+    for item in failures if isinstance(failures, list) else ():
+        if isinstance(item, dict) and item.get("terminal") is True:
+            safe_notify(
+                config,
+                NotificationEvent.TERMINAL_ERROR,
+                dedupe_key=f"generation:{item.get('taxon_id')}:{item.get('failure')}",
+                title=f"Generation stopped for {item.get('common_name', 'a bird')}",
+                body="Generation reached a terminal error. Check controller logs for details.",
+            )
+
+
+def generate_command(args: argparse.Namespace) -> int:
+    config = _config(args)
+    if not config.controller.generation_enabled:
+        print_result(run_generation_cycle(config))
+        return 0
+    try:
+        with _stop_signal_raises():
+            result = run_generation_cycle(config, on_results=partial(_notify_bird_results, config))
+    except GenerationStopRequested as stopped:
+        return _end_as_stopped(stopped)
+    except Exception as exc:
+        if not _is_busy(exc):
+            safe_record_degradation(
+                config,
+                key="generation-cycle",
+                title="Bird generation is degraded",
+                body=_failure_notification("Generation cycle", exc),
+            )
+        raise
+    _notify_bird_results(config, result)
+    failures = result.get("failures")
+    transient_failures = [
+        item
+        for item in (failures if isinstance(failures, list) else ())
+        if isinstance(item, dict)
+        and item.get("terminal") is not True
+        and not item.get("auth_error")
+    ]
     if result.get("codex_auth_failed") is True:
         safe_record_degradation(
             config,

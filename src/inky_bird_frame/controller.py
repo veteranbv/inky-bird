@@ -3558,7 +3558,17 @@ def _stop_for_owner(
     }
 
 
-def run_generation_cycle(config: AppConfig) -> dict[str, object]:
+def run_generation_cycle(
+    config: AppConfig,
+    *,
+    on_results: Callable[[dict[str, object]], None] = lambda _results: None,
+) -> dict[str, object]:
+    """Generate plates for eligible birds and return what happened to each.
+
+    `on_results` gets the results so far before each long step and may see one
+    more than once. A caller that only used the return value would lose them all
+    when a stop or an error ends the cycle early.
+    """
     # The command is also an explicit safety boundary for old timers and callers.
     # Disabled mode must not approve, migrate, dequeue or start a model process.
     if not config.controller.generation_enabled:
@@ -3595,6 +3605,14 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
                 RetryStore(config.controller.state_dir / "generation-retries.json"),
                 approved,
             )
+        generated: list[dict[str, object]] = []
+        failures: list[dict[str, object]] = list(held_candidates)
+        results: dict[str, object] = {
+            "published_pending": published,
+            "generated": generated,
+            "failures": failures,
+        }
+        on_results(results)
         snapshot = _read_discovery_snapshot(config)
         species_list = snapshot.species
         retry_store = RetryStore(config.controller.state_dir / "generation-retries.json")
@@ -3654,8 +3672,6 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
         eligible = sorted(
             work.eligible, key=lambda bird: request_order.get(bird.taxon_id, len(request_order))
         )
-        generated: list[dict[str, object]] = []
-        failures: list[dict[str, object]] = list(held_candidates)
         attempted_count = 0
         stopped_for_time = False
         codex_auth_failed = False
@@ -3674,6 +3690,7 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
             if attempted_count and monotonic() - cycle_started + species_seconds > cycle_seconds:
                 stopped_for_time = True
                 break
+            on_results(results)
             attempted_count += 1
             progress(
                 "starting", taxon_id=species.taxon_id, common_name=species.common_name, attempt=None
@@ -3929,6 +3946,7 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
                     )
                 )
 
+        on_results(results)
         with catalog_state_lock(config.controller.state_dir):
             latest_snapshot = _read_discovery_snapshot(config)
             active_count = _write_active_catalog(config, latest_snapshot.species)
@@ -3960,7 +3978,7 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
             },
             "approved_count": len(approved_taxon_ids(config.controller.catalog_dir)),
             "active_approved_count": active_count,
-            "published_pending": published,
+            **results,
             "eligible_count": len(eligible),
             "attempted_count": attempted_count,
             "deferred_count": len(deferred),
@@ -3973,8 +3991,6 @@ def run_generation_cycle(config: AppConfig) -> dict[str, object]:
             "queued_count": len(queue_partition.actionable),
             "terminal_blocked_count": len(queue_partition.terminal_blocked),
             "terminal_blocked": [entry.as_dict() for entry in queue_partition.terminal_blocked],
-            "generated": generated,
-            "failures": failures,
             "stopped_for_time": stopped_for_time,
             "codex_auth_failed": codex_auth_failed,
             "codex_quota_limited": codex_quota_limited,
