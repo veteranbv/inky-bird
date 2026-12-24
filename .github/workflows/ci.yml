@@ -325,6 +325,41 @@ jobs:
           HYPOTHESIS_PROFILE: ci
         run: uv run pytest -m "not repository_catalog" --ignore=tests/test_installer_matrix.py
 
+  # Core quality skips documentation-only changes. The tests that read the
+  # documentation still run; tests/conftest.py enforces the marker.
+  documentation-tests:
+    name: Documentation tests
+    needs:
+      - detect-changes
+    if: needs.detect-changes.outputs.docs_only == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      # The link test needs the whole tree, species images included.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: "false"
+
+      - name: Install dependencies
+        run: uv sync --extra dev --locked
+
+      # Naming the files avoids collecting the installer matrix.
+      - name: Run the tests that read documentation
+        run: grep -l 'mark\.reads_docs' tests/test_*.py | xargs uv run pytest -m reads_docs
+
   browser-acceptance:
     name: Browser acceptance
     needs:
@@ -708,6 +743,7 @@ jobs:
     needs:
       - detect-changes
       - core-quality
+      - documentation-tests
       - python-compatibility
       - browser-acceptance
       - tla
@@ -726,6 +762,7 @@ jobs:
           BROWSER_RUN: ${{ needs.detect-changes.outputs.browser }}
           TLA_RUN: ${{ needs.detect-changes.outputs.tla }}
           CORE_RESULT: ${{ needs.core-quality.result }}
+          DOCS_TESTS_RESULT: ${{ needs.documentation-tests.result }}
           COMPATIBILITY_RESULT: ${{ needs.python-compatibility.result }}
           BROWSER_RESULT: ${{ needs.browser-acceptance.result }}
           TLA_RESULT: ${{ needs.tla.result }}
@@ -736,8 +773,10 @@ jobs:
           test "$DETECT_RESULT" = "success"
           if [ "$DOCS_ONLY" = "true" ]; then
             test "$CORE_RESULT" = "skipped"
+            test "$DOCS_TESTS_RESULT" = "success"
           else
             test "$CORE_RESULT" = "success"
+            test "$DOCS_TESTS_RESULT" = "skipped"
           fi
           if [ "$PYTHON_COMPAT_RUN" = "true" ]; then
             test "$COMPATIBILITY_RESULT" = "success"

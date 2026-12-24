@@ -128,4 +128,5 @@ testpaths = ["tests"]
 pythonpath = ["evals"]
 markers = [
     "repository_catalog: reads the committed catalog images, so it needs a full checkout",
+    "reads_docs: reads README.md, CONTRIBUTING.md, SECURITY.md or docs/**/*.md; CI runs it on documentation-only changes",
 ]

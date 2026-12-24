@@ -15,6 +15,7 @@ from starlette.testclient import TestClient
 from inky_bird_frame.config import ControllerConfig
 from inky_bird_frame.web import HTTP_ERROR_CODES, STATIC_PAGES, OwnerBoundary, create_app
 
+pytestmark = pytest.mark.reads_docs
 ORIGIN = "https://inky.example.test"
 WEB_ASSETS = Path(__file__).resolve().parents[1] / "src/inky_bird_frame/web"
 SAMPLES = {"int": "1", "path": "species/1-example/portrait.png"}

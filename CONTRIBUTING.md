@@ -99,7 +99,8 @@ node --test tests/web/*.test.mjs
 Run `uv run ruff format .` before the checks when Python files need formatting.
 `uv run pytest` reads the committed catalog images; without them, run
 `uv run pytest -m "not repository_catalog"`. CI runs all of the checks above
-on Python 3.14. It also lints workflows with actionlint and `deploy/*.sh` with
+on Python 3.14. A documentation-only change runs just the tests marked
+`reads_docs`. CI also lints workflows with actionlint and `deploy/*.sh` with
 ShellCheck, checks that workflow actions are pinned, rejects changes to approved
 catalog entries, validates the Compose files, builds and smoke-tests the
 controller container, and runs the tests without catalog images on Python 3.11
