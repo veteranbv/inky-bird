@@ -12,6 +12,7 @@ from textwrap import dedent
 
 import pytest
 
+pytestmark = pytest.mark.reads_docs
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/container.yml"
 SOURCE_SHA = "a" * 40

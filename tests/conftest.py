@@ -18,8 +18,10 @@ from __future__ import annotations
 import os
 import shutil
 import socket
+import sys
 from collections.abc import Iterator
 from ipaddress import ip_address
+from pathlib import Path
 from typing import Any
 
 import hypothesis
@@ -193,6 +195,35 @@ socket.gethostbyname = _guarded_gethostbyname
 socket.gethostbyname_ex = _guarded_gethostbyname_ex
 socket.gethostbyaddr = _guarded_gethostbyaddr
 shutil.disk_usage = _ample_disk_usage
+
+
+ROOT = Path(__file__).resolve().parents[1]
+_DOCS_ONLY_FILES = {ROOT / name for name in ("README.md", "CONTRIBUTING.md", "SECURITY.md")}
+_running: pytest.Item | None = None
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_protocol(item: pytest.Item) -> Iterator[None]:
+    global _running
+    _running = item
+    try:
+        return (yield)
+    finally:
+        _running = None
+
+
+def _require_docs_marker(event: str, args: tuple[object, ...]) -> None:
+    """Fail an unmarked test that opens a file ci.yml treats as documentation only."""
+    if event != "open" or _running is None or _running.get_closest_marker("reads_docs"):
+        return
+    if not isinstance(args[0], str) or not args[0].endswith(".md"):
+        return
+    path = Path(args[0]).resolve()
+    if path in _DOCS_ONLY_FILES or path.is_relative_to(ROOT / "docs"):
+        raise AssertionError(f"{_running.nodeid} reads {path}: add @pytest.mark.reads_docs")
+
+
+sys.addaudithook(_require_docs_marker)
 
 
 @pytest.fixture(autouse=True)

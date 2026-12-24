@@ -16,6 +16,7 @@ from PIL import Image
 from inky_bird_frame.config import DiscoveryProvider, parse_config
 from inky_bird_frame.errors import ConfigurationError
 
+pytestmark = pytest.mark.reads_docs
 ROOT = Path(__file__).resolve().parents[1]
 FENCED_BLOCK = re.compile(r"^\s*```.*?^\s*```\s*$", re.MULTILINE | re.DOTALL)
 MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?P<target><[^>]+>|[^\s)]+)(?:\s+[^)]*)?\s*\)")

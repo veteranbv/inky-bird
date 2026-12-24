@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.reads_docs
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_REPOSITORY = "veteranbv/inky-bird-frame"
 ENTRY_DOCUMENTS = sorted(
