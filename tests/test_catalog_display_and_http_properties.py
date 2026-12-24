@@ -418,3 +418,21 @@ def test_cross_origin_redirect_strips_sensitive_headers_and_refuses_downgrade(
             "https://other.example.test/v1/post",
         )
     assert hypothesis.__name__ == "hypothesis"
+
+
+def test_a_detection_with_a_future_date_does_not_stay_the_featured_plate() -> None:
+    def entry(taxon_id: int, detected_at: str) -> dict[str, object]:
+        approved_at = "2026-01-01T00:00:00+00:00"
+        return {
+            "taxon_id": taxon_id,
+            "approved_at": approved_at,
+            "latest_detection_at": detected_at,
+        }
+
+    now = datetime(2026, 5, 1, 12, tzinfo=UTC)
+    wrong = entry(1, "2031-05-01T12:00:00+00:00")
+    real = entry(2, "2026-05-01T11:00:00+00:00")
+    slightly_ahead = entry(3, "2026-05-01T12:04:00+00:00")
+    assert featured_plate_entry({"species": [wrong, real]}, now=now) == real
+    assert featured_plate_entry({"species": [real, slightly_ahead]}, now=now) == slightly_ahead
+    assert featured_plate_entry({"species": [wrong]}, now=now) == wrong

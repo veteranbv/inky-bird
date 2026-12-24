@@ -243,10 +243,10 @@ RejectPending == \* src/inky_bird_frame/catalog.py:1006-1012
 
 \* ---------------------------------------------------------------------------
 \* Pull-Only Display Node Cycle & SIGTERM Deferral
-\* (src/inky_bird_frame/display_node.py:57-76, 335-349, 422-591)
+\* (src/inky_bird_frame/display_node.py:57-76, 342-356, 429-602)
 \* ---------------------------------------------------------------------------
 
-DisplayFetchVerified == \* src/inky_bird_frame/display_node.py:435-440, 550-562
+DisplayFetchVerified == \* src/inky_bird_frame/display_node.py:443-448, 561-573
     /\ displayPc = "idle"
     /\ indexPlate # "none"
     /\ indexPlate # statePlate
@@ -256,7 +256,7 @@ DisplayFetchVerified == \* src/inky_bird_frame/display_node.py:435-440, 550-562
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    panelPlate, statePlate, sigtermDeferred, sigtermPending, crashesLeft>>
 
-DisplayEnterDeferral == \* src/inky_bird_frame/display_node.py:563
+DisplayEnterDeferral == \* src/inky_bird_frame/display_node.py:574
     /\ displayPc = "fetched"
     /\ sigtermDeferred' = TRUE
     /\ displayPc' = "deferred_forget"
@@ -265,7 +265,7 @@ DisplayEnterDeferral == \* src/inky_bird_frame/display_node.py:563
                    panelPlate, statePlate, fetchedPlate, sigtermPending, crashesLeft>>
 
 \* state.json forgets the shown plate before the panel changes.
-DisplayForgetShownPlate == \* src/inky_bird_frame/display_node.py:564, 335-338
+DisplayForgetShownPlate == \* src/inky_bird_frame/display_node.py:575, 342-345
     /\ displayPc = "deferred_forget"
     /\ statePlate' = "none"
     /\ displayPc' = "deferred_draw"
@@ -273,7 +273,7 @@ DisplayForgetShownPlate == \* src/inky_bird_frame/display_node.py:564, 335-338
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    panelPlate, fetchedPlate, sigtermDeferred, sigtermPending, crashesLeft>>
 
-DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:565
+DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:576
     /\ displayPc = "deferred_draw"
     /\ panelPlate' = fetchedPlate
     /\ displayPc' = "deferred_write"
@@ -282,7 +282,7 @@ DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:565
                    statePlate, fetchedPlate, sigtermDeferred, sigtermPending, crashesLeft>>
 
 \* Power loss, a kill or a panel error in the middle of the draw.
-DisplayDrawCutOff == \* src/inky_bird_frame/display_node.py:565
+DisplayDrawCutOff == \* src/inky_bird_frame/display_node.py:576
     /\ displayPc = "deferred_draw"
     /\ crashesLeft > 0
     /\ crashesLeft' = crashesLeft - 1
@@ -295,7 +295,7 @@ DisplayDrawCutOff == \* src/inky_bird_frame/display_node.py:565
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate, statePlate>>
 
 \* The owner draws an image by hand, under the lock of the display cycle.
-DisplayShowOutsideRotation == \* src/inky_bird_frame/display_node.py:341-349
+DisplayShowOutsideRotation == \* src/inky_bird_frame/display_node.py:348-356
     /\ displayPc = "idle"
     /\ statePlate # "none"
     /\ statePlate' = "none"
@@ -313,7 +313,7 @@ DisplayReceiveSigterm == \* src/inky_bird_frame/display_node.py:65-69
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    displayPc, panelPlate, statePlate, fetchedPlate, sigtermDeferred, crashesLeft>>
 
-DisplayWriteStateAndExitDeferral == \* src/inky_bird_frame/display_node.py:566-579, 71-76
+DisplayWriteStateAndExitDeferral == \* src/inky_bird_frame/display_node.py:577-590, 71-76
     /\ displayPc = "deferred_write"
     /\ statePlate' = fetchedPlate
     /\ sigtermDeferred' = FALSE

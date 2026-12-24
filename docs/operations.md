@@ -224,9 +224,12 @@ newest detection rather than replaying the historical window. A detected bird
 jumps the queue only when it is not among the last six birds shown (fewer when
 the catalog is smaller), and never more than twice in a row; otherwise the
 configured rotation takes its turn. A bird that a station hears every cycle
-therefore cannot hold the frame. The display reuses a cached plate whose
-checksum still matches and removes cached plates for birds that left the
-catalog. Set the option to `false` to use `rotation_mode` for every update.
+therefore cannot hold the frame. A detection dated more than five minutes ahead
+of both the display node's clock and the catalog's `generated_at` does not jump
+the queue, so one wrong date from a station cannot switch this priority off. Its
+bird stays in the rotation. The display reuses a cached plate whose checksum
+still matches and removes cached plates for birds that left the catalog. Set the
+option to `false` to use `rotation_mode` for every update.
 
 Approved plates use the project's canonical 1200x1600 portrait and 1600x1200
 display assets. This geometry remains the catalog contract. PIM774 consumes the

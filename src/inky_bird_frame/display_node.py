@@ -12,7 +12,7 @@ import threading
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 from urllib.parse import quote, urlsplit
@@ -23,7 +23,7 @@ from .display import detect_inky_display, show_on_inky
 from .errors import BusyError, CatalogError, DataSourceError
 from .http import get_bytes, get_json, post_json, write_bytes_atomic, write_json_atomic
 from .selection import select_catalog_entry, select_shuffle_bag_entry
-from .timeutil import parse_utc_timestamp
+from .timeutil import latest_believable_time, parse_utc_timestamp
 
 DISPLAY_STATE_SCHEMA_VERSION = 3
 # A detection jumps the queue only for a bird that is not among the last few
@@ -169,16 +169,23 @@ def _latest_unseen_detection(
     last_prioritized_at: str | None,
     prioritized_taxa: tuple[int, ...],
     recently_shown: set[int],
+    latest_believable: datetime,
 ) -> CatalogEntry | None:
     watermark = (
         _detection_datetime(last_prioritized_at, "display-node state")
         if last_prioritized_at is not None
         else None
     )
+    if watermark is not None and watermark > latest_believable:
+        # Saved from a detection with a wrong date, which no real one would pass.
+        watermark = None
     candidates = [
-        (_detection_datetime(entry.latest_detection_at, "controller catalog"), entry)
+        (detected_at, entry)
         for entry in entries
-        if entry.latest_detection_at is not None and entry.taxon_id not in recently_shown
+        if entry.latest_detection_at is not None
+        and entry.taxon_id not in recently_shown
+        and (detected_at := _detection_datetime(entry.latest_detection_at, "controller catalog"))
+        <= latest_believable
     ]
     consumed_taxa = set(prioritized_taxa)
     unseen = [
@@ -424,6 +431,7 @@ def run_display_cycle(
     *,
     force: bool = False,
     rng: random.Random | random.SystemRandom | None = None,
+    now: datetime | None = None,
 ) -> dict[str, object]:
     with exclusive_display_cycle_lock(config.state_dir):
         # Validate local state before fetching so a wedged node stops
@@ -452,6 +460,9 @@ def run_display_cycle(
                 state.last_prioritized_detection_at,
                 state.prioritized_detection_taxa,
                 _recently_shown(history, entries),
+                latest_believable_time(
+                    cast(dict[str, object], catalog_payload), now or datetime.now(UTC)
+                ),
             )
             if config.prioritize_latest_detection
             and state.consecutive_detection_displays < MAX_CONSECUTIVE_DETECTION_DISPLAYS
