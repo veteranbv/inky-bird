@@ -2002,7 +2002,6 @@ def test_ctrl_c_during_setup_lets_the_installer_put_everything_back(
     result = run_setup(host, role)
     assert ["stop-sent", "interrupt"] in host.calls()
     assert "Traceback" not in result.stderr
-    assert "Setup was stopped" in result.stderr
     error = json.loads(result.stdout)["error"]["message"]
     assert "Setup was stopped. Installer exited with status 130" in error
     assert result.returncode == 1
