@@ -719,10 +719,12 @@ While a display cycle is running, the commands stop with `busy`.
 
 ## Runtime state retention
 
-`runs/`, `failed/`, and `rejected/` under the controller `state_dir` grow
-without automatic pruning so failed and rejected work stays available for
-inspection. Check them first when investigating a generation failure. Entries
-are safe to delete once they have been reviewed.
+`failed/` and `rejected/` under the controller `state_dir` grow without
+automatic pruning so failed and rejected work stays available for inspection.
+Check them first when investigating a generation failure. Entries are safe to
+delete once they have been reviewed. `runs/` holds the logs of each run. A
+generation cycle removes the logs that are older than 30 days, but always keeps
+the newest 100 runs. Copy older logs that you want to keep to another place.
 
 `catalog-publish-work/` is disposable publisher scratch space, not retained
 generation evidence. Each publication invocation removes abandoned
