@@ -1030,6 +1030,24 @@ def test_a_stop_between_the_end_of_a_run_and_its_cleanup_is_recorded(
     assert result.returncode == (129 if first == "stop" else 1)
 
 
+def test_ci_runs_the_real_rsync_copy_on_macos() -> None:
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml").read_text()
+    job = workflow.split("\n  installer-matrix-macos:\n", 1)[1].split("\n  quality:\n", 1)[0]
+    assert "    runs-on: macos-latest\n" in job
+    command = re.search(
+        r"^          test -x /usr/bin/rsync\n"
+        r"          uv run pytest tests/test_deployment_scripts\.py -k (\w+) ",
+        job,
+        re.MULTILINE,
+    )
+    assert command is not None
+    real = test_a_system_service_copy_with_the_real_macos_rsync_is_readable_and_root_s
+    assert command.group(1) in real.__name__
+    quality = workflow.split("\n  quality:\n", 1)[1]
+    assert "      - installer-matrix-macos\n" in quality
+    assert 'test "$MACOS_MATRIX_RESULT" = "success"' in quality
+
+
 @pytest.mark.skipif(
     sys.platform != "darwin" or not Path("/usr/bin/rsync").exists(),
     reason="macOS's own rsync (openrsync) is only on macOS",
@@ -1039,8 +1057,9 @@ def test_a_system_service_copy_with_the_real_macos_rsync_is_readable_and_root_s(
     tmp_path: Path, name: str
 ) -> None:
     """The installer's own copy options and mode step, taken from the script,
-    with the real /usr/bin/rsync: openrsync rejects a numeric --chmod and
-    ignores a symbolic one, which the fake rsync does not show."""
+    with the real /usr/bin/rsync: openrsync ignores a symbolic --chmod and rejects
+    options GNU rsync accepts, such as --mkpath. The fake rsync rejects only a
+    numeric --chmod."""
     script = (Path(__file__).resolve().parents[1] / "deploy" / name).read_text()
     options = re.search(r"^  copy_options=\((.+)\)$", script, re.MULTILINE)
     function = re.search(r"^share_copy\(\) \{\n.*?^\}\n", script, re.MULTILINE | re.DOTALL)
