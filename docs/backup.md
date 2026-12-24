@@ -55,7 +55,8 @@ an older history file, so restore order does not change. `plate-thumbnails/`
 holds small copies of approved plates for grid views and rebuilds itself.
 `birdbuddy-backoff.json` (a wait Bird Buddy asked for),
 `catalog-publish-verified.json` (the last full publication check),
-`controller-started.json` and `new-species-notices.json` can also be left out;
+`controller-started.json`, `wall-last-empty.json` and
+`new-species-notices.json` can also be left out;
 leaving out the last one can repeat this year's new-species notices.
 
 The browser also keeps private owner and session state in this directory.

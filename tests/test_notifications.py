@@ -967,6 +967,49 @@ class DisplayHeartbeatTests(unittest.TestCase):
         self.assertFalse(late["resuming"])
         self.assertIs(notify.call_args.args[1], NotificationEvent.DISPLAY_STALE)
 
+    def _refilled_wall_run(
+        self, *, refill: int, updates_resume: bool = True, end: int = 200
+    ) -> tuple[list[dict[str, object]], list[NotificationEvent]]:
+        """Check every 5 minutes; rotate every 30; empty the wall from minute 1 to refill."""
+        start = datetime(2026, 7, 10, 8, tzinfo=UTC)
+        with TemporaryDirectory() as temporary:
+            config = self._config(temporary)
+            self._write_wall(config, members=True)
+            with patch(
+                "inky_bird_frame.notifications.safe_notify",
+                return_value={"queued": True},
+            ) as notify:
+                results = []
+                for minute in range(end + 1):
+                    now = start + timedelta(minutes=minute)
+                    if minute in (1, refill):
+                        self._write_wall(config, members=minute == refill)
+                    if minute % 30 == 0:
+                        self._write_heartbeat(config, now, route="wall")
+                        if minute == 0 or (minute >= refill and updates_resume):
+                            self._write_success(config, now)
+                    if minute % 5 == 2:
+                        results.append(check_display_heartbeat(config, now=now))
+        return results, [call.args[1] for call in notify.call_args_list]
+
+    def test_refilled_wall_view_is_not_stale_before_the_next_rotation(self) -> None:
+        # 91 is refilled before any check could call the display stale.
+        for refill in (61, 91, 93, 121, 136, 149):
+            with self.subTest(refill=refill):
+                results, events = self._refilled_wall_run(refill=refill)
+                self.assertEqual(events, [])
+                self.assertFalse(any(result["stale"] for result in results))
+                self.assertFalse(results[-1]["resuming"])
+                # Minute 32: one missed rotation is noted but is not a pause yet.
+                self.assertFalse(results[6]["paused"])
+
+    def test_display_that_stays_silent_after_a_refill_is_stale(self) -> None:
+        results, events = self._refilled_wall_run(refill=121, updates_resume=False)
+
+        self.assertIn(NotificationEvent.DISPLAY_STALE, events)
+        self.assertTrue(results[-1]["stale"])
+        self.assertFalse(results[-1]["resuming"])
+
     def test_unreadable_start_record_gives_no_grace(self) -> None:
         now = datetime(2026, 7, 10, tzinfo=UTC)
         with TemporaryDirectory() as temporary:
