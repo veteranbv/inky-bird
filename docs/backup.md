@@ -14,6 +14,7 @@ truth:
 | --- | --- | --- |
 | `config.toml` | Provider credentials, notification destinations, paths, schedules, and private location | Secret and private |
 | Optional `native-access.env` beside the native config | Persistent OIDC client secret used by the serving service | Secret |
+| `private.env` beside the config of a [system service](#a-system-service), or another file named in `INKY_BIRD_ENV_FILE` | Provider keys, notification URLs, OIDC client secret and publication token | Secret |
 | Optional `native-tls.env` and its referenced CA bundle | Native client trust for providers, sign-in and the controller | Public certificates; integrity-sensitive |
 | `catalog_dir` | Approved plates, manifests, and index | Reusable art; may also hold local-only approved work |
 | `state_dir` | Observations, collections, imports, retries, notifications, owner access, run history and optional Bird Buddy refresh token | Private and credential-sensitive |
@@ -88,6 +89,36 @@ The commands below run in `bash` or `zsh` on the controller, as the account
 that runs Inky. Each block that can stop on a failed check is wrapped in
 parentheses, so a failure prints an error and ends only that block, not your
 terminal session. Stop and resolve any error before running the next block.
+
+### A system service
+
+A controller installed with `--service-account` keeps its files where only its
+account and root can read them. Run the steps below in one root shell
+(`sudo -s`), with these differences:
+
+- In step 1, skip the name resolver and set the names yourself. These are for
+  the account `inky-bird` on Linux without `--install-root`; on macOS the
+  install root is `/opt/inky-bird`:
+
+  ```bash
+  FAMILY=inky-bird
+  INSTALL_ROOT=/srv/inky-bird
+  IBF="$INSTALL_ROOT/app/.venv/bin/inky-bird"
+  CONFIG="$INSTALL_ROOT/config/config.toml"
+  ```
+
+- Run each `"$IBF"` command as the account, with its private environment file:
+
+  ```bash
+  sudo -u "$FAMILY" env INKY_BIRD_ENV_FILE="$INSTALL_ROOT/config/private.env" \
+    "$IBF" config validate --config "$CONFIG"
+  ```
+
+- On macOS, its jobs are LaunchDaemons. In the steps, write `system` for
+  `gui/$(id -u)` and `/Library/LaunchDaemons` for `$HOME/Library/LaunchAgents`.
+  The scheduler log is `$INSTALL_ROOT/logs/scheduler.log`.
+
+To restore one, see [Restore a system service](#restore-a-system-service).
 
 ### 1. Find your installation's names and paths
 
@@ -294,8 +325,8 @@ a job that it is running. Before stopping it, check its log: the newest
    )
    ```
 
-An operator-managed installation that uses system LaunchDaemons instead of
-LaunchAgents follows that operator's own stop and start procedure.
+An operator-managed installation with its own LaunchDaemons, not made with
+`--service-account`, follows that operator's own stop and start procedure.
 
 ### 4. Copy a consistent snapshot
 
@@ -306,7 +337,7 @@ different parent directories.
 ```bash
 mkdir -p "$BACKUP/config" "$BACKUP/workspace" "$BACKUP/catalog" "$BACKUP/state"
 rsync -a "$CONFIG" "$BACKUP/config/config.toml"
-for name in native-access.env native-tls.env; do
+for name in native-access.env native-tls.env private.env; do
   if [ -f "$(dirname "$CONFIG")/$name" ]; then
     rsync -a "$(dirname "$CONFIG")/$name" "$BACKUP/config/$name"
     chmod 600 "$BACKUP/config/$name"
@@ -323,8 +354,8 @@ commands produce no output when the backup matches the source:
 
 ```bash
 cmp "$CONFIG" "$BACKUP/config/config.toml"
-for name in native-access.env native-tls.env; do
-  if [ -f "$BACKUP/config/$name" ]; then
+for name in native-access.env native-tls.env private.env; do
+  if [ -f "$(dirname "$CONFIG")/$name" ]; then
     cmp "$(dirname "$CONFIG")/$name" "$BACKUP/config/$name"
   fi
 done
@@ -340,8 +371,9 @@ verified fingerprint. Restore that bundle with protected ownership before
 starting a recovered role. If `controller.tls_certificate` and
 `controller.tls_private_key` are set, or `public_catalog.checkout_dir` is used,
 copy those files or that checkout too; they are outside the four directories
-above, and the private key needs the same protection as `config.toml`. Do not
-put credentials into that note.
+above, and the private key needs the same protection as `config.toml`. The same
+goes for the file `INKY_BIRD_ENV_FILE` names, unless it is `private.env` beside
+`config.toml`. Do not put credentials into that note.
 
 ### 5. Restart and verify
 
@@ -469,13 +501,13 @@ wildcard bind such as `0.0.0.0` is checked through `127.0.0.1`.
    (
      dir=$(dirname "$CONFIG")
      for target in "$CONFIG" "$WORKSPACE" "$CATALOG" "$STATE" \
-       "$dir/native-access.env" "$dir/native-tls.env"; do
+       "$dir/native-access.env" "$dir/native-tls.env" "$dir/private.env"; do
        [ ! -e "$target" ] && [ ! -L "$target" ] ||
          { echo "Move this aside before restoring: $target" >&2; exit 1; }
      done
      mkdir -p "$dir" "$WORKSPACE" "$CATALOG" "$STATE"
      rsync -a "$BACKUP/config/config.toml" "$CONFIG" && chmod 600 "$CONFIG"
-     for name in native-access.env native-tls.env; do
+     for name in native-access.env native-tls.env private.env; do
        [ ! -f "$BACKUP/config/$name" ] ||
          { rsync -a "$BACKUP/config/$name" "$dir/$name" && chmod 600 "$dir/$name"; }
      done
@@ -542,6 +574,38 @@ wildcard bind such as `0.0.0.0` is checked through `127.0.0.1`.
 If the restore moves data to different paths, edit the private configuration
 before validation. Do not rewrite state-file contents or catalog manifests to
 perform a path migration.
+
+### Restore a system service
+
+On a new host, first create the account and the install root as in the
+installation guide, for
+[Linux](installation.md#linux-controller-as-a-system-service) or
+[macOS](installation.md#macos-controller-as-a-system-service). Use the names
+from [A system service](#a-system-service) and do steps 1 to 3 above in a root
+shell, without `uv sync`. Then give the files to the account:
+
+```bash
+for folder in config home state logs; do
+  if [ -d "$INSTALL_ROOT/$folder" ]; then
+    chown -R "$FAMILY:$FAMILY" "$INSTALL_ROOT/$folder"
+  fi
+done
+chown -R "$FAMILY:$FAMILY" "$WORKSPACE" "$CATALOG" "$STATE"
+chmod 700 "$INSTALL_ROOT/config"
+```
+
+If it makes plates, sign the account in to Codex as in step 8. Then leave the
+root shell and run the system installer from the checkout. Do not run
+`setup controller`: it installs services for the user who runs it. On macOS,
+use `./deploy/install-controller.sh` with the same option:
+
+```bash
+sudo env UV_BIN="$(command -v uv)" ./deploy/install-controller-systemd.sh --service-account inky-bird
+```
+
+It checks the restored configuration as the account before it changes a
+service, so steps 5 to 7 are not needed. Finish with `doctor controller`, run
+as the account like the other `"$IBF"` commands.
 
 ## Docker backup
 
