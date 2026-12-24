@@ -83,7 +83,7 @@ OwnerDeduplicateRunNow == \* src/inky_bird_frame/retry_requests.py:128-138
                    interruptedPendingReconcile, crashesLeft>>
 
 \* ---------------------------------------------------------------------------
-\* Generation Cycle (src/inky_bird_frame/controller.py:3569-3652,
+\* Generation Cycle (src/inky_bird_frame/controller.py:3579-3634,
 \* src/inky_bird_frame/retry_requests.py:180-252)
 \* Serialized under exclusive_cycle_lock.
 \* ---------------------------------------------------------------------------
@@ -168,7 +168,7 @@ CycleSkipPrepare == \* src/inky_bird_frame/retry_requests.py:199-200
 
 \* _retry_preparation_holds (src/inky_bird_frame/controller.py:3298-3315)
 \* Blocks generation whenever latest status is queued, preparing, or blocked.
-CycleGenerateAndFinish == \* src/inky_bird_frame/controller.py:3612-3752
+CycleGenerateAndFinish == \* src/inky_bird_frame/controller.py:3619-3782
     /\ cyclePc = "generating"
     /\ cycleLock = "cycle"
     /\ IF catalogState = "eligible" /\ reqStatus \notin {"queued", "preparing", "blocked"}

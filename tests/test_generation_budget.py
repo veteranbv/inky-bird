@@ -2,20 +2,24 @@
 
 from __future__ import annotations
 
+import io
 import json
 import signal
 import unittest
+from argparse import Namespace
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
+import pytest
 from png_fixtures import write_png
 
 from inky_bird_frame.birds import BirdSpecies, TaxonContext
 from inky_bird_frame.catalog import CandidateApprovalError
+from inky_bird_frame.cli import generate_command
 from inky_bird_frame.config import AppConfig, load_config
 from inky_bird_frame.controller import (
     PROFILE_REFRESH_CORRECTION,
@@ -412,6 +416,105 @@ class GenerationStopTests(unittest.TestCase):
         self.assertEqual(saved_after_stop, [])
         # The next real failure decides.
         self.assertIs(first_failure(result)["terminal"], True)
+
+
+def _config_with_notices(temporary: str) -> AppConfig:
+    path = Path(temporary) / "config.toml"
+    path.write_text(
+        CONFIG
+        + """
+[notifications]
+enabled = true
+
+[[notifications.destinations]]
+name = "Birds"
+url = "json://127.0.0.1:9/none"
+events = ["generation_approved", "terminal_error"]
+"""
+    )
+    config = load_config(path)
+    config.controller.workspace_dir.mkdir()
+    return config
+
+
+def _queued_notices(config: AppConfig) -> list[str]:
+    path = config.controller.state_dir / "notifications.json"
+    return [item["title"] for item in json.loads(path.read_text())["pending"]]
+
+
+def _generate(config: AppConfig) -> int:
+    with (
+        patch("inky_bird_frame.cli._config", return_value=config),
+        patch("inky_bird_frame.cli._end_as_stopped", return_value=143),
+        redirect_stdout(io.StringIO()),
+    ):
+        return generate_command(Namespace())
+
+
+@pytest.mark.parametrize(
+    ("approved", "notice"),
+    [(True, "First Bird plate approved"), (False, "Generation stopped for First Bird")],
+)
+def test_a_stop_during_a_later_bird_keeps_the_earlier_birds_notice(
+    tmp_path: Path, approved: bool, notice: str
+) -> None:
+    config = _config_with_notices(str(tmp_path))
+    refresh(config, [FIRST, SECOND])
+    queued_before_second: list[str] = []
+
+    def birds(_config: object, species: BirdSpecies, *_args: object, **_kw: object) -> Path:
+        if species.taxon_id == SECOND.taxon_id:
+            queued_before_second.extend(_queued_notices(config))
+            raise GenerationStopRequested(signal.SIGTERM)
+        if approved:
+            return tmp_path / "candidate"
+        raise QualityReviewError("Exhausted review")
+
+    entry = MagicMock()
+    entry.as_dict.return_value = {"portrait_sha256": "a" * 64}
+    with (
+        generation(birds),
+        patch("inky_bird_frame.controller.approve_candidate", return_value=entry),
+    ):
+        assert _generate(config) == 143
+
+    assert queued_before_second == [notice]
+    assert _queued_notices(config) == [notice]
+
+
+@pytest.mark.parametrize("broken", ["_read_discovery_snapshot", "_write_active_catalog"])
+def test_an_error_around_the_birds_keeps_their_notices(tmp_path: Path, broken: str) -> None:
+    config = _config_with_notices(str(tmp_path))
+    refresh(config, [FIRST])
+
+    def approve_waiting(_config: object, *, held: list[dict[str, object]]) -> object:
+        held.append({"taxon_id": 8, "common_name": "Held Bird", "failure": "x", "terminal": True})
+        return [{"taxon_id": 7, "common_name": "Waiting Bird", "portrait_sha256": "b" * 64}]
+
+    with (
+        generation(QualityReviewError("Exhausted review")),
+        patch("inky_bird_frame.controller.approve_passing_candidates", approve_waiting),
+        patch(f"inky_bird_frame.controller.{broken}", side_effect=DataSourceError("unreadable")),
+        pytest.raises(DataSourceError),
+    ):
+        _generate(config)
+
+    expected = ["Waiting Bird plate approved", "Generation stopped for Held Bird"]
+    if broken == "_write_active_catalog":
+        expected.append("Generation stopped for First Bird")
+    assert _queued_notices(config) == expected
+
+
+def test_a_finished_cycle_queues_each_notice_once(tmp_path: Path) -> None:
+    config = _config_with_notices(str(tmp_path))
+    refresh(config, [FIRST, SECOND])
+    with generation(QualityReviewError("Exhausted review")):
+        assert _generate(config) == 0
+
+    assert _queued_notices(config) == [
+        "Generation stopped for First Bird",
+        "Generation stopped for Second Bird",
+    ]
 
 
 class RetryCeilingTests(unittest.TestCase):
