@@ -21,6 +21,7 @@ from inky_bird_frame.catalog import (
     has_valid_approved_candidate,
     read_catalog_entries,
     reject_candidate,
+    sha256_file,
     write_candidate_manifest,
 )
 from inky_bird_frame.config import AppConfig, load_config
@@ -148,6 +149,7 @@ def test_damaged_pending_plate_stays_pending_and_the_cycle_continues(tmp_path: P
             "common_name": WREN.common_name,
             "error": held[0]["error"],
             "failure": f"pending/{damaged.name}",
+            "manifest_sha256": sha256_file(damaged / "manifest.json"),
             "terminal": True,
         }
     ]

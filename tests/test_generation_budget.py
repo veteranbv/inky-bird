@@ -500,6 +500,21 @@ def test_a_stop_during_a_later_bird_keeps_the_earlier_birds_notice(
     assert _queued_notices(config) == [notice]
 
 
+def test_each_held_plate_of_a_bird_is_announced_once(tmp_path: Path) -> None:
+    config = _config_with_notices(str(tmp_path))
+    refresh(config, [CARDINAL])
+    pending = config.controller.state_dir / "pending/9083-northern-cardinal"
+    for plates, reviews in ((1, [PASSED_REVIEW]), (2, [FAILED_REVIEW, PASSED_REVIEW])):
+        with fake_codex([None] * len(reviews), reviews):
+            generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+        # The plate no longer matches its manifest, so approval holds it for the owner.
+        write_png(pending / "portrait.png", color=(1, 1, 1))
+        for _ in range(2):
+            assert _generate(config) == 0
+        assert _queued_notices(config) == ["Generation stopped for Northern Cardinal"] * plates
+        shutil.rmtree(pending)
+
+
 @pytest.mark.parametrize("broken", ["_read_discovery_snapshot", "_write_active_catalog"])
 def test_an_error_around_the_birds_keeps_their_notices(tmp_path: Path, broken: str) -> None:
     config = _config_with_notices(str(tmp_path))
@@ -1481,7 +1496,7 @@ class KeptRunCleanupTests(unittest.TestCase):
                     side_effect=CandidateApprovalError("catalog busy"),
                 ),
             ):
-                run_generation_cycle(config)
+                held = first_failure(run_generation_cycle(config))
             held_runs = kept_runs(config, FIRST.taxon_id)
             pending = config.controller.state_dir / "pending" / "1-first-bird"
             pending.mkdir(parents=True)
@@ -1495,6 +1510,7 @@ class KeptRunCleanupTests(unittest.TestCase):
             runs = kept_runs(config, FIRST.taxon_id)
             guidance = retries(config).quality_guidance(FIRST.taxon_id)
 
+        self.assertIs(held["terminal"], True)
         self.assertEqual(held_runs, [self.OTHER, self.LATEST])
         self.assertEqual(len(published), 1)
         self.assertIsNone(guidance)

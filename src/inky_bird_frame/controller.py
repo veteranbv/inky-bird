@@ -3412,11 +3412,14 @@ HELD_CANDIDATE_ERROR = (
 def _held_candidate_failure(
     directory: Path, taxon_id: int, common_name: object
 ) -> dict[str, object]:
+    manifest = directory / "manifest.json"
     return {
         "taxon_id": taxon_id,
         "common_name": common_name if isinstance(common_name, str) else f"Taxon {taxon_id}",
         "error": HELD_CANDIDATE_ERROR,
         "failure": f"pending/{directory.name}",
+        # A bird's next held plate has the same directory; this tells the two apart.
+        "manifest_sha256": sha256_file(manifest) if manifest.is_file() else None,
         "terminal": True,
     }
 
