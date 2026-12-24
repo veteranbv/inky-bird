@@ -898,7 +898,10 @@ def parse_config(raw: object, *, path: Path, load_secrets: bool = True) -> AppCo
         )
 
     zip_code = _string(discovery, "zip_code") if has_zip_code else None
-    if zip_code is not None and (not zip_code.isdigit() or len(zip_code) != 5):
+    # isdigit() alone also accepts digits of other scripts, which no URL can carry.
+    if zip_code is not None and not (
+        zip_code.isascii() and zip_code.isdigit() and len(zip_code) == 5
+    ):
         raise ConfigurationError("zip_code must be a five digit US ZIP code")
     postal_code = _string(discovery, "postal_code") if has_postal_code else None
     if postal_code is not None:

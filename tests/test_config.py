@@ -840,10 +840,17 @@ class ConfigTests(unittest.TestCase):
     def test_rejects_invalid_zip(self) -> None:
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / "config.toml"
-            path.write_text(CONFIG.replace('zip_code = "12345"', 'zip_code = "local"'))
-
-            with self.assertRaises(ConfigurationError):
-                load_config(path)
+            # The last one is five full-width digits.
+            for zip_code in ("local", "1234", "123456", "1234a", "\uff11\uff12\uff13\uff14\uff15"):
+                path.write_text(
+                    CONFIG.replace('zip_code = "12345"', f'zip_code = "{zip_code}"'),
+                    encoding="utf-8",
+                )
+                with (
+                    self.subTest(zip_code=zip_code),
+                    self.assertRaisesRegex(ConfigurationError, "five digit US ZIP code"),
+                ):
+                    load_config(path)
 
     def test_loads_geoapify_postal_location(self) -> None:
         configured = CONFIG.replace(
