@@ -1538,6 +1538,58 @@ class PublisherTests(unittest.TestCase):
                 self.assertEqual(result["already_present"], [1, 2])
                 self.assertEqual(len(validate_public_catalog(destination)), 2)
 
+    def test_sync_ignores_finder_metadata_in_either_catalog(self) -> None:
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "source"
+            destination = root / "destination"
+            first = _create_species(source, 1, "First Bird")
+            shutil.copytree(source, destination)
+            second = _create_species(source, 2, "Second Bird")
+            live = destination / "species" / first.name
+            for directory in (source, source / "species", second, destination, live):
+                (directory / ".DS_Store").write_bytes(b"finder")
+
+            result = sync_public_catalog(source, destination)
+
+            self.assertEqual(result["already_present"], [1])
+            self.assertEqual([item["taxon_id"] for item in _result_items(result, "published")], [2])
+            self.assertEqual(len(validate_public_catalog(destination)), 2)
+            self.assertFalse((destination / "species" / second.name / ".DS_Store").exists())
+            self.assertTrue((destination / ".DS_Store").is_file())
+            self.assertTrue((live / ".DS_Store").is_file())
+
+    def test_reviewed_replacement_ignores_finder_metadata(self) -> None:
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            published = root / "published"
+            corrected_local = root / "corrected-local"
+            replacement = root / "replacement"
+            plate = "species/1-example-bird"
+            _create_species(published, 1, "Example Bird")
+            _create_portrait_replacement(
+                replacement,
+                1,
+                "Example Bird",
+                approved_at="2026-07-10T00:00:00+00:00",
+                color="black",
+            )
+            shutil.copytree(replacement, corrected_local)
+            (replacement / plate / ".DS_Store").write_bytes(b"finder")
+            replace_public_catalog_taxon(
+                replacement, published, 1, "Human review found incorrect proportions."
+            )
+            copied_by_replacement = (published / plate / ".DS_Store").exists()
+            (corrected_local / plate / ".DS_Store").write_bytes(b"local")
+            (published / plate / ".DS_Store").write_bytes(b"finder")
+
+            result = sync_public_catalog(published, corrected_local, allow_replacements=True)
+
+            self.assertFalse(copied_by_replacement)
+            self.assertEqual([item["taxon_id"] for item in _result_items(result, "replaced")], [1])
+            self.assertFalse((corrected_local / plate / ".DS_Store").exists())
+            self.assertEqual(len(validate_public_catalog(corrected_local)), 1)
+
     def test_replacement_recovery_ignores_finder_metadata_in_the_backup(self) -> None:
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -1678,6 +1730,20 @@ class PublisherTests(unittest.TestCase):
             additions = validate_catalog_additions(base, candidate)
 
             self.assertEqual([entry.taxon_id for entry in additions], [2])
+
+    def test_rejects_finder_metadata_in_a_catalog_contribution(self) -> None:
+        for place in (".", "species", "species/2-new-bird"):
+            with self.subTest(place=place), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                base = root / "base"
+                candidate = root / "candidate"
+                _create_species(base, 1, "Existing Bird")
+                shutil.copytree(base, candidate)
+                _create_species(candidate, 2, "New Bird")
+                (candidate / place / ".DS_Store").write_bytes(b"finder")
+
+                with self.assertRaisesRegex(CatalogPublishError, "must not contain .DS_Store"):
+                    validate_catalog_additions(base, candidate)
 
     def test_rejects_changes_to_base_catalog_taxa(self) -> None:
         with TemporaryDirectory() as temporary:
@@ -1864,6 +1930,18 @@ class PublisherTests(unittest.TestCase):
             (catalog / "notes.txt").write_text("not part of the catalog contract")
 
             with self.assertRaisesRegex(CatalogPublishError, "Unexpected catalog root entries"):
+                validate_public_catalog(catalog)
+
+    def test_rejects_unexpected_files_in_a_plate_directory(self) -> None:
+        with TemporaryDirectory() as temporary:
+            catalog = Path(temporary) / "catalog"
+            directory = _create_species(catalog, 1, "Example Bird")
+            (directory / ".DS_Store").write_bytes(b"finder")
+            (directory / "._portrait.png").write_bytes(b"not part of the catalog contract")
+
+            with self.assertRaisesRegex(
+                CatalogPublishError, r"Unexpected catalog files in .*: \._portrait\.png$"
+            ):
                 validate_public_catalog(catalog)
 
     def test_rejects_windows_unc_paths(self) -> None:

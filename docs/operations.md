@@ -390,7 +390,8 @@ downgrading it. `--retain-independent-approvals` preserves a valid destination
 plate only when its taxon ID, names, and slug exactly match the source and their
 approval histories are disjoint. It reports that choice under
 `retained_independent`. Shared-history forks, identity changes, incomplete
-histories, and malformed catalogs still fail closed. Pass `--state-dir` with
+histories, and malformed catalogs still fail closed. Finder `.DS_Store` files
+in either catalog are ignored and never copied. Pass `--state-dir` with
 the controller state directory when the
 destination is live so the copy holds the same lock as generation. The Docker
 bootstrap service uses this mode to copy the image's bundled catalog into
