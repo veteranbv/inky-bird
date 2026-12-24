@@ -16,7 +16,15 @@ from pathlib import Path
 from typing import cast
 
 from .catalog import catalog_state_lock
-from .config import AppConfig, load_config, parse_config
+from .config import (
+    AppConfig,
+    DiscoveryProvider,
+    _notification_destinations,
+    _private_value,
+    load_config,
+    parse_config,
+    refuse_control_characters,
+)
 from .errors import ConfigurationError, InkyBirdFrameError
 from .http import write_bytes_atomic
 
@@ -236,6 +244,29 @@ def _toml(raw: dict[str, object]) -> bytes:
     return content
 
 
+def _load_newly_active_secrets(raw: dict[str, object], before: AppConfig, after: AppConfig) -> None:
+    """Read the secrets of what this save turns on, as the scheduled commands will.
+
+    They refuse the whole file when an active source or destination lacks its
+    secret, and a source with a malformed key fails every time. What was active
+    before is not read, so an owner with a missing variable can still turn things
+    off or change something else.
+    """
+    discovery = cast(dict[str, object], raw["discovery"])
+    for source, key, name in (
+        (DiscoveryProvider.EBIRD, "ebird_api_key", "eBird"),
+        (DiscoveryProvider.BIRDWEATHER, "birdweather_token", "BirdWeather"),
+    ):
+        if source in after.discovery.sources and source not in before.discovery.sources:
+            secret, variable = _private_value(
+                discovery, key, required=True, provider_name=name, load_secret=True
+            )
+            refuse_control_characters(secret or "", f"{name} {variable or key}")
+    if after.notifications.enabled and not before.notifications.enabled:
+        notifications = cast(dict[str, object], raw["notifications"])
+        _notification_destinations(notifications.get("destinations"), load_secrets=True)
+
+
 def save_settings(
     initial: AppConfig,
     *,
@@ -282,6 +313,11 @@ def save_settings(
                     raise SettingsError("Confirm AI use before enabling generation")
                 if key in PRIVATE_FIELDS and f"{key}_env" in target:
                     raise SettingsError("This credential belongs to the installer environment")
+                if key in PRIVATE_FIELDS and isinstance(value, str):
+                    try:
+                        refuse_control_characters(value.strip(), key)
+                    except ConfigurationError as exc:
+                        raise SettingsError(f"Settings are not valid: {exc}") from exc
                 if (
                     section == "notifications"
                     and key == "destinations"
@@ -323,7 +359,7 @@ def save_settings(
         try:
             parse_config(raw, path=path, load_secrets=False)
             encoded = _toml(raw)
-            parse_config(tomllib.loads(encoded.decode()), path=path, load_secrets=False)
+            updated = parse_config(tomllib.loads(encoded.decode()), path=path, load_secrets=False)
         except ConfigurationError as exc:
             # The typed parser reports field constraints, not TOML source text.
             # Raw decoding errors above deliberately use generic guidance.
@@ -331,6 +367,13 @@ def save_settings(
         except ValueError as exc:
             raise SettingsError(
                 "Settings are not valid. Check the selected sources and fields."
+            ) from exc
+        try:
+            _load_newly_active_secrets(raw, config, updated)
+        except ConfigurationError as exc:
+            raise SettingsError(
+                f"The service cannot use these settings: {exc}. "
+                "Correct that first, restart the service and try again."
             ) from exc
         # Browser saves drop comments and formatting, and .previous keeps one
         # generation. The first adoption keeps the operator's own file forever.

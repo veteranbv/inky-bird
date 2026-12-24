@@ -483,7 +483,7 @@ def discover_species(
                     config.controller.state_dir / "ebird-taxonomy-crosswalk.json",
                     persist_cache=persist_taxonomy_cache,
                 )
-            except (DataSourceError, ValueError) as exc:
+            except DataSourceError as exc:
                 details: dict[str, object] | None = (
                     {"http_duration_ms": request_duration_ms}
                     if request_duration_ms is not None
@@ -542,7 +542,7 @@ def discover_species(
                     config.controller.state_dir / "ebird-archive-taxonomy-crosswalk.json",
                     persist_cache=persist_taxonomy_cache,
                 )
-            except (DataSourceError, ValueError) as exc:
+            except DataSourceError as exc:
                 providers.append(ProviderStatus("ebird-archive", "error", 0, error=str(exc)))
             except Exception as exc:
                 providers.append(
@@ -602,7 +602,7 @@ def discover_species(
                     config.controller.state_dir / "birdweather-taxonomy-crosswalk.json",
                     persist_cache=persist_taxonomy_cache,
                 )
-            except (DataSourceError, ValueError) as exc:
+            except DataSourceError as exc:
                 providers.append(ProviderStatus("birdweather", "error", 0, error=str(exc)))
             except Exception as exc:
                 providers.append(
@@ -654,7 +654,7 @@ def discover_species(
                     config.controller.state_dir / "birdbuddy-taxonomy-crosswalk.json",
                     persist_cache=persist_taxonomy_cache,
                 )
-            except (DataSourceError, ValueError) as exc:
+            except DataSourceError as exc:
                 providers.append(ProviderStatus("birdbuddy", "error", 0, error=str(exc)))
             except Exception as exc:
                 providers.append(
@@ -709,7 +709,7 @@ def discover_species(
                     config.controller.state_dir / "birdnet-go-taxonomy-crosswalk.json",
                     persist_cache=persist_taxonomy_cache,
                 )
-            except (DataSourceError, ValueError) as exc:
+            except DataSourceError as exc:
                 providers.append(ProviderStatus("birdnet-go", "error", 0, error=str(exc)))
             except Exception as exc:
                 providers.append(
@@ -758,7 +758,7 @@ def discover_species(
                     config.controller.state_dir / "birdnet-analyzer-taxonomy-crosswalk.json",
                     persist_cache=persist_taxonomy_cache,
                 )
-            except (DataSourceError, ValueError) as exc:
+            except DataSourceError as exc:
                 providers.append(ProviderStatus("birdnet-analyzer", "error", 0, error=str(exc)))
             except Exception as exc:
                 providers.append(

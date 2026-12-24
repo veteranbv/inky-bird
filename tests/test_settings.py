@@ -198,6 +198,130 @@ def test_browser_cannot_introduce_environment_notification_references(tmp_path: 
     assert not path.with_suffix(".toml.previous").exists()
 
 
+ENVIRONMENT_BACKED = {
+    "eBird": ("PROBE_EBIRD", {"discovery": {"sources": ["inaturalist", "ebird"]}}),
+    "BirdWeather": ("PROBE_BIRDWEATHER", {"discovery": {"sources": ["birdweather"]}}),
+    "phone": ("PROBE_PHONE", {"notifications": {"enabled": True}}),
+}
+
+
+def environment_fixture(root: Path, *, active: bool = False) -> Path:
+    path = fixture(root)
+    path.write_text(
+        path.read_text().replace(
+            "[discovery]\n",
+            "[discovery]\n"
+            + ('sources = ["ebird", "birdweather"]\n' if active else "")
+            + 'ebird_api_key_env = "PROBE_EBIRD"\nbirdweather_token_env = "PROBE_BIRDWEATHER"\n',
+        )
+        + f"\n[notifications]\nenabled = {str(active).lower()}\n"
+        '\n[[notifications.destinations]]\nname = "tablet"\nurl = "json://tablet.example.test"\n'
+        '\n[[notifications.destinations]]\nname = "phone"\nurl_env = "PROBE_PHONE"\n'
+    )
+    return path
+
+
+@pytest.mark.parametrize("name", ENVIRONMENT_BACKED)
+@pytest.mark.parametrize("value", [None, " \t "])
+def test_turning_on_what_the_environment_lacks_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, value: str | None
+) -> None:
+    variable, changes = ENVIRONMENT_BACKED[name]
+    for other, _ in ENVIRONMENT_BACKED.values():
+        monkeypatch.setenv(other, "json://DO_NOT_ECHO")
+    if value is None:
+        monkeypatch.delenv(variable)
+    else:
+        monkeypatch.setenv(variable, value)
+    path = environment_fixture(tmp_path)
+    config = load_config(path)
+    before = path.read_bytes()
+    revision = str(settings_status(config)["revision"])
+    with pytest.raises(
+        SettingsError, match=f"{name} .*requires environment variable {variable}"
+    ) as raised:
+        save_settings(config, revision=revision, changes=changes)
+    assert "DO_NOT_ECHO" not in str(raised.value)
+    assert path.read_bytes() == before
+    assert not path.with_suffix(".toml.previous").exists()
+
+    # With the variable set, the save is accepted and scheduled commands load it.
+    monkeypatch.setenv(variable, "json://DO_NOT_ECHO")
+    save_settings(config, revision=revision, changes=changes)
+    load_config(path)
+
+
+@pytest.mark.parametrize("key", ["ebird_api_key", "birdweather_token", "geoapify_api_key"])
+@pytest.mark.parametrize("character", ["\n", "\r", "\x00", "\x7f", "\x85"])
+def test_a_key_no_request_can_carry_is_refused_without_its_value(
+    tmp_path: Path, key: str, character: str
+) -> None:
+    path = fixture(tmp_path)
+    config = load_config(path)
+    before = path.read_bytes()
+    with pytest.raises(SettingsError, match=f"{key} must not contain a line break") as raised:
+        save_settings(
+            config,
+            revision=str(settings_status(config)["revision"]),
+            changes={"discovery": {key: f"DO_NOT_ECHO{character}more"}},
+        )
+    assert "DO_NOT_ECHO" not in str(raised.value)
+    assert path.read_bytes() == before
+    if key != "geoapify_api_key":
+        save_settings(
+            config,
+            revision=str(settings_status(config)["revision"]),
+            changes={"discovery": {key: " key\n"}},
+        )
+        assert key in tomllib.loads(path.read_text())["discovery"]
+
+
+def test_turning_on_a_source_with_an_unusable_saved_key_is_refused(tmp_path: Path) -> None:
+    path = fixture(tmp_path)
+    path.write_text(
+        path.read_text().replace(
+            "[discovery]\n", '[discovery]\nebird_api_key = "DO_NOT_ECHO\\nsecond line"\n'
+        )
+    )
+    config = load_config(path)
+    before = path.read_bytes()
+    with pytest.raises(
+        SettingsError, match="eBird ebird_api_key must not contain a line"
+    ) as raised:
+        save_settings(
+            config,
+            revision=str(settings_status(config)["revision"]),
+            changes={"discovery": {"sources": ["ebird"]}},
+        )
+    assert "DO_NOT_ECHO" not in str(raised.value)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"discovery": {"sources": ["ebird"]}},
+        {"discovery": {"sources": ["inaturalist"]}},
+        {"notifications": {"enabled": False}},
+        {"discovery": {"radius_km": 9}},
+        {"controller": {"generation_enabled": False}},
+    ],
+)
+def test_missing_environment_still_allows_other_changes_and_turning_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changes: dict[str, object]
+) -> None:
+    for variable, _ in ENVIRONMENT_BACKED.values():
+        monkeypatch.delenv(variable, raising=False)
+    # The service started before eBird, BirdWeather and notifications were on. An
+    # unrelated save works while they are off, and every save after they are on.
+    started = load_config(environment_fixture(tmp_path), load_secrets=False)
+    revision = str(settings_status(started)["revision"])
+    save_settings(started, revision=revision, changes={"discovery": {"species_limit": 13}})
+    environment_fixture(tmp_path, active=True)
+    revision = str(settings_status(started)["revision"])
+    assert save_settings(started, revision=revision, changes=changes)["saved"] is True
+
+
 def test_notification_edit_retains_secret_only_for_same_named_destination(tmp_path: Path) -> None:
     path = fixture(tmp_path)
     path.write_text(

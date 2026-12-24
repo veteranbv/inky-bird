@@ -6,6 +6,7 @@ import os
 import re
 import unittest
 from datetime import UTC, datetime, timedelta
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -183,7 +184,8 @@ class ProviderIsolationTests(unittest.TestCase):
         }
         self.assertEqual(set(cases), {item.value for item in DiscoveryProvider})
         secrets = {"TEST_EBIRD_KEY": "example-key", "TEST_BIRDWEATHER_TOKEN": "example-token"}
-        for failing, (entry_point, settings) in cases.items():
+        errors = (KeyError("/private/state/source.json"), ValueError("invalid value 'secret'"))
+        for (failing, (entry_point, settings)), error in product(cases.items(), errors):
             survivor = "inaturalist" if failing == "birdnet-go" else "birdnet-go"
             replacement = (
                 f'[discovery]\nsources = ["{failing}", "{survivor}"]\n'
@@ -191,7 +193,7 @@ class ProviderIsolationTests(unittest.TestCase):
             )
             survivor_bird = FIELD_BIRD if survivor == "inaturalist" else YARD_BIRD
             with (
-                self.subTest(provider=failing),
+                self.subTest(provider=failing, error=error),
                 TemporaryDirectory() as temporary,
                 patch.dict(os.environ, secrets),
             ):
@@ -213,10 +215,7 @@ class ProviderIsolationTests(unittest.TestCase):
                         "inky_bird_frame.controller.resolve_birdnet_go_species",
                         return_value=([YARD_BIRD], []),
                     ),
-                    patch(
-                        f"inky_bird_frame.controller.{entry_point}",
-                        side_effect=KeyError("/private/state/source.json"),
-                    ),
+                    patch(f"inky_bird_frame.controller.{entry_point}", side_effect=error),
                     self.assertLogs("inky_bird_frame.controller", level="WARNING"),
                 ):
                     result = discover_species(config)
@@ -226,8 +225,31 @@ class ProviderIsolationTests(unittest.TestCase):
                 self.assertEqual(statuses[survivor].status, "ok")
                 self.assertEqual(statuses[failing].status, "error")
                 self.assertEqual(
-                    statuses[failing].error, "The source failed unexpectedly (KeyError)"
+                    statuses[failing].error,
+                    f"The source failed unexpectedly ({type(error).__name__})",
                 )
+
+    def test_a_key_no_request_can_carry_stays_out_of_the_saved_status_and_the_log(self) -> None:
+        settings = (
+            '[discovery]\nsources = ["ebird", "birdnet-go"]\nebird_api_key_env = "TEST_EBIRD_KEY"\n'
+            'birdnet_go_url = "http://birdnet-go.example.test:8080"\n'
+        )
+        with (
+            TemporaryDirectory() as temporary,
+            patch.dict(os.environ, {"TEST_EBIRD_KEY": "secret-key\nsecond line"}),
+            patch(
+                "inky_bird_frame.controller.resolve_discovery_location",
+                return_value=LOCATION,
+            ),
+            patch("inky_bird_frame.controller.fetch_birdnet_go_species", return_value=[]),
+            self.assertNoLogs("inky_bird_frame", level="WARNING"),
+        ):
+            result = run_refresh_cycle(load(temporary, settings))
+            saved = (Path(temporary) / "state" / "discovery.json").read_text()
+
+        self.assertIn("Could not send a valid request to eBird API", saved)
+        self.assertNotIn("secret-key", saved)
+        self.assertNotIn("secret-key", json.dumps(result))
 
     def test_project_error_from_a_provider_keeps_its_safe_message(self) -> None:
         with TemporaryDirectory() as temporary:

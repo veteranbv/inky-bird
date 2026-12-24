@@ -7,6 +7,7 @@ import json
 import math
 import re
 import tomllib
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -767,6 +768,14 @@ def _executable_path(value: str, base_dir: Path) -> Path:
     return Path(resolved) if resolved is not None else path
 
 
+def refuse_control_characters(value: str, name: str) -> None:
+    """Refuse to save a secret that no request can carry; never repeat its value."""
+    if any(unicodedata.category(character) == "Cc" for character in value):
+        raise ConfigurationError(
+            f"{name} must not contain a line break or another control character"
+        )
+
+
 def _private_value(
     section: dict[str, object],
     name: str,
@@ -889,7 +898,10 @@ def parse_config(raw: object, *, path: Path, load_secrets: bool = True) -> AppCo
         )
 
     zip_code = _string(discovery, "zip_code") if has_zip_code else None
-    if zip_code is not None and (not zip_code.isdigit() or len(zip_code) != 5):
+    # isdigit() alone also accepts digits of other scripts, which no URL can carry.
+    if zip_code is not None and not (
+        zip_code.isascii() and zip_code.isdigit() and len(zip_code) == 5
+    ):
         raise ConfigurationError("zip_code must be a five digit US ZIP code")
     postal_code = _string(discovery, "postal_code") if has_postal_code else None
     if postal_code is not None:

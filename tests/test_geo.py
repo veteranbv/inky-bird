@@ -69,6 +69,16 @@ class ZipParsingTests(unittest.TestCase):
         self.assertEqual(location.geocoder, "zippopotam")
         self.assertEqual(location.label, "Exampleville, XY | postal code 12345")
 
+    def test_zip_lookup_refuses_anything_but_five_ascii_digits(self) -> None:
+        with patch("inky_bird_frame.geo.get_json") as get_json:
+            for zip_code in ("1234", "123456", "1234a", "\uff11\uff12\uff13\uff14\uff15"):
+                with (
+                    self.subTest(zip_code=zip_code),
+                    self.assertRaisesRegex(ValueError, "zip_code"),
+                ):
+                    lookup_us_zip(zip_code)
+        get_json.assert_not_called()
+
     def test_parse_zip_response_rejects_missing_places(self) -> None:
         with self.assertRaises(DataSourceError):
             parse_zippopotam_response("12345", {"places": []})

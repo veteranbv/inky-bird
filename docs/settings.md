@@ -87,7 +87,10 @@ Provider credentials are write-only. An empty credential field keeps its stored
 value. Notification URLs follow the same rule when the destination name stays
 the same; renaming requires the URL again. Credentials backed by environment
 references remain installer-owned. The browser cannot create a new environment
-reference, change its name or replace its secret.
+reference, change its name or replace its secret. A save that turns on a source
+or notifications is refused while the service does not have the environment
+variable they need, because every scheduled command would then refuse the file.
+You can still turn things off and change other settings.
 
 HTTP does not encrypt credentials or private data in transit. Use it only on a
 trusted home network, with a unique Inky password. HTTPS is optional for ordinary

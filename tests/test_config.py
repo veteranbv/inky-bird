@@ -840,10 +840,17 @@ class ConfigTests(unittest.TestCase):
     def test_rejects_invalid_zip(self) -> None:
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / "config.toml"
-            path.write_text(CONFIG.replace('zip_code = "12345"', 'zip_code = "local"'))
-
-            with self.assertRaises(ConfigurationError):
-                load_config(path)
+            # The last one is five full-width digits.
+            for value in ("local", "1234", "123456", "1234a", "\uff11\uff12\uff13\uff14\uff15"):
+                path.write_text(
+                    CONFIG.replace('zip_code = "12345"', f'zip_code = "{value}"'),
+                    encoding="utf-8",
+                )
+                with (
+                    self.subTest(value=value),
+                    self.assertRaisesRegex(ConfigurationError, "five digit US ZIP code"),
+                ):
+                    load_config(path)
 
     def test_loads_geoapify_postal_location(self) -> None:
         configured = CONFIG.replace(
@@ -1371,6 +1378,19 @@ daily = 1
 
         self.assertIsNone(config.discovery.ebird_api_key)
         self.assertEqual(config.discovery.ebird_api_key_env, "TEST_EBIRD_KEY")
+
+    def test_a_malformed_key_does_not_stop_the_configuration(self) -> None:
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "config.toml"
+            # Only its own source fails, and the frame goes on with the others.
+            for value, expected in (("a\\nb", "a\nb"), ("\\n key \\n", "key")):
+                path.write_text(
+                    CONFIG.replace(
+                        "[discovery]\n",
+                        f'[discovery]\nsources = ["ebird"]\nebird_api_key = "{value}"\n',
+                    )
+                )
+                self.assertEqual(load_config(path).discovery.ebird_api_key, expected)
 
     def test_reads_configuration_as_utf8_and_rejects_other_encodings(self) -> None:
         configured = CONFIG.replace(

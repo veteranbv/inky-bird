@@ -139,6 +139,11 @@ notification actions need the same credentials as scheduled work. The separate
 `access.env` file carries only optional sign-in-provider secrets and goes only
 to the controller. Never put a vault service-account token in either file.
 
+Set `TZ` in `controller.env` to the time zone of your birds, for example
+`TZ=Europe/Berlin`. Without it the containers use UTC, so observation windows
+and history dates change day at midnight UTC instead of your midnight. Use a
+name from the tz database; an unknown name counts as UTC.
+
 For self-hosted BirdNET-Go, `birdnet_go_url` must be reachable from inside the
 controller container. A DNS name or LAN address is usually clearer than a
 host-only loopback address:

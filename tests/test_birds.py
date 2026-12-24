@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
@@ -154,6 +154,24 @@ class InaturalistParsingTests(unittest.TestCase):
         params = parse_qs(urlsplit(url).query)
         self.assertEqual(params["rank"], ["species"])
         self.assertEqual(params["per_page"], ["50"])
+        self.assertEqual(params["d1"], ["2026-06-09"])
+        # One day past today, for a place that is already in tomorrow.
+        self.assertEqual(params["d2"], ["2026-07-10"])
+
+    @patch("inky_bird_frame.birds.get_json", return_value={"results": []})
+    def test_fetch_species_counts_sends_no_dates_for_all_time(self, get_json: MagicMock) -> None:
+        fetch_inaturalist_birds(
+            latitude=38.0,
+            longitude=-77.0,
+            radius_km=8,
+            limit=50,
+            window=ObservationWindow.ALL_TIME,
+            today=date(2026, 7, 9),
+        )
+
+        params = parse_qs(urlsplit(get_json.call_args.args[0]).query)
+        self.assertNotIn("d1", params)
+        self.assertNotIn("d2", params)
 
     @patch("inky_bird_frame.birds.get_json", return_value={"results": []})
     def test_fetch_species_counts_uses_explicit_inclusive_dates(self, get_json: MagicMock) -> None:
@@ -827,9 +845,47 @@ class BirdNetGoTests(unittest.TestCase):
         self.assertEqual(urlsplit(url).path, "/api/v2/analytics/species/summary")
         self.assertEqual(
             parse_qs(urlsplit(url).query),
-            {"limit": ["50"], "start_date": ["2026-08-02"], "end_date": ["2026-08-09"]},
+            {"limit": ["50"], "start_date": ["2026-08-02"], "end_date": ["2026-08-10"]},
         )
         self.assertEqual(get_json.call_args.kwargs["error_label"], "BirdNET-Go API")
+
+    def test_station_ahead_of_the_controller_time_zone_keeps_todays_birds(self) -> None:
+        # 09:00 on 2 June at the station; the controller's UTC clock reads 1 June.
+        station = timezone(timedelta(hours=12))
+        now = datetime(2026, 6, 2, 9, 0, tzinfo=station)
+        heard = {
+            "Prosthemadera novaeseelandiae": now - timedelta(hours=2),
+            "Turdus merula": now - timedelta(days=1),
+            "Gerygone igata": now - timedelta(days=3),
+        }
+
+        def summary(url: str, *_args: object, **_kwargs: object) -> object:
+            # BirdNET-Go compares the station's own dates, both ends inclusive.
+            query = parse_qs(urlsplit(url).query)
+            start, end = query["start_date"][0], query["end_date"][0]
+            return [
+                {
+                    "common_name": name,
+                    "scientific_name": name,
+                    "count": 1,
+                    "last_heard": at.isoformat(),
+                }
+                for name, at in heard.items()
+                if start <= at.date().isoformat() <= end
+            ]
+
+        with patch("inky_bird_frame.birds.get_json", side_effect=summary):
+            species = fetch_birdnet_go_species(
+                base_url="http://birdnet-go.local",
+                limit=50,
+                window=ObservationWindow.LAST_DAY,
+                today=now.astimezone(UTC).date(),
+            )
+
+        self.assertEqual(
+            [item.scientific_name for item in species],
+            ["Prosthemadera novaeseelandiae", "Turdus merula"],
+        )
 
     def test_resolution_preserves_count_source_and_timestamp(self) -> None:
         detection = BirdNetGoSpecies(

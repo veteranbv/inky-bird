@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import errno
 import time
+import traceback
 import unittest
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -400,6 +401,25 @@ class DeadlineAndLimitTests(unittest.TestCase):
             self.assertEqual(_RedirectingHandler.last_user_agent, expected)
             post_json(f"http://127.0.0.1:{port}/graphql", {})
             self.assertEqual(_RedirectingHandler.last_user_agent, expected)
+
+    def test_a_refused_header_never_shows_its_value(self) -> None:
+        url = "http://127.0.0.1:9/"
+        for value in ("secret-key\nsecond line", "secret-key \u2013"):
+            headers = {"X-eBirdApiToken": value}
+            for method in ("GET", "POST"):
+                with (
+                    self.subTest(value=value, method=method),
+                    self.assertRaises(DataSourceError) as raised,
+                ):
+                    if method == "GET":
+                        get_json(url, headers=headers, error_label="eBird API")
+                    else:
+                        post_json(url, {}, headers=headers, error_label="eBird API")
+                self.assertEqual(
+                    str(raised.exception), "Could not send a valid request to eBird API"
+                )
+                shown = "".join(traceback.format_exception(raised.exception))
+                self.assertNotIn("secret-key", shown)
 
     def test_cross_origin_get_redirect_strips_credential_headers(self) -> None:
         handler = inky_bird_frame.http._HTTPOnlyRedirectHandler()

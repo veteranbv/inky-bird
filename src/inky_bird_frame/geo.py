@@ -94,7 +94,7 @@ def parse_zippopotam_response(zip_code: str, payload: object) -> DiscoveryLocati
 
 
 def lookup_us_zip(zip_code: str, timeout_seconds: float = 10.0) -> DiscoveryLocation:
-    if not zip_code.isdigit() or len(zip_code) != 5:
+    if not (zip_code.isascii() and zip_code.isdigit() and len(zip_code) == 5):
         raise ValueError("zip_code must be a five digit US ZIP code")
 
     payload = get_json(
