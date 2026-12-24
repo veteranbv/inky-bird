@@ -23,8 +23,9 @@ def choices() -> dict[str, object]:
         "label": "Community trip",
         "start_date": "2001-03-01",
         "end_date": "2001-03-02",
-        "latitude": "0.125",
-        "longitude": "0.25",
+        # Whole parts above 59 cannot match the seconds of a stored time.
+        "latitude": "61.125",
+        "longitude": "170.25",
         "radius_km": "10",
     }
 
@@ -54,7 +55,7 @@ def test_community_preview_is_complete_private_and_never_personal(tmp_path: Path
     assert not (tmp_path / "journal.json").exists()
     preview = history.status()
     encoded = history.path.read_text()
-    assert "0.125" not in encoded and "0.25" not in encoded
+    assert "61.125" not in encoded and "170.25" not in encoded
     assert history.path.stat().st_mode & 0o777 == 0o600
     with pytest.raises(JournalConflictError):
         history.save("0" * 64)
