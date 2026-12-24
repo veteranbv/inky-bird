@@ -841,13 +841,13 @@ class ConfigTests(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / "config.toml"
             # The last one is five full-width digits.
-            for zip_code in ("local", "1234", "123456", "1234a", "\uff11\uff12\uff13\uff14\uff15"):
+            for value in ("local", "1234", "123456", "1234a", "\uff11\uff12\uff13\uff14\uff15"):
                 path.write_text(
-                    CONFIG.replace('zip_code = "12345"', f'zip_code = "{zip_code}"'),
+                    CONFIG.replace('zip_code = "12345"', f'zip_code = "{value}"'),
                     encoding="utf-8",
                 )
                 with (
-                    self.subTest(zip_code=zip_code),
+                    self.subTest(value=value),
                     self.assertRaisesRegex(ConfigurationError, "five digit US ZIP code"),
                 ):
                     load_config(path)
