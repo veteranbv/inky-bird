@@ -180,6 +180,19 @@ def date_range_for_window(window: ObservationWindow, today: date | None = None) 
     raise ValueError(f"Unsupported observation window: {window}")
 
 
+def _dates_to_request(window: ObservationWindow, today: date | None) -> DateRange:
+    """Return the window's dates with one more day at the end.
+
+    A provider compares them with the date where the bird was heard. When this
+    process runs in a time zone behind that place, such as a container in UTC,
+    its today is still yesterday there.
+    """
+    selected = date_range_for_window(window, today)
+    if selected.end is None:
+        return selected
+    return DateRange(start=selected.start, end=selected.end + timedelta(days=1))
+
+
 def parse_observation_window(value: str) -> ObservationWindow:
     try:
         return ObservationWindow(value)
@@ -259,7 +272,7 @@ def fetch_inaturalist_birds(
         "photos": "true",
         "per_page": str(limit),
     }
-    selected_dates = date_range or date_range_for_window(window, today)
+    selected_dates = date_range or _dates_to_request(window, today)
     query_params.update(selected_dates.as_query_params())
     params = urlencode(query_params)
     payload = get_json(
@@ -410,6 +423,7 @@ def fetch_birdweather_species(
         raise ValueError(
             f"BirdWeather species_limit must be between 1 and {BIRDWEATHER_MAX_SPECIES}"
         )
+    # BirdWeather does not document what it does with a later `to`, so it gets today.
     date_range = date_range_for_window(window, today)
     query: dict[str, str] = {
         "limit": str(limit),
@@ -486,7 +500,7 @@ def fetch_birdnet_go_species(
     if limit <= 0:
         raise ValueError("BirdNET-Go species_limit must be greater than zero")
     query = {"limit": str(limit)}
-    selected_range = date_range_for_window(window, today)
+    selected_range = _dates_to_request(window, today)
     if selected_range.start is not None and selected_range.end is not None:
         query["start_date"] = selected_range.start.isoformat()
         query["end_date"] = selected_range.end.isoformat()
