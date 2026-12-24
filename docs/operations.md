@@ -391,9 +391,12 @@ plate only when its taxon ID, names, and slug exactly match the source and their
 approval histories are disjoint. It reports that choice under
 `retained_independent`. Shared-history forks, identity changes, incomplete
 histories, and malformed catalogs still fail closed. Finder `.DS_Store` files
-in either catalog are ignored and never copied. Pass `--state-dir` with
-the controller state directory when the
-destination is live so the copy holds the same lock as generation. The Docker
+in either catalog are ignored and never copied. Pass `--state-dir` with the
+controller state directory when the destination is live so the copy holds the
+same lock as generation. The sync then also finishes an approval that was cut
+off in the destination: it removes the unfinished copy, whose plate is still
+pending, and lists a complete plate that the index does not have yet. It still
+refuses a damaged plate and an index that lists a missing or different one. The Docker
 bootstrap service uses this mode to copy the image's bundled catalog into
 persistent storage; see the
 [Docker controller guide](docker.md#what-runs).

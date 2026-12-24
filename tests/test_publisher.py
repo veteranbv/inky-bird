@@ -1487,7 +1487,7 @@ class PublisherTests(unittest.TestCase):
             )
             self.assertEqual(len(validate_public_catalog(destination)), 1)
 
-    def test_sync_recovers_stale_index_only_with_interrupted_transaction_marker(self) -> None:
+    def test_sync_recovers_stale_index_with_interrupted_transaction_marker(self) -> None:
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "source"
@@ -1507,6 +1507,81 @@ class PublisherTests(unittest.TestCase):
             self.assertEqual(result["published"], [])
             self.assertEqual(result["already_present"], [1, 2])
             self.assertEqual(len(validate_public_catalog(destination)), 2)
+
+    def test_sync_finishes_an_interrupted_approval(self) -> None:
+        for left in ("staged copy", "staged copy and transaction", "index behind", "empty index"):
+            with self.subTest(left=left), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                source = root / "source"
+                destination = root / "destination"
+                _create_species(source, 1, "First Bird")
+                shutil.copytree(source, destination)
+                expected = [1]
+                if left.startswith("staged copy"):
+                    staged = destination / ".staging/2-second-bird"
+                    staged.mkdir(parents=True)
+                    (staged / "portrait.png").write_bytes(b"partial")
+                    if left.endswith("transaction"):
+                        prefix = _catalog_transaction_prefix(destination, committed=False)
+                        (root / f"{prefix}interrupted").mkdir()
+                    # Without the lock, the copy may belong to a running approval.
+                    with self.assertRaisesRegex(CatalogPublishError, "Unexpected catalog root"):
+                        sync_public_catalog(source, destination)
+                    self.assertTrue((staged / "portrait.png").is_file())
+                else:
+                    if left == "empty index":
+                        shutil.rmtree(destination / "species/1-first-bird")
+                        rebuild_catalog_index(destination)
+                        shutil.copytree(
+                            source / "species/1-first-bird", destination / "species/1-first-bird"
+                        )
+                    _create_species(destination, 2, "Second Bird", rebuild_index=False)
+                    expected = [1, 2]
+
+                result = sync_public_catalog(source, destination, holds_state_lock=True)
+
+                self.assertEqual(result["already_present"], [1])
+                self.assertFalse((destination / ".staging").exists())
+                self.assertEqual(
+                    [entry.taxon_id for entry in validate_public_catalog(destination)], expected
+                )
+
+    def test_sync_refuses_a_damaged_catalog_behind_an_interrupted_approval(self) -> None:
+        def damaged_plate(destination: Path) -> None:
+            Image.new("RGB", (1200, 1600), "black").save(
+                destination / "species/1-first-bird/portrait.png"
+            )
+
+        def missing_plate(destination: Path) -> None:
+            shutil.rmtree(destination / "species/1-first-bird")
+
+        def edited_index(destination: Path) -> None:
+            index = json.loads((destination / "index.json").read_text())
+            index["species"][0]["common_name"] = "Other Bird"
+            write_json_atomic(destination / "index.json", index)
+
+        def no_species_list(destination: Path) -> None:
+            write_json_atomic(destination / "index.json", {"schema_version": 1, "species": 1})
+
+        def unknown_file(destination: Path) -> None:
+            (destination / "notes.txt").write_text("not part of the catalog contract")
+
+        for damage in (damaged_plate, missing_plate, edited_index, no_species_list, unknown_file):
+            with self.subTest(damage=damage.__name__), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                source = root / "source"
+                destination = root / "destination"
+                _create_species(source, 3, "Third Bird")
+                _create_species(destination, 1, "First Bird")
+                _create_species(destination, 2, "Second Bird", rebuild_index=False)
+                damage(destination)
+                before = (destination / "index.json").read_bytes()
+
+                with self.assertRaises(CatalogPublishError):
+                    sync_public_catalog(source, destination)
+
+                self.assertEqual((destination / "index.json").read_bytes(), before)
+                self.assertFalse((destination / "species/3-third-bird").exists())
 
     def test_sync_recovery_ignores_finder_metadata(self) -> None:
         for interrupted_index in (True, False):

@@ -928,11 +928,11 @@ def approve_candidate(
         staged.rename(destination)
         fsync_directory(destination.parent)
     except (CatalogError, OSError) as exc:
-        clear_catalog_staging(catalog_dir, destination.name)
         raise CatalogError(f"Candidate {source.name} could not be copied into the catalog") from exc
-    # An empty .staging directory would fail the publish root allowlist.
-    with suppress(OSError):
-        staged.parent.rmdir()
+    finally:
+        # Even an empty .staging directory would fail the publish root allowlist, so a
+        # stop signal must not leave one either.
+        clear_catalog_staging(catalog_dir, destination.name)
     try:
         entry = _manifest_entry(destination / "manifest.json", catalog_dir)
     except CatalogError:

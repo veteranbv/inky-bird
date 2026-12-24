@@ -179,6 +179,8 @@ def test_controller_installers_sync_catalogs_with_reviewed_replacements() -> Non
         assert 'rsync -a "${root}/catalog/" "${app_dir}/catalog/"' not in script
         assert "retain_independent_approvals=True" in script
         assert "allow_replacements=True" in script
+        # Without it a cut-off approval blocks every later run of the installer.
+        assert "holds_state_lock=True" in script
         assert "managed_catalog.resolve() != config.controller.catalog_dir.resolve()" in script
         assert "cannot use {names}" in script
         assert 'environment_credentials.append("ebird_api_key_env")' in script

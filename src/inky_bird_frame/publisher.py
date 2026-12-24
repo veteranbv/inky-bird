@@ -116,6 +116,10 @@ class CatalogPublishBusyError(CatalogPublishError, BusyError):
     """Raised when another catalog publication already holds the publish lock."""
 
 
+class _CatalogIndexBehindError(CatalogPublishError):
+    """Raised when every plate is valid and the index only lacks some of them."""
+
+
 @contextmanager
 def exclusive_publish_lock(state_dir: Path) -> Iterator[None]:
     state_dir.mkdir(parents=True, exist_ok=True)
@@ -511,8 +515,24 @@ def validate_public_catalog(catalog_dir: Path) -> list[CatalogEntry]:
     index = read_json(index_path)
     _check_json_privacy(index, index_path)
     if index != catalog_index_data(entries):
-        raise CatalogPublishError(f"Catalog index does not match species manifests: {catalog_dir}")
+        message = f"Catalog index does not match species manifests: {catalog_dir}"
+        if _index_is_behind(index, entries):
+            raise _CatalogIndexBehindError(message)
+        raise CatalogPublishError(message)
     return entries
+
+
+def _index_is_behind(index: object, entries: list[CatalogEntry]) -> bool:
+    """Whether the index is exact for the plates it lists and only lacks others.
+
+    An approval stopped before its index write leaves this. An index that lists
+    a missing or different plate is damage, not a step to finish.
+    """
+    species = index.get("species") if isinstance(index, dict) else None
+    if not isinstance(species, list):
+        return False
+    listed = [item.get("taxon_id") for item in species if isinstance(item, dict)]
+    return index == catalog_index_data([entry for entry in entries if entry.taxon_id in listed])
 
 
 def _tree_files(root: Path) -> list[Path]:
@@ -1018,7 +1038,7 @@ def _validate_catalog_transaction(transaction: Path, *, private: bool = False) -
 
 def _recover_catalog_transactions(
     destination_catalog: Path, *, transaction_dir: Path | None = None
-) -> bool:
+) -> None:
     destination_species = destination_catalog / "species"
     committed_transactions = _catalog_transactions(
         destination_catalog, committed=True, transaction_dir=transaction_dir
@@ -1037,7 +1057,6 @@ def _recover_catalog_transactions(
         validate_public_catalog(destination_catalog)
         for transaction in active_transactions:
             shutil.rmtree(transaction)
-    return bool(active_transactions)
 
 
 def _new_catalog_transaction(
@@ -1071,6 +1090,7 @@ def sync_public_catalog(
     allow_replacements: bool = False,
     retain_independent_approvals: bool = False,
     transaction_dir: Path | None = None,
+    holds_state_lock: bool = False,
 ) -> dict[str, object]:
     source_entries = validate_public_catalog(source_catalog)
     all_source_taxa = {entry.taxon_id for entry in source_entries}
@@ -1088,18 +1108,15 @@ def sync_public_catalog(
     )
     _validate_catalog_root(destination_catalog, allow_create=True)
     destination_species = destination_catalog / "species"
-    recovered_transaction = _recover_catalog_transactions(
-        destination_catalog, transaction_dir=transaction_dir
-    )
+    if holds_state_lock:
+        # No approval is running, so this is what a cut-off one left of its copy. The
+        # pending plate is still complete.
+        clear_catalog_staging(destination_catalog)
+    # This also rebuilds the index and validates the result when it finds a transaction.
+    _recover_catalog_transactions(destination_catalog, transaction_dir=transaction_dir)
     if (destination_catalog / "index.json").exists():
-        try:
-            validate_public_catalog(destination_catalog)
-        except CatalogPublishError:
-            if not recovered_transaction:
-                raise
-            for directory in _species_directories(destination_species):
-                _validate_species_directory(directory)
-            rebuild_catalog_index(destination_catalog)
+        # Every sync writes and checks the index again below, also one that copies nothing.
+        with suppress(_CatalogIndexBehindError):
             validate_public_catalog(destination_catalog)
     elif _species_directories(destination_species):
         for directory in _species_directories(destination_species):

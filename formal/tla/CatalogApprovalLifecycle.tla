@@ -95,14 +95,16 @@ ApproveStage == \* src/inky_bird_frame/catalog.py:893-926
                    displayPc, panelPlate, statePlate, fetchedPlate,
                    sigtermDeferred, sigtermPending, crashesLeft>>
 
-\* Crash after staging before atomic rename leaves catalog untouched.
-ApproveCrashAfterStage == \* src/inky_bird_frame/catalog.py:923-928
+\* Interruption after staging before atomic rename leaves catalog untouched.
+\* A kill leaves the staged copy; a stop signal or a failed copy removes it.
+ApproveCrashAfterStage == \* src/inky_bird_frame/catalog.py:923-935
     /\ catPc = "staged"
     /\ crashesLeft > 0
     /\ crashesLeft' = crashesLeft - 1
+    /\ stagingPlate' \in {stagingPlate, "none"}
     /\ catPc' = "idle"
     /\ catCandidate' = "none"
-    /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
+    /\ UNCHANGED <<pendingPlate, pendingManifest, approvedPlate, approvedValid,
                    indexPlate, rejectedCount, withdrewP1, displayPc, panelPlate, statePlate,
                    fetchedPlate, sigtermDeferred, sigtermPending>>
 
