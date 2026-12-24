@@ -1077,3 +1077,28 @@ def test_ordinary_generated_text_is_not_attribution() -> None:
     snapshot = _base()
     snapshot["commits"][0]["message"] += "\n\nGenerated with the existing pinning script."
     assert _verdict(snapshot).qualified
+
+
+@pytest.mark.parametrize(
+    ("version", "exemption"),
+    [("0.14.2", "dependabot_minor_or_patch"), ("0.15.0", None), ("1.0.0", None)],
+)
+def test_dependabot_needs_a_review_for_a_new_0x_version(
+    version: str, exemption: str | None
+) -> None:
+    snapshot = _base()
+    snapshot["pr_author"] = "dependabot[bot]"
+    snapshot["changed_files"] = ["uv.lock"]
+    for commit in snapshot["commits"]:
+        commit["author_email"] = "49699333+dependabot[bot]@users.noreply.github.com"
+        commit["committer_email"] = "noreply@github.com"
+    snapshot["title"] = f"Bump ruff from 0.14.1 to {version}"
+    assert rc.review_exemption(snapshot) == exemption
+    snapshot["title"] = "Bump the minor-and-patch group with 2 updates"
+    for commit in snapshot["commits"]:
+        commit["message"] = (
+            "Updates `mypy` from 1.4.1 to 1.5.0\n\n"
+            f"Updates `ruff` from 0.14.1 to {version}\n\n---\n"
+            "updated-dependencies:\n- dependency-name: mypy\n- dependency-name: ruff\n...\n"
+        )
+    assert rc.review_exemption(snapshot) == exemption
