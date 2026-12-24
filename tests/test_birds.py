@@ -110,6 +110,27 @@ class InaturalistParsingTests(unittest.TestCase):
         with self.assertRaises(DataSourceError):
             parse_inaturalist_species_counts({"results": [row(-1, 1, "Negative")]})
 
+    def test_parse_species_counts_skips_blank_names(self) -> None:
+        def row(taxon_id: int, common: str, scientific: str) -> dict[str, object]:
+            return {
+                "count": 1,
+                "taxon": {
+                    "id": taxon_id,
+                    "preferred_common_name": common,
+                    "name": scientific,
+                    "rank": "species",
+                },
+            }
+
+        rows = [row(1, "", "Avis prima"), row(2, " ", "Avis secunda"), row(3, "Third Bird", "")]
+        species = parse_inaturalist_species_counts(
+            {"results": [*rows, row(4, "Fourth Bird", "Avis quarta")]}
+        )
+
+        self.assertEqual([item.taxon_id for item in species], [4])
+        with self.assertRaises(DataSourceError):
+            parse_inaturalist_species_counts({"results": rows})
+
     def test_parse_species_counts_rejects_empty_usable_results(self) -> None:
         with self.assertRaises(DataSourceError):
             parse_inaturalist_species_counts({"results": [{"taxon": {}}]})

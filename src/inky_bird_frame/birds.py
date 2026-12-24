@@ -213,6 +213,9 @@ def parse_inaturalist_species_counts(payload: object) -> list[BirdSpecies]:
         count = item.get("count")
         if not isinstance(common, str) or not isinstance(scientific, str):
             continue
+        # Saved state refuses an empty name, so one would block every later refresh.
+        if not common.strip() or not scientific.strip():
+            continue
         if not isinstance(taxon_id, int) or type(count) is not int or count < 0:
             continue
         species.append(
