@@ -139,7 +139,8 @@ would not fit the time left in the cycle; the result then reports
 attempts are kept under `state_dir/archive/<taxon>-<time>-interrupted/` and the
 next try starts from their corrections. A plate that passed review but was not
 saved yet is kept there too, and the next cycle approves it without paying for
-it again. When iNaturalist renames a bird, its
+it again. `retry TAXON_ID --refresh-research` gives that plate up and makes a new
+one. When iNaturalist renames a bird, its
 cached profile is archived and, with research enabled, researched again under
 the new name; that uses research budget.
 

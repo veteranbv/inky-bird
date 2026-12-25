@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import io
 import json
+import os
 import shutil
 import signal
 import unittest
@@ -1383,6 +1384,103 @@ class InterruptedSaveTests(unittest.TestCase):
 
                 self.assertEqual(published, [])
                 self.assertEqual(pending, [])
+
+    def test_fresh_research_replaces_a_kept_plate_and_a_plain_retry_uses_it(self) -> None:
+        for refresh_research, lasting in ((False, ()), (True, ()), (True, ("Owner correction",))):
+            with (
+                self.subTest(refresh_research=refresh_research, lasting=lasting),
+                TemporaryDirectory() as temporary,
+            ):
+                config = load(temporary)
+                refresh(config, [CARDINAL])
+                self.interrupt_save(config, [PASSED_REVIEW])
+                seed_failures(config, CARDINAL.taxon_id, 1)
+                store = retries(config)
+                kept = store.quality_guidance(CARDINAL.taxon_id)
+                assert kept is not None
+                store.set_quality_guidance(
+                    CARDINAL.taxon_id,
+                    kept.findings,
+                    source_plate=kept.source_plate,
+                    invariant_findings=lasting,
+                )
+                report = retry_species(config, CARDINAL.taxon_id, refresh_research=refresh_research)
+                guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+                with patch("inky_bird_frame.controller.rebuild_catalog_index", return_value=[]):
+                    published = approve_passing_candidates(config)
+
+                self.assertEqual(len(published), 0 if refresh_research else 1)
+                self.assertIs(report["preserved_correction_source"], not refresh_research)
+                if refresh_research:
+                    self.assertEqual(guidance.findings if guidance is not None else (), lasting)
+                    self.assertIsNone(guidance.source_plate if guidance is not None else None)
+
+    def test_fresh_research_keeps_the_corrections_of_a_plate_that_did_not_pass(self) -> None:
+        for rejected in (False, True):
+            with self.subTest(rejected=rejected), TemporaryDirectory() as temporary:
+                config = load(temporary)
+                refresh(config, [CARDINAL])
+                self.interrupt_save(config, [FAILED_REVIEW] * 3)
+                seed_failures(config, CARDINAL.taxon_id, 1)
+                if rejected:
+                    plate = config.controller.state_dir / "archive/9083-rejected/portrait.png"
+                    write_png(plate, color=(200, 40, 40))
+                    plate.with_name("manifest.json").write_text('{"status": "rejected"}')
+                    retries(config).set_quality_guidance(
+                        CARDINAL.taxon_id,
+                        ("Bill is orange",),
+                        source_plate="archive/9083-rejected/portrait.png",
+                    )
+                before = retries(config).quality_guidance(CARDINAL.taxon_id)
+                retry_species(config, CARDINAL.taxon_id, refresh_research=True)
+
+                self.assertIsNotNone(before)
+                self.assertEqual(retries(config).quality_guidance(CARDINAL.taxon_id), before)
+
+    def held_birds(self, config: AppConfig) -> list[object]:
+        """The birds that approval holds, with another one after the cardinal."""
+        other = config.controller.state_dir / "pending/9999-other-bird/manifest.json"
+        other.parent.mkdir(parents=True)
+        other.write_text("{")
+        held: list[dict[str, object]] = []
+        self.assertEqual(approve_passing_candidates(config, held=held), [])
+        return [(item["taxon_id"], item["manifest_sha256"] is None) for item in held]
+
+    def test_a_kept_plate_that_cannot_be_moved_does_not_stop_other_birds(self) -> None:
+        rename = Path.rename
+
+        def refuse_kept(path: Path, target: Path) -> Path:
+            if "-interrupted" in path.parent.name:
+                raise PermissionError(errno.EACCES, "Permission denied")
+            return rename(path, target)
+
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            self.interrupt_save(config, [PASSED_REVIEW])
+            with (
+                patch.object(Path, "rename", refuse_kept),
+                self.assertLogs("inky_bird_frame.controller", "WARNING") as logs,
+            ):
+                held = self.held_birds(config)
+            kept = self.kept_plate(config).is_file()
+            guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+
+        self.assertEqual(held, [(9999, False)])
+        self.assertTrue(kept)
+        self.assertIsNotNone(guidance)
+        self.assertIn("9083", logs.output[0])
+
+    @unittest.skipIf(os.geteuid() == 0, "root can read every file")
+    def test_an_unreadable_pending_manifest_does_not_stop_other_birds(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            with fake_codex([None], [PASSED_REVIEW]):
+                generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+            pending = config.controller.state_dir / "pending/9083-northern-cardinal"
+            (pending / "manifest.json").chmod(0)
+            held = self.held_birds(config)
+
+        self.assertEqual(held, [(CARDINAL.taxon_id, True), (9999, False)])
 
     def test_a_kept_plate_of_an_approved_bird_is_not_offered_again(self) -> None:
         with TemporaryDirectory() as temporary:

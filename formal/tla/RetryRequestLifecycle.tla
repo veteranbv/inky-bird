@@ -85,7 +85,7 @@ OwnerDeduplicateRunNow == \* src/inky_bird_frame/retry_requests.py:128-138
                    interruptedPendingReconcile, crashesLeft>>
 
 \* ---------------------------------------------------------------------------
-\* Generation Cycle (src/inky_bird_frame/controller.py:3629-3684,
+\* Generation Cycle (src/inky_bird_frame/controller.py:3648-3703,
 \* src/inky_bird_frame/retry_requests.py:180-252)
 \* Serialized under exclusive_cycle_lock.
 \* ---------------------------------------------------------------------------
@@ -168,9 +168,9 @@ CycleSkipPrepare == \* src/inky_bird_frame/retry_requests.py:199-200
                    prepSawApproved, lastGenReqStatus, cliPc,
                    interruptedPendingReconcile, crashesLeft>>
 
-\* _retry_preparation_holds (src/inky_bird_frame/controller.py:3344-3361)
+\* _retry_preparation_holds (src/inky_bird_frame/controller.py:3360-3377)
 \* Blocks generation whenever latest status is queued, preparing, or blocked.
-CycleGenerateAndFinish == \* src/inky_bird_frame/controller.py:3669-3824
+CycleGenerateAndFinish == \* src/inky_bird_frame/controller.py:3688-3843
     /\ cyclePc = "generating"
     /\ cycleLock = "cycle"
     /\ IF catalogState = "eligible" /\ reqStatus \notin {"queued", "preparing", "blocked"}
@@ -185,7 +185,7 @@ CycleGenerateAndFinish == \* src/inky_bird_frame/controller.py:3669-3824
 
 \* ---------------------------------------------------------------------------
 \* Explicit CLI Operator Recovery (--replace-approved)
-\* (src/inky_bird_frame/recovery.py:651-670, src/inky_bird_frame/controller.py:1986-2173)
+\* (src/inky_bird_frame/recovery.py:653-672, src/inky_bird_frame/controller.py:1986-2173)
 \* Holds exclusive_cycle_lock across BOTH approved withdrawal AND
 \* complete_operator_retry, preventing races against prepare_retry_requests.
 \* ---------------------------------------------------------------------------

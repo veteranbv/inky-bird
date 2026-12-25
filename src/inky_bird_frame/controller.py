@@ -3064,11 +3064,27 @@ def _return_kept_candidates(state_dir: Path, catalog_dir: Path, retry_store: Ret
         if not isinstance(name, str):
             continue
         destination = state_dir / "pending" / f"{guidance.taxon_id}-{slugify(name)}"
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        manifest_path.parent.rename(destination)
+        try:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            manifest_path.parent.rename(destination)
+        except OSError as exc:
+            _LOG.warning(
+                "The kept plate for taxon %s could not be moved to pending (%s)",
+                guidance.taxon_id,
+                type(exc).__name__,
+            )
+            continue
         fsync_directory(destination.parent)
         _keep_lasting_guidance(retry_store, guidance)
         _remove_unused_kept_runs(state_dir, retry_store, guidance.taxon_id)
+
+
+def is_kept_passed_plate(state_dir: Path, source_plate: str | None) -> bool:
+    """Whether the plate a try resumes from passed review and only waits for approval."""
+    if source_plate is None:
+        return False
+    plate = state_dir / source_plate
+    return "-interrupted" in plate.parent.parent.name and plate.with_name("manifest.json").is_file()
 
 
 def _keep_lasting_guidance(retry_store: RetryStore, guidance: RetryGuidance) -> None:
@@ -3412,14 +3428,17 @@ HELD_CANDIDATE_ERROR = (
 def _held_candidate_failure(
     directory: Path, taxon_id: int, common_name: object
 ) -> dict[str, object]:
-    manifest = directory / "manifest.json"
+    # A bird's next held plate has the same directory; the checksum tells the two apart.
+    try:
+        checksum = sha256_file(directory / "manifest.json")
+    except OSError:
+        checksum = None
     return {
         "taxon_id": taxon_id,
         "common_name": common_name if isinstance(common_name, str) else f"Taxon {taxon_id}",
         "error": HELD_CANDIDATE_ERROR,
         "failure": f"pending/{directory.name}",
-        # A bird's next held plate has the same directory; this tells the two apart.
-        "manifest_sha256": sha256_file(manifest) if manifest.is_file() else None,
+        "manifest_sha256": checksum,
         "terminal": True,
     }
 
