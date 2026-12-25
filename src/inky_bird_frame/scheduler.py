@@ -11,6 +11,10 @@ from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+# A command's exit code when other work holds the lock it needs.
+BUSY_EXIT_CODE = 3
+BUSY_RETRY_SECONDS = 60
+
 
 @dataclass(frozen=True)
 class ScheduledJob:
@@ -101,6 +105,7 @@ def run_scheduler(
     refresh_succeeded = False
     seen_wake: str | None = None
     published: dict[str, float] = {}
+    wake: str | None = None
     wake_failed = False
     jobs_failed = False
     jobs_error_reported_at: float | None = None
@@ -239,7 +244,11 @@ def run_scheduler(
                 )
             if job.name == "refresh" and exit_code == 0:
                 refresh_succeeded = True
-            next_runs[job.name] = monotonic() + job.interval_seconds
+            # The owner's retry still waits when other work held the lock this run needs.
+            retry_waits = exit_code == BUSY_EXIT_CODE and wake is not None
+            next_runs[job.name] = monotonic() + (
+                BUSY_RETRY_SECONDS if retry_waits else job.interval_seconds
+            )
             # A later job may occupy the runner for minutes. Publish this
             # deadline now, not after the entire due batch has completed.
             publish_schedule()

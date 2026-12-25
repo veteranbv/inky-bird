@@ -9,6 +9,7 @@ import shutil
 import stat
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager, nullcontext
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -30,6 +31,7 @@ from .controller import (
     current_discovery_species,
     ensure_generation_retry,
     exclusive_cycle_lock,
+    is_kept_passed_plate,
     read_generation_queue,
     reset_research_allowance,
     retry_approved_candidate,
@@ -718,6 +720,18 @@ def retry_species(
         terminal_sources = list(sources)
         retry_store = RetryStore(config.controller.state_dir / "generation-retries.json")
         existing_guidance = retry_store.quality_guidance(taxon_id)
+        if (
+            refresh_research
+            and existing_guidance is not None
+            and is_kept_passed_plate(config.controller.state_dir, existing_guidance.source_plate)
+        ):
+            # The plate passed with the research that the owner discards, so it is not
+            # approved any more. It has no corrections of its own to preserve.
+            existing_guidance = replace(
+                existing_guidance,
+                findings=existing_guidance.invariant_findings,
+                source_plate=None,
+            )
         if existing_guidance is not None and not refresh_research:
             try:
                 existing_profile_conflicts = parse_retry_profile_conflicts(

@@ -26,9 +26,10 @@ often, review and raise `max_searches_per_day` to match. Cached profiles do not
 consume the budget again. Use `seed` for a broad historical catalog instead of
 making the active observation window permanently broad.
 
-The daily research limit resets at midnight UTC. When it is reached, the
-controller records the next attempt at that reset instead of running backoff
-retries that cannot succeed. `max_searches_per_species` is a total for each
+The daily research limit resets at midnight UTC, and a clock that steps back
+over midnight does not reset it. When it is reached, the controller records the
+next attempt at that reset instead of running backoff retries that cannot
+succeed. `max_searches_per_species` is a total for each
 bird, not a daily count. It goes back to zero when a run produces a plate,
 when the bird stops and waits for you, and when you retry or replace it.
 Automatic retries keep it. A search that ends without an answer (a timeout, an
@@ -136,7 +137,10 @@ before the job ends. A cycle does not start a bird whose longest possible run
 would not fit the time left in the cycle; the result then reports
 `stopped_for_time: true`. When a later step fails after a reviewed attempt, the
 attempts are kept under `state_dir/archive/<taxon>-<time>-interrupted/` and the
-next try starts from their corrections. When iNaturalist renames a bird, its
+next try starts from their corrections. A plate that passed review but was not
+saved yet is kept there too, and the next cycle approves it without paying for
+it again. `retry TAXON_ID --refresh-research` gives that plate up and makes a new
+one. When iNaturalist renames a bird, its
 cached profile is archived and, with research enabled, researched again under
 the new name; that uses research budget.
 
@@ -716,10 +720,12 @@ While a display cycle is running, the commands stop with `busy`.
 
 ## Runtime state retention
 
-`runs/`, `failed/`, and `rejected/` under the controller `state_dir` grow
-without automatic pruning so failed and rejected work stays available for
-inspection. Check them first when investigating a generation failure. Entries
-are safe to delete once they have been reviewed.
+`failed/` and `rejected/` under the controller `state_dir` grow without
+automatic pruning so failed and rejected work stays available for inspection.
+Check them first when investigating a generation failure. Entries are safe to
+delete once they have been reviewed. `runs/` holds the logs of each run. A
+generation cycle removes the logs that are older than 30 days, but always keeps
+the newest 100 runs. Copy older logs that you want to keep to another place.
 
 `catalog-publish-work/` is disposable publisher scratch space, not retained
 generation evidence. Each publication invocation removes abandoned

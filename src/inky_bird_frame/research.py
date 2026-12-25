@@ -30,6 +30,7 @@ class ResearchBudget:
     | Owner replacement of an approved plate   | reset to 0        | kept           |
     | Owner rejection of a pending plate       | kept (already 0)  | kept           |
     | New UTC day                              | kept              | starts at 0    |
+    | Clock steps back to the day before       | kept              | kept           |
 
     The per-species limit is checked against the run's total; the daily limit
     against the day's total. tests/test_research_allowance.py walks every row.
@@ -43,10 +44,11 @@ class ResearchBudget:
     def consume(self, taxon_id: int, now: datetime | None = None) -> None:
         current = (now or datetime.now(UTC)).astimezone(UTC)
         day, total, species, totals = self._read()
-        if day != current.date():
-            total = 0
-            species = {}
-        retry_at = datetime.combine(current.date() + timedelta(days=1), time.min, tzinfo=UTC)
+        # A clock that steps back over midnight starts no new day, but one that ran far
+        # ahead must not hold the total until that day comes.
+        if not timedelta(0) <= day - current.date() <= timedelta(days=1):
+            day, total, species = current.date(), 0, {}
+        retry_at = datetime.combine(day + timedelta(days=1), time.min, tzinfo=UTC)
         if total >= self.daily_limit:
             raise ResearchLimitError(
                 f"Daily research limit of {self.daily_limit} searches has been reached",
@@ -59,7 +61,7 @@ class ResearchBudget:
             )
         species[taxon_id] = species.get(taxon_id, 0) + 1
         totals[taxon_id] = totals.get(taxon_id, 0) + 1
-        self._write(current.date(), total + 1, species, totals)
+        self._write(day, total + 1, species, totals)
 
     def refund(self, taxon_id: int, now: datetime | None = None) -> None:
         """Return one search that ended without an answer."""
@@ -68,7 +70,7 @@ class ResearchBudget:
         if totals.get(taxon_id, 0) <= 0:
             return
         totals[taxon_id] -= 1
-        if day == current.date() and species.get(taxon_id, 0) > 0:
+        if day >= current.date() and species.get(taxon_id, 0) > 0:
             species[taxon_id] -= 1
             total = max(total - 1, 0)
         self._write(day, total, species, totals)

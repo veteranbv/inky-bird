@@ -126,6 +126,10 @@ def search_next_day(config: AppConfig) -> None:
     _research_budget(config).consume(FIRST.taxon_id, datetime.now(UTC) + timedelta(days=1))
 
 
+def search_after_step_back(config: AppConfig) -> None:
+    _research_budget(config).consume(FIRST.taxon_id, datetime.now(UTC) - timedelta(days=1))
+
+
 # Start: this bird has used one search; another bird one more, both today.
 # (event, what it does, this bird's total after, today's shared total after,
 #  which day the shared total is read for)
@@ -143,6 +147,7 @@ ROWS: list[tuple[str, Callable[[AppConfig], object], int, int, int]] = [
     ("owner replacement request", owner_replacement, 0, 2, 0),
     ("owner rejection", owner_rejection, 1, 2, 0),
     ("search on the next day", search_next_day, 2, 1, 1),
+    ("search after the clock steps back", search_after_step_back, 2, 3, 0),
 ]
 
 

@@ -36,6 +36,36 @@ class ResearchBudgetTests(unittest.TestCase):
             budget.consume(1, now)
             budget.consume(2, now + timedelta(minutes=2))
 
+    def test_a_clock_that_steps_back_does_not_reset_the_daily_total(self) -> None:
+        day = datetime(2026, 7, 10, 0, 1, tzinfo=UTC)
+        before = day - timedelta(minutes=2)
+        with TemporaryDirectory() as temporary:
+            budget = ResearchBudget(Path(temporary) / "budget.json", daily_limit=2, species_limit=9)
+            budget.consume(1, day)
+            budget.consume(1, before)
+            for now in (before, day):
+                with self.assertRaisesRegex(ResearchLimitError, "Daily research limit") as limit:
+                    budget.consume(2, now)
+                self.assertEqual(limit.exception.retry_at, datetime(2026, 7, 11, tzinfo=UTC))
+            budget.refund(1, before)
+            budget.consume(2, before)
+            with self.assertRaises(ResearchLimitError):
+                budget.consume(2, day)
+            budget.consume(2, datetime(2026, 7, 11, tzinfo=UTC))
+
+    def test_a_clock_that_ran_far_ahead_does_not_block_research(self) -> None:
+        now = datetime(2026, 7, 10, tzinfo=UTC)
+        for ahead in (2, 3650):
+            with self.subTest(ahead=ahead), TemporaryDirectory() as temporary:
+                budget = ResearchBudget(
+                    Path(temporary) / "budget.json", daily_limit=1, species_limit=9
+                )
+                budget.consume(1, now + timedelta(days=ahead))
+                budget.consume(1, now)
+                with self.assertRaises(ResearchLimitError) as limit:
+                    budget.consume(1, now)
+                self.assertEqual(limit.exception.retry_at, now + timedelta(days=1))
+
     def test_species_limit_is_a_total_across_days(self) -> None:
         now = datetime(2026, 7, 10, tzinfo=UTC)
         with TemporaryDirectory() as temporary:

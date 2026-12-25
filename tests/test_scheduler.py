@@ -218,6 +218,60 @@ class SchedulerTests(unittest.TestCase):
         ]
         assert [stamp for name, stamp in calls if name == "generate"] == [0.0, 120.0, 420.0]
 
+    def test_a_waiting_retry_runs_soon_after_other_work_held_the_lock(self) -> None:
+        for busy_job in ("refresh", "generate"):
+            with self.subTest(busy_job=busy_job):
+                calls = self.run_with_a_busy_job(busy_job, wake="retry-request")
+
+                self.assertEqual(
+                    [stamp for name, stamp in calls if name == busy_job][:3], [0.0, 60.0, 120.0]
+                )
+                self.assertEqual(
+                    [stamp for name, stamp in calls if name == "generate"][-2:], [120.0, 21720.0]
+                )
+
+    def run_with_a_busy_job(
+        self, busy_job: str, wake: str | None, exit_code: int = 3
+    ) -> list[tuple[str, float]]:
+        """Run for 30000 seconds; the job finds its lock held during the first 100.
+
+        3 is the exit code of a command that finds its lock held.
+        """
+        clock = FakeClock()
+        calls: list[tuple[str, float]] = []
+
+        def runner(arguments: tuple[str, ...]) -> int:
+            nonlocal wake
+            calls.append((arguments[0], clock.now))
+            if arguments[0] == busy_job and clock.now < 100:
+                return exit_code
+            if arguments[0] == "generate":
+                wake = None
+            return 0
+
+        run_scheduler(
+            [
+                ScheduledJob("refresh", ("refresh",), 3600),
+                ScheduledJob("generate", ("generate",), 21600, True),
+            ],
+            runner,
+            stop_requested=lambda: clock.now > 30000,
+            wait=clock.wait,
+            monotonic=clock.monotonic,
+            wake_provider=lambda: wake,
+        )
+        return calls
+
+    def test_a_busy_run_without_a_waiting_retry_keeps_its_schedule(self) -> None:
+        calls = self.run_with_a_busy_job("generate", wake=None)
+
+        self.assertEqual([stamp for name, stamp in calls if name == "generate"], [0.0, 21600.0])
+
+    def test_a_run_that_fails_for_another_reason_keeps_its_schedule(self) -> None:
+        calls = self.run_with_a_busy_job("generate", wake="retry-request", exit_code=1)
+
+        self.assertEqual([stamp for name, stamp in calls if name == "generate"], [0.0, 21600.0])
+
     def test_reported_next_check_is_after_completion_not_start(self) -> None:
         clock = FakeClock()
         schedules: list[tuple[str, float]] = []

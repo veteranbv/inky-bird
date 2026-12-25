@@ -21,7 +21,9 @@ is not redrawn, and a new plate still waits for you to look at it.
 
 Choose **Try at the next check** to wait for the normal schedule. **Try as soon
 as possible** asks the existing scheduler to
-refresh sources and check generation after its current job finishes. This action
+refresh sources and check generation after its current job finishes. When other
+work, such as a command you started yourself, holds the generation lock, the
+scheduler tries again every minute until your request is prepared. This action
 is available only while generation is enabled and Inky's scheduler is running.
 Installations that use separate system timers can use the scheduled queue.
 Neither action starts a model in the web service or interrupts an active plate.

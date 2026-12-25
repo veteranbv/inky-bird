@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import errno
 import io
 import json
+import os
+import shutil
 import signal
 import unittest
 from argparse import Namespace
 from collections.abc import Iterator
 from contextlib import contextmanager, redirect_stdout
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -50,6 +54,7 @@ from inky_bird_frame.installation import (
 )
 from inky_bird_frame.journal import JournalService, terminal_failure
 from inky_bird_frame.models import ProfileConflict, QualityReview, SpeciesProfileData
+from inky_bird_frame.recovery import retry_species
 from inky_bird_frame.research import ResearchBudget
 from inky_bird_frame.retry import RetryStore
 
@@ -119,6 +124,20 @@ FAILED_REVIEW = QualityReview(
     True,
     ("Crest is too short",),
     correction_findings=("Crest is too short",),
+)
+
+PASSED_REVIEW = QualityReview(
+    True,
+    5,
+    5,
+    5,
+    5,
+    True,
+    (),
+    verification_sources=(
+        {"title": "Cornell", "url": "https://www.allaboutbirds.org/x"},
+        {"title": "Audubon", "url": "https://www.audubon.org/y"},
+    ),
 )
 
 
@@ -480,6 +499,21 @@ def test_a_stop_during_a_later_bird_keeps_the_earlier_birds_notice(
 
     assert queued_before_second == [notice]
     assert _queued_notices(config) == [notice]
+
+
+def test_each_held_plate_of_a_bird_is_announced_once(tmp_path: Path) -> None:
+    config = _config_with_notices(str(tmp_path))
+    refresh(config, [CARDINAL])
+    pending = config.controller.state_dir / "pending/9083-northern-cardinal"
+    for plates, reviews in ((1, [PASSED_REVIEW]), (2, [FAILED_REVIEW, PASSED_REVIEW])):
+        with fake_codex([None] * len(reviews), reviews):
+            generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+        # The plate no longer matches its manifest, so approval holds it for the owner.
+        write_png(pending / "portrait.png", color=(1, 1, 1))
+        for _ in range(2):
+            assert _generate(config) == 0
+        assert _queued_notices(config) == ["Generation stopped for Northern Cardinal"] * plates
+        shutil.rmtree(pending)
 
 
 @pytest.mark.parametrize("broken", ["_read_discovery_snapshot", "_write_active_catalog"])
@@ -1150,6 +1184,318 @@ class KeptAttemptTests(unittest.TestCase):
             self.assertIsNone(guidance.source_plate)
 
 
+@contextmanager
+def no_room_for_plates() -> Iterator[None]:
+    """A full disk below the state directory: a small file still fits, a copied plate does not."""
+    copy = shutil.copyfile
+
+    def copyfile(source: Path, destination: Path, **options: bool) -> object:
+        if "/state/" in str(destination) and str(destination).endswith(".png"):
+            Path(destination).write_bytes(b"")
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return copy(source, destination, **options)
+
+    with patch("shutil.copyfile", copyfile):
+        yield
+
+
+class FailedRunTests(unittest.TestCase):
+    def test_a_failed_run_is_saved_whole_on_a_full_disk(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            refresh(config, [CARDINAL])
+            with fake_codex([None] * 3, [FAILED_REVIEW] * 3), no_room_for_plates():
+                result = run_generation_cycle(config)
+            failed = list((config.controller.state_dir / "failed").iterdir())
+            contents = sorted(path.name for path in failed[0].iterdir())
+            work = list((config.controller.state_dir / "work").iterdir())
+            retried = retry_species(config, CARDINAL.taxon_id)
+
+        self.assertIs(first_failure(result)["terminal"], True)
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(
+            contents,
+            ["attempt-01", "attempt-02", "attempt-03", "attempt-history.json", "profile.json"],
+        )
+        self.assertEqual(work, [])
+        self.assertEqual(retried["taxon_id"], CARDINAL.taxon_id)
+
+    def test_a_stop_before_a_failed_run_is_saved_leaves_no_partial_one(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            with (
+                fake_codex([None] * 3, [FAILED_REVIEW] * 3),
+                patch(
+                    "inky_bird_frame.controller.fsync_tree",
+                    side_effect=GenerationStopRequested(signal.SIGTERM),
+                ),
+                self.assertRaises(GenerationStopRequested),
+            ):
+                generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+            failed = list((config.controller.state_dir / "failed").glob("*"))
+
+        self.assertEqual(failed, [])
+
+
+class InterruptedSaveTests(unittest.TestCase):
+    """A stop or a full disk after the last review must not cost the paid plates."""
+
+    def interrupt_save(self, config: AppConfig, reviews: list[QualityReview]) -> None:
+        # The save step waits for the catalog lock; the stop signal ends that wait.
+        stop = GenerationStopRequested(signal.SIGTERM)
+        with (
+            fake_codex([None] * len(reviews), reviews),
+            patch("inky_bird_frame.controller.catalog_state_lock", side_effect=stop),
+            self.assertRaises(GenerationStopRequested),
+        ):
+            generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+
+    def kept_plate(self, config: AppConfig) -> Path:
+        return next((config.controller.state_dir / "archive").glob("*/attempt-*/portrait.png"))
+
+    def test_a_full_disk_does_not_lose_a_passed_plate(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            refresh(config, [CARDINAL])
+            with fake_codex([None], [PASSED_REVIEW]), no_room_for_plates():
+                result = run_generation_cycle(config)
+
+        self.assertEqual(result["failures"], [])
+        generated = result["generated"]
+        assert isinstance(generated, list)
+        self.assertEqual([item["taxon_id"] for item in generated], [CARDINAL.taxon_id])
+
+    def test_the_next_cycle_approves_a_passed_plate_that_a_stop_left_unsaved(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            refresh(config, [CARDINAL])
+            self.interrupt_save(config, [FAILED_REVIEW, PASSED_REVIEW])
+            plate = self.kept_plate(config).read_bytes()
+            stray = config.controller.state_dir / "archive/mine-interrupted/attempt-01"
+            stray.mkdir(parents=True)
+            (stray / "manifest.json").write_text("{}")
+            seed_failures(config, CARDINAL.taxon_id, 1)
+            with generation(AssertionError("paid again")) as call:
+                result = run_generation_cycle(config)
+            approved = config.controller.catalog_dir / "species/9083-northern-cardinal"
+            approved_plate = (approved / "portrait.png").read_bytes()
+            left = [*kept_runs(config, 9083), *(config.controller.state_dir / "pending").iterdir()]
+            store = retries(config)
+
+        call.assert_not_called()
+        published = result["published_pending"]
+        assert isinstance(published, list)
+        self.assertEqual([item["taxon_id"] for item in published], [CARDINAL.taxon_id])
+        self.assertEqual(approved_plate, plate)
+        self.assertEqual(left, [])
+        self.assertIsNone(store.get(CARDINAL.taxon_id))
+        self.assertIsNone(store.quality_guidance(CARDINAL.taxon_id))
+
+    def test_a_stop_right_after_the_save_leaves_the_plate_in_pending(self) -> None:
+        flushed: list[str] = []
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            with (
+                fake_codex([None], [PASSED_REVIEW]),
+                patch(
+                    "inky_bird_frame.controller.fsync_tree",
+                    side_effect=lambda path: flushed.append(path.name),
+                ),
+                patch(
+                    "inky_bird_frame.controller.fsync_directory",
+                    side_effect=GenerationStopRequested(signal.SIGTERM),
+                ),
+                self.assertNoLogs("inky_bird_frame.controller"),
+                self.assertRaises(GenerationStopRequested),
+            ):
+                generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+            pending = config.controller.state_dir / "pending/9083-northern-cardinal"
+            saved = sorted(path.name for path in pending.iterdir())
+            runs = kept_runs(config, CARDINAL.taxon_id)
+
+        self.assertEqual(flushed, ["attempt-01"])
+        self.assertEqual(
+            saved,
+            ["display.png", "manifest.json", "portrait.png", "profile.json", "quality-review.json"],
+        )
+        self.assertEqual(runs, [])
+
+    def test_a_stop_before_a_failed_run_is_saved_keeps_its_last_review(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            self.interrupt_save(config, [FAILED_REVIEW] * 3)
+            guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+            runs = kept_runs(config, CARDINAL.taxon_id)
+
+        self.assertEqual(len(runs), 1)
+        assert guidance is not None
+        self.assertEqual(guidance.findings, ("Crest is too short",))
+        self.assertEqual(guidance.source_plate, f"archive/{runs[0]}/attempt-03/portrait.png")
+
+    def test_a_kept_plate_that_waits_for_the_owner_leaves_only_lasting_corrections(self) -> None:
+        unsourced = replace(PASSED_REVIEW, verification_sources=())
+        for lasting in ((), ("Owner correction",)):
+            with self.subTest(lasting=lasting), TemporaryDirectory() as temporary:
+                config = load(temporary)
+                refresh(config, [CARDINAL])
+                self.interrupt_save(config, [unsourced])
+                source = self.kept_plate(config).relative_to(config.controller.state_dir)
+                retries(config).set_quality_guidance(
+                    CARDINAL.taxon_id,
+                    ("Crest is too short",),
+                    source_plate=source.as_posix(),
+                    invariant_findings=lasting,
+                )
+                with generation(AssertionError("paid again")) as call:
+                    run_generation_cycle(config)
+                pending = [
+                    path.name for path in (config.controller.state_dir / "pending").iterdir()
+                ]
+                runs = kept_runs(config, CARDINAL.taxon_id)
+                guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+
+                call.assert_not_called()
+                self.assertEqual(pending, ["9083-northern-cardinal"])
+                self.assertEqual(runs, [])
+                self.assertEqual(guidance.findings if guidance is not None else (), lasting)
+                self.assertIsNone(guidance.source_plate if guidance is not None else None)
+
+    def test_a_kept_plate_does_not_override_a_newer_decision(self) -> None:
+        def owner_correction(config: AppConfig) -> None:
+            retries(config).set_quality_guidance(CARDINAL.taxon_id, ("Owner correction",))
+
+        def rejected(config: AppConfig) -> None:
+            (config.controller.state_dir / "rejected/9083-northern-cardinal").mkdir(parents=True)
+
+        def damaged(config: AppConfig) -> None:
+            self.kept_plate(config).with_name("manifest.json").write_text("{")
+
+        def nameless(config: AppConfig) -> None:
+            self.kept_plate(config).with_name("manifest.json").write_text("{}")
+
+        for change in (owner_correction, rejected, damaged, nameless):
+            with self.subTest(change=change.__name__), TemporaryDirectory() as temporary:
+                config = load(temporary)
+                self.interrupt_save(config, [PASSED_REVIEW])
+                change(config)
+                with patch("inky_bird_frame.controller.rebuild_catalog_index", return_value=[]):
+                    published = approve_passing_candidates(config)
+                pending = list((config.controller.state_dir / "pending").glob("*"))
+
+                self.assertEqual(published, [])
+                self.assertEqual(pending, [])
+
+    def test_fresh_research_replaces_a_kept_plate_and_a_plain_retry_uses_it(self) -> None:
+        for refresh_research, lasting in ((False, ()), (True, ()), (True, ("Owner correction",))):
+            with (
+                self.subTest(refresh_research=refresh_research, lasting=lasting),
+                TemporaryDirectory() as temporary,
+            ):
+                config = load(temporary)
+                refresh(config, [CARDINAL])
+                self.interrupt_save(config, [PASSED_REVIEW])
+                seed_failures(config, CARDINAL.taxon_id, 1)
+                store = retries(config)
+                kept = store.quality_guidance(CARDINAL.taxon_id)
+                assert kept is not None
+                store.set_quality_guidance(
+                    CARDINAL.taxon_id,
+                    kept.findings,
+                    source_plate=kept.source_plate,
+                    invariant_findings=lasting,
+                )
+                report = retry_species(config, CARDINAL.taxon_id, refresh_research=refresh_research)
+                guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+                with patch("inky_bird_frame.controller.rebuild_catalog_index", return_value=[]):
+                    published = approve_passing_candidates(config)
+
+                self.assertEqual(len(published), 0 if refresh_research else 1)
+                self.assertIs(report["preserved_correction_source"], not refresh_research)
+                if refresh_research:
+                    self.assertEqual(guidance.findings if guidance is not None else (), lasting)
+                    self.assertIsNone(guidance.source_plate if guidance is not None else None)
+
+    def test_fresh_research_keeps_the_corrections_of_a_plate_that_did_not_pass(self) -> None:
+        for rejected in (False, True):
+            with self.subTest(rejected=rejected), TemporaryDirectory() as temporary:
+                config = load(temporary)
+                refresh(config, [CARDINAL])
+                self.interrupt_save(config, [FAILED_REVIEW] * 3)
+                seed_failures(config, CARDINAL.taxon_id, 1)
+                if rejected:
+                    plate = config.controller.state_dir / "archive/9083-rejected/portrait.png"
+                    write_png(plate, color=(200, 40, 40))
+                    plate.with_name("manifest.json").write_text('{"status": "rejected"}')
+                    retries(config).set_quality_guidance(
+                        CARDINAL.taxon_id,
+                        ("Bill is orange",),
+                        source_plate="archive/9083-rejected/portrait.png",
+                    )
+                before = retries(config).quality_guidance(CARDINAL.taxon_id)
+                retry_species(config, CARDINAL.taxon_id, refresh_research=True)
+
+                self.assertIsNotNone(before)
+                self.assertEqual(retries(config).quality_guidance(CARDINAL.taxon_id), before)
+
+    def held_birds(self, config: AppConfig) -> list[object]:
+        """The birds that approval holds, with another one after the cardinal."""
+        other = config.controller.state_dir / "pending/9999-other-bird/manifest.json"
+        other.parent.mkdir(parents=True)
+        other.write_text("{")
+        held: list[dict[str, object]] = []
+        self.assertEqual(approve_passing_candidates(config, held=held), [])
+        return [(item["taxon_id"], item["manifest_sha256"] is None) for item in held]
+
+    def test_a_kept_plate_that_cannot_be_moved_does_not_stop_other_birds(self) -> None:
+        rename = Path.rename
+
+        def refuse_kept(path: Path, target: Path) -> Path:
+            if "-interrupted" in path.parent.name:
+                raise PermissionError(errno.EACCES, "Permission denied")
+            return rename(path, target)
+
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            self.interrupt_save(config, [PASSED_REVIEW])
+            with (
+                patch.object(Path, "rename", refuse_kept),
+                self.assertLogs("inky_bird_frame.controller", "WARNING") as logs,
+            ):
+                held = self.held_birds(config)
+            kept = self.kept_plate(config).is_file()
+            guidance = retries(config).quality_guidance(CARDINAL.taxon_id)
+
+        self.assertEqual(held, [(9999, False)])
+        self.assertTrue(kept)
+        self.assertIsNotNone(guidance)
+        self.assertIn("9083", logs.output[0])
+
+    @unittest.skipIf(os.geteuid() == 0, "root can read every file")
+    def test_an_unreadable_pending_manifest_does_not_stop_other_birds(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            with fake_codex([None], [PASSED_REVIEW]):
+                generate_candidate(config, CARDINAL, config.controller.workspace_dir)
+            pending = config.controller.state_dir / "pending/9083-northern-cardinal"
+            (pending / "manifest.json").chmod(0)
+            held = self.held_birds(config)
+
+        self.assertEqual(held, [(CARDINAL.taxon_id, True), (9999, False)])
+
+    def test_a_kept_plate_of_an_approved_bird_is_not_offered_again(self) -> None:
+        with TemporaryDirectory() as temporary:
+            config = load(temporary)
+            self.interrupt_save(config, [PASSED_REVIEW])
+            with patch(
+                "inky_bird_frame.controller.approved_taxon_ids", return_value={CARDINAL.taxon_id}
+            ):
+                published = approve_passing_candidates(config)
+            pending = list((config.controller.state_dir / "pending").glob("*"))
+
+        self.assertEqual(published, [])
+        self.assertEqual(pending, [])
+
+
 def kept_runs(config: AppConfig, taxon_id: int) -> list[str]:
     archive = config.controller.state_dir / "archive"
     if not archive.exists():
@@ -1248,7 +1594,7 @@ class KeptRunCleanupTests(unittest.TestCase):
                     side_effect=CandidateApprovalError("catalog busy"),
                 ),
             ):
-                run_generation_cycle(config)
+                held = first_failure(run_generation_cycle(config))
             held_runs = kept_runs(config, FIRST.taxon_id)
             pending = config.controller.state_dir / "pending" / "1-first-bird"
             pending.mkdir(parents=True)
@@ -1262,6 +1608,7 @@ class KeptRunCleanupTests(unittest.TestCase):
             runs = kept_runs(config, FIRST.taxon_id)
             guidance = retries(config).quality_guidance(FIRST.taxon_id)
 
+        self.assertIs(held["terminal"], True)
         self.assertEqual(held_runs, [self.OTHER, self.LATEST])
         self.assertEqual(len(published), 1)
         self.assertIsNone(guidance)
