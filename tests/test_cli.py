@@ -624,6 +624,7 @@ class CliTests(unittest.TestCase):
             allow_replacements=True,
             retain_independent_approvals=False,
             transaction_dir=Path("controller-state/catalog-sync-work"),
+            holds_state_lock=True,
         )
 
     def test_catalog_sync_remains_add_only_without_reviewed_migration_opt_in(self) -> None:
@@ -653,6 +654,7 @@ class CliTests(unittest.TestCase):
             allow_replacements=False,
             retain_independent_approvals=False,
             transaction_dir=None,
+            holds_state_lock=False,
         )
 
     def test_catalog_sync_accepts_compose_environment_opt_in(self) -> None:
@@ -686,6 +688,7 @@ class CliTests(unittest.TestCase):
             allow_replacements=True,
             retain_independent_approvals=False,
             transaction_dir=None,
+            holds_state_lock=False,
         )
 
     def test_catalog_sync_accepts_compose_independent_approval_opt_in(self) -> None:
@@ -719,6 +722,7 @@ class CliTests(unittest.TestCase):
             allow_replacements=False,
             retain_independent_approvals=True,
             transaction_dir=None,
+            holds_state_lock=False,
         )
 
     def test_scheduler_requires_explicit_config(self) -> None:

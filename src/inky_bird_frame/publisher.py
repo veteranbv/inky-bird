@@ -116,6 +116,10 @@ class CatalogPublishBusyError(CatalogPublishError, BusyError):
     """Raised when another catalog publication already holds the publish lock."""
 
 
+class _CatalogIndexBehindError(CatalogPublishError):
+    """Raised when every plate is valid and the index only lacks some of them."""
+
+
 @contextmanager
 def exclusive_publish_lock(state_dir: Path) -> Iterator[None]:
     state_dir.mkdir(parents=True, exist_ok=True)
@@ -393,9 +397,8 @@ def _validate_species_directory(
 ) -> tuple[int, str]:
     if directory.is_symlink() or not directory.is_dir():
         raise CatalogPublishError(f"Species path must be a directory, not a symlink: {directory}")
-    # A pending candidate's Finder metadata is left behind at approval; nothing publishes it.
-    ignored = {_FINDER_METADATA} if expected_status == "pending" else set()
-    paths = [path for path in directory.iterdir() if path.name not in ignored]
+    # Finder writes this when the owner browses a folder; nothing copies or publishes it.
+    paths = [path for path in directory.iterdir() if path.name != _FINDER_METADATA]
     files = {path.name for path in paths}
     unexpected = files - _ALLOWED_SPECIES_FILES
     missing = {"manifest.json", "portrait.png", "display.png"} - files
@@ -491,7 +494,7 @@ def validate_pending_candidate(
 def validate_public_catalog(catalog_dir: Path) -> list[CatalogEntry]:
     _validate_catalog_root(catalog_dir, allow_create=False)
     root_entries = {path.name for path in catalog_dir.iterdir()}
-    unexpected_root_entries = root_entries - {"index.json", "species"}
+    unexpected_root_entries = root_entries - {"index.json", "species", _FINDER_METADATA}
     if unexpected_root_entries:
         unexpected = ", ".join(sorted(unexpected_root_entries))
         raise CatalogPublishError(f"Unexpected catalog root entries in {catalog_dir}: {unexpected}")
@@ -512,13 +515,37 @@ def validate_public_catalog(catalog_dir: Path) -> list[CatalogEntry]:
     index = read_json(index_path)
     _check_json_privacy(index, index_path)
     if index != catalog_index_data(entries):
-        raise CatalogPublishError(f"Catalog index does not match species manifests: {catalog_dir}")
+        message = f"Catalog index does not match species manifests: {catalog_dir}"
+        if _index_is_behind(index, entries):
+            raise _CatalogIndexBehindError(message)
+        raise CatalogPublishError(message)
     return entries
 
 
+def _index_is_behind(index: object, entries: list[CatalogEntry]) -> bool:
+    """Whether the index is exact for the plates it lists and only lacks others.
+
+    An approval stopped before its index write leaves this. An index that lists
+    a missing or different plate is damage, not a step to finish.
+    """
+    species = index.get("species") if isinstance(index, dict) else None
+    if not isinstance(species, list):
+        return False
+    listed = [item.get("taxon_id") for item in species if isinstance(item, dict)]
+    return index == catalog_index_data([entry for entry in entries if entry.taxon_id in listed])
+
+
+def _tree_files(root: Path) -> list[Path]:
+    return sorted(
+        path.relative_to(root)
+        for path in root.rglob("*")
+        if path.is_file() and path.name != _FINDER_METADATA
+    )
+
+
 def _trees_match(left: Path, right: Path) -> bool:
-    left_files = sorted(path.relative_to(left) for path in left.rglob("*") if path.is_file())
-    right_files = sorted(path.relative_to(right) for path in right.rglob("*") if path.is_file())
+    left_files = _tree_files(left)
+    right_files = _tree_files(right)
     return left_files == right_files and all(
         (left / relative).read_bytes() == (right / relative).read_bytes() for relative in left_files
     )
@@ -665,8 +692,8 @@ def _validate_catalog_replacement(
 
 
 def _trees_match_without_catalog_migration(left: Path, right: Path) -> bool:
-    left_files = sorted(path.relative_to(left) for path in left.rglob("*") if path.is_file())
-    right_files = sorted(path.relative_to(right) for path in right.rglob("*") if path.is_file())
+    left_files = _tree_files(left)
+    right_files = _tree_files(right)
     if left_files != right_files:
         return False
     for relative in left_files:
@@ -772,6 +799,9 @@ def validate_catalog_additions(
 ) -> list[CatalogEntry]:
     base_entries = validate_public_catalog(base_catalog)
     candidate_entries = validate_public_catalog(candidate_catalog)
+    # A live catalog may hold Finder metadata; a contribution must not add it to the repository.
+    if any(candidate_catalog.rglob(_FINDER_METADATA)):
+        raise CatalogPublishError(f"Catalog contribution must not contain {_FINDER_METADATA}")
     candidate_by_taxon = {entry.taxon_id: entry for entry in candidate_entries}
 
     for base_entry in base_entries:
@@ -858,7 +888,7 @@ def replace_public_catalog_taxon(
         staged = transaction / "replacement" / source.name
         backup = transaction / "approved" / destination.name
         backup.parent.mkdir()
-        shutil.copytree(source, staged)
+        shutil.copytree(source, staged, ignore=shutil.ignore_patterns(_FINDER_METADATA))
         staged_manifest_path = staged / "manifest.json"
         staged_manifest = read_json(staged_manifest_path)
         if not isinstance(staged_manifest, dict):
@@ -1008,7 +1038,7 @@ def _validate_catalog_transaction(transaction: Path, *, private: bool = False) -
 
 def _recover_catalog_transactions(
     destination_catalog: Path, *, transaction_dir: Path | None = None
-) -> bool:
+) -> None:
     destination_species = destination_catalog / "species"
     committed_transactions = _catalog_transactions(
         destination_catalog, committed=True, transaction_dir=transaction_dir
@@ -1027,7 +1057,6 @@ def _recover_catalog_transactions(
         validate_public_catalog(destination_catalog)
         for transaction in active_transactions:
             shutil.rmtree(transaction)
-    return bool(active_transactions)
 
 
 def _new_catalog_transaction(
@@ -1061,6 +1090,7 @@ def sync_public_catalog(
     allow_replacements: bool = False,
     retain_independent_approvals: bool = False,
     transaction_dir: Path | None = None,
+    holds_state_lock: bool = False,
 ) -> dict[str, object]:
     source_entries = validate_public_catalog(source_catalog)
     all_source_taxa = {entry.taxon_id for entry in source_entries}
@@ -1078,18 +1108,15 @@ def sync_public_catalog(
     )
     _validate_catalog_root(destination_catalog, allow_create=True)
     destination_species = destination_catalog / "species"
-    recovered_transaction = _recover_catalog_transactions(
-        destination_catalog, transaction_dir=transaction_dir
-    )
+    if holds_state_lock:
+        # No approval is running, so this is what a cut-off one left of its copy. The
+        # pending plate is still complete.
+        clear_catalog_staging(destination_catalog)
+    # This also rebuilds the index and validates the result when it finds a transaction.
+    _recover_catalog_transactions(destination_catalog, transaction_dir=transaction_dir)
     if (destination_catalog / "index.json").exists():
-        try:
-            validate_public_catalog(destination_catalog)
-        except CatalogPublishError:
-            if not recovered_transaction:
-                raise
-            for directory in _species_directories(destination_species):
-                _validate_species_directory(directory)
-            rebuild_catalog_index(destination_catalog)
+        # Every sync writes and checks the index again below, also one that copies nothing.
+        with suppress(_CatalogIndexBehindError):
             validate_public_catalog(destination_catalog)
     elif _species_directories(destination_species):
         for directory in _species_directories(destination_species):
@@ -1156,7 +1183,7 @@ def sync_public_catalog(
                     staged = transaction / "replacement" / source.name
                     backup = transaction / "approved" / destination.name
                     backup.parent.mkdir(exist_ok=True)
-                    shutil.copytree(source, staged)
+                    shutil.copytree(source, staged, ignore=shutil.ignore_patterns(_FINDER_METADATA))
                     _validate_species_directory(staged)
                     destination.replace(backup)
                     staged.replace(destination)
@@ -1172,7 +1199,7 @@ def sync_public_catalog(
                 existing.append(taxon_id)
                 continue
             staged = transaction / source.name
-            shutil.copytree(source, staged)
+            shutil.copytree(source, staged, ignore=shutil.ignore_patterns(_FINDER_METADATA))
             _validate_species_directory(staged)
             staged.replace(destination_species / source.name)
             published.append(

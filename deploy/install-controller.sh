@@ -1235,6 +1235,7 @@ if mode != "render":
             config.controller.catalog_dir,
             allow_replacements=True,
             retain_independent_approvals=True,
+            holds_state_lock=True,
         )
 if mode == "sync":
     sys.exit(0)

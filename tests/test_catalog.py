@@ -617,6 +617,27 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(species_entries, [])
         self.assertFalse(staging_exists)
 
+    def test_a_stop_during_the_staged_copy_leaves_no_staging_directory(self) -> None:
+        species = BirdSpecies(7513, "Carolina Wren", "Thryothorus ludovicianus", 5, "test")
+        review = QualityReview(True, 4, 4, 4, 4, True, ())
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            state = root / "state"
+            catalog = root / "catalog"
+            candidate = make_candidate(state, species, review)
+
+            with (
+                patch("inky_bird_frame.catalog.fsync_tree", side_effect=KeyboardInterrupt),
+                self.assertRaises(KeyboardInterrupt),
+            ):
+                approve_candidate(state, catalog, species.taxon_id)
+
+            pending_exists = (candidate / "manifest.json").is_file()
+            staging_exists = (catalog / ".staging").exists()
+
+        self.assertTrue(pending_exists)
+        self.assertFalse(staging_exists)
+
     def test_staged_copy_is_flushed_before_it_is_renamed_into_the_catalog(self) -> None:
         species = BirdSpecies(7513, "Carolina Wren", "Thryothorus ludovicianus", 5, "test")
         review = QualityReview(True, 4, 4, 4, 4, True, ())

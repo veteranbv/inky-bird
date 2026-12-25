@@ -863,6 +863,7 @@ def catalog_sync_command(args: argparse.Namespace) -> int:
             allow_replacements=apply_reviewed_migrations,
             retain_independent_approvals=retain_independent_approvals,
             transaction_dir=args.state_dir / "catalog-sync-work" if args.state_dir else None,
+            holds_state_lock=args.state_dir is not None,
         )
     print_result(
         {
