@@ -45,7 +45,7 @@ suppression during controller and display outages.
 
 | Spec | Covered Files | Invariants | Explicit Bounds |
 | :--- | :--- | :--- | :--- |
-| `NotificationOutboxLifecycle.tla` / `.cfg` | `src/inky_bird_frame/notifications.py` | `TypeOK`, `NoLostRecovery`, `CooldownRespected`, `NoStaleIncidentReuse`, `RecoveryMatchesDegradation`, `NoSilentDeliveryWithoutDestination`, `DispatchLockConsistent`, `MergePreservesRequeued` | `Destinations = {"d1", "d2"}`, `MaxIncidents = 2`, `MaxAttempts = 2`, `MaxClock = 3` |
+| `NotificationOutboxLifecycle.tla` / `.cfg` | `src/inky_bird_frame/notifications.py` | `TypeOK`, `NoLostRecovery`, `CooldownRespected`, `NoStaleIncidentReuse`, `RecoveryMatchesDegradation`, `NoSilentDeliveryWithoutDestination`, `DispatchLockConsistent`, `MergePreservesRequeued`, `AtMostOneUnsavedSend`, `EverySendIsCounted`, `AttemptsStayWithinLimit` | `Destinations = {"d1", "d2"}`, `MaxIncidents = 2`, `MaxAttempts = 2`, `MaxClock = 3` |
 
 ### Browser Retry Intents and Operator Recovery
 
