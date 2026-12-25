@@ -153,6 +153,16 @@ def test_native_installers_finish_without_exposing_or_blocking_owner_registratio
     assert "set(p.name for p in path.parent.iterdir()) == {'config.toml'}" in workflow
 
 
+def test_build_downloads_retry_so_one_server_error_does_not_fail_the_job() -> None:
+    root = Path(__file__).resolve().parents[1]
+    for name, expected in (("Dockerfile", 1), (".github/workflows/ci.yml", 4)):
+        text = (root / name).read_text().replace("\\\n", " ")
+        downloads = re.findall(r"\bcurl -[^;\n]*", text)
+        assert len(downloads) == expected, name
+        for download in downloads:
+            assert "--retry 5 --retry-all-errors" in download, f"{name}: {download}"
+
+
 def test_docker_bootstrap_applies_only_reviewed_catalog_migrations() -> None:
     compose = (Path(__file__).resolve().parents[1] / "compose.yaml").read_text()
 
