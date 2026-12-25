@@ -4,7 +4,8 @@
 \* Models atomic pending-to-approved catalog promotion with crash recovery,
 \* immutability against conflicting candidates, rejection move-before-rewrite,
 \* explicit withdrawal rollback, and pull-only display panel update with
-\* SIGTERM deferral until state.json is atomically committed.
+\* SIGTERM deferral until state.json is atomically committed. state.json forgets
+\* its plate before the panel changes, so a draw that is cut off is repeated.
 EXTENDS Naturals
 
 CONSTANTS MaxCrashes
@@ -23,9 +24,9 @@ VARIABLES
     catPc,              \* {"idle", "staged", "renamed", "unlinked", "withdrawing"}
     catCandidate,       \* {"none", "P1", "P2"}
     \* Display node state (pull-only, separate host/process)
-    displayPc,          \* {"idle", "fetched", "deferred_draw", "deferred_write", "stopped"}
-    panelPlate,         \* {"none", "P1", "P2"}
-    statePlate,         \* {"none", "P1", "P2"}
+    displayPc,          \* {"idle", "fetched", "deferred_forget", "deferred_draw", "deferred_write", "stopped"}
+    panelPlate,         \* {"none", "P1", "P2", "other"} (other: a partial draw or the owner's image)
+    statePlate,         \* {"none", "P1", "P2"} (none: no plate is known to be on the panel)
     fetchedPlate,       \* {"none", "P1", "P2"}
     sigtermDeferred,    \* BOOLEAN
     sigtermPending,     \* BOOLEAN
@@ -37,6 +38,7 @@ vars == <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedVa
           sigtermDeferred, sigtermPending, crashesLeft>>
 
 Plates == {"none", "P1", "P2"}
+CriticalSection == {"deferred_forget", "deferred_draw", "deferred_write"}
 
 TypeOK ==
     /\ pendingPlate \in Plates
@@ -49,8 +51,8 @@ TypeOK ==
     /\ withdrewP1 \in BOOLEAN
     /\ catPc \in {"idle", "staged", "renamed", "unlinked", "withdrawing"}
     /\ catCandidate \in Plates
-    /\ displayPc \in {"idle", "fetched", "deferred_draw", "deferred_write", "stopped"}
-    /\ panelPlate \in Plates
+    /\ displayPc \in {"idle", "fetched"} \cup CriticalSection \cup {"stopped"}
+    /\ panelPlate \in Plates \cup {"other"}
     /\ statePlate \in Plates
     /\ fetchedPlate \in Plates
     /\ sigtermDeferred \in BOOLEAN
@@ -241,10 +243,10 @@ RejectPending == \* src/inky_bird_frame/catalog.py:1006-1012
 
 \* ---------------------------------------------------------------------------
 \* Pull-Only Display Node Cycle & SIGTERM Deferral
-\* (src/inky_bird_frame/display_node.py:58-77, 405-572)
+\* (src/inky_bird_frame/display_node.py:57-76, 342-356, 429-602)
 \* ---------------------------------------------------------------------------
 
-DisplayFetchVerified == \* src/inky_bird_frame/display_node.py:418-423, 532-544
+DisplayFetchVerified == \* src/inky_bird_frame/display_node.py:443-448, 561-573
     /\ displayPc = "idle"
     /\ indexPlate # "none"
     /\ indexPlate # statePlate
@@ -254,15 +256,24 @@ DisplayFetchVerified == \* src/inky_bird_frame/display_node.py:418-423, 532-544
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    panelPlate, statePlate, sigtermDeferred, sigtermPending, crashesLeft>>
 
-DisplayEnterDeferral == \* src/inky_bird_frame/display_node.py:545
+DisplayEnterDeferral == \* src/inky_bird_frame/display_node.py:574
     /\ displayPc = "fetched"
     /\ sigtermDeferred' = TRUE
-    /\ displayPc' = "deferred_draw"
+    /\ displayPc' = "deferred_forget"
     /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    panelPlate, statePlate, fetchedPlate, sigtermPending, crashesLeft>>
 
-DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:546
+\* state.json forgets the shown plate before the panel changes.
+DisplayForgetShownPlate == \* src/inky_bird_frame/display_node.py:575, 342-345
+    /\ displayPc = "deferred_forget"
+    /\ statePlate' = "none"
+    /\ displayPc' = "deferred_draw"
+    /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
+                   indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
+                   panelPlate, fetchedPlate, sigtermDeferred, sigtermPending, crashesLeft>>
+
+DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:576
     /\ displayPc = "deferred_draw"
     /\ panelPlate' = fetchedPlate
     /\ displayPc' = "deferred_write"
@@ -270,16 +281,39 @@ DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:546
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    statePlate, fetchedPlate, sigtermDeferred, sigtermPending, crashesLeft>>
 
+\* Power loss, a kill or a panel error in the middle of the draw.
+DisplayDrawCutOff == \* src/inky_bird_frame/display_node.py:576
+    /\ displayPc = "deferred_draw"
+    /\ crashesLeft > 0
+    /\ crashesLeft' = crashesLeft - 1
+    /\ panelPlate' = "other"
+    /\ fetchedPlate' = "none"
+    /\ sigtermDeferred' = FALSE
+    /\ sigtermPending' = FALSE
+    /\ displayPc' = "idle"
+    /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
+                   indexPlate, rejectedCount, withdrewP1, catPc, catCandidate, statePlate>>
+
+\* The owner draws an image by hand, under the lock of the display cycle.
+DisplayShowOutsideRotation == \* src/inky_bird_frame/display_node.py:348-356
+    /\ displayPc = "idle"
+    /\ statePlate # "none"
+    /\ statePlate' = "none"
+    /\ panelPlate' = "other"
+    /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
+                   indexPlate, rejectedCount, withdrewP1, catPc, catCandidate, displayPc,
+                   fetchedPlate, sigtermDeferred, sigtermPending, crashesLeft>>
+
 DisplayReceiveSigterm == \* src/inky_bird_frame/display_node.py:65-69
     /\ sigtermDeferred = TRUE
     /\ sigtermPending = FALSE
-    /\ displayPc \in {"deferred_draw", "deferred_write"}
+    /\ displayPc \in CriticalSection
     /\ sigtermPending' = TRUE
     /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    displayPc, panelPlate, statePlate, fetchedPlate, sigtermDeferred, crashesLeft>>
 
-DisplayWriteStateAndExitDeferral == \* src/inky_bird_frame/display_node.py:547-560, 72-76
+DisplayWriteStateAndExitDeferral == \* src/inky_bird_frame/display_node.py:577-590, 71-76
     /\ displayPc = "deferred_write"
     /\ statePlate' = fetchedPlate
     /\ sigtermDeferred' = FALSE
@@ -327,7 +361,10 @@ Next ==
     \/ RejectPending
     \/ DisplayFetchVerified
     \/ DisplayEnterDeferral
+    \/ DisplayForgetShownPlate
     \/ DisplayDrawPanel
+    \/ DisplayDrawCutOff
+    \/ DisplayShowOutsideRotation
     \/ DisplayReceiveSigterm
     \/ DisplayWriteStateAndExitDeferral
     \/ DisplayRestartAfterStop
@@ -350,15 +387,15 @@ NoPlateLostDuringApproval ==
     (catPc \in {"staged", "renamed", "unlinked"}) =>
         (pendingPlate = catCandidate \/ approvedPlate = catCandidate)
 
-\* Display node never exits deferral (idle or stopped) with panel and state.json disagreeing.
+\* A plate that state.json names at rest is on the panel, so "unchanged" is never false.
 DisplayPanelMatchesStateAtRest ==
-    (displayPc \in {"idle", "stopped"}) => (panelPlate = statePlate)
+    (displayPc \in {"idle", "stopped"}) => (statePlate \in {"none", panelPlate})
 
-\* Display state never advances before panel draw completes.
+\* While the panel changes, state.json names no plate: a cut-off draw is repeated.
 StateNeverAheadOfPanel ==
-    (displayPc = "deferred_draw") => (statePlate = panelPlate)
+    (displayPc \in {"deferred_draw", "deferred_write"}) => (statePlate = "none")
 
 \* SIGTERM is only ever deferred while inside the panel-draw/state-write critical section.
 DeferralScopedToCriticalSection ==
-    sigtermDeferred <=> (displayPc \in {"deferred_draw", "deferred_write"})
+    sigtermDeferred <=> (displayPc \in CriticalSection)
 ====

@@ -23,8 +23,11 @@ from inky_bird_frame.catalog import write_candidate_manifest
 from inky_bird_frame.cli import main
 from inky_bird_frame.config import AppConfig, NotificationEvent, load_config
 from inky_bird_frame.controller import DiscoveryResult
+from inky_bird_frame.display_node import exclusive_display_cycle_lock
+from inky_bird_frame.errors import ConfigurationError
 from inky_bird_frame.geo import DiscoveryLocation
 from inky_bird_frame.models import QualityReview, SourceLink, SpeciesProfileData
+from inky_bird_frame.native_names import NativeLayout
 from inky_bird_frame.notifications import NotificationItem, notification_state_path
 
 Envelope = dict[str, Any]
@@ -316,7 +319,11 @@ def test_prepare_and_display_image_send_only_when_asked(
         shown.append(image)
         return (1600, 1200)
 
-    with patch("inky_bird_frame.cli.show_on_inky", panel):
+    layout = NativeLayout("inky-bird", tmp_path, tmp_path, tmp_path / "missing.toml")
+    with (
+        patch("inky_bird_frame.cli.resolve_native_layout", return_value=layout) as resolve,
+        patch("inky_bird_frame.cli.show_on_inky", panel),
+    ):
         code, envelope = run(capsys, "prepare-image", str(source), "--output-dir", str(output))
         assert code == 0
         data = envelope["data"]
@@ -339,6 +346,53 @@ def test_prepare_and_display_image_send_only_when_asked(
         "display_size": [1600, 1200],
     }
     assert shown == [shown[0], shown[0]]
+    # The files name the installation; asking the service manager is not needed.
+    resolve.assert_called_with(check_services=False)
+
+
+@pytest.mark.parametrize("command", ["display-image", "prepare-image"])
+@pytest.mark.parametrize("named", [True, False], ids=["--config", "installed config"])
+def test_an_image_drawn_by_hand_makes_the_frame_draw_its_plate_again(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path, command: str, named: bool
+) -> None:
+    source = tmp_path / "image.png"
+    Image.new("RGB", (1600, 1200), "white").save(source)
+    path, config = installation(capsys, tmp_path)
+    # A service gets this key from its own environment; drawing does not need it.
+    key = '"zip_code" = "00000"\n"sources" = ["ebird"]\n"ebird_api_key_env" = "SYNTHETIC_UNSET_KEY"'
+    path.write_text(path.read_text().replace('"sources" = []', key))
+    with pytest.raises(ConfigurationError, match="SYNTHETIC_UNSET_KEY"):
+        load_config(path)
+    state_dir = config.display_node.state_dir
+    layout = NativeLayout("inky-bird", tmp_path, tmp_path, tmp_path if named else path)
+    arguments = [command, str(source), *(["--config", str(path)] if named else [])]
+    if command == "prepare-image":
+        arguments += ["--output-dir", str(tmp_path / "prepared"), "--display"]
+    recorded: list[object] = []
+
+    def panel(_image: Path) -> tuple[int, int]:
+        state = state_dir / "state.json"
+        recorded.append(json.loads(state.read_text()) if state.is_file() else None)
+        return (1600, 1200)
+
+    with (
+        patch("inky_bird_frame.cli.resolve_native_layout", return_value=layout),
+        patch("inky_bird_frame.display_node.show_on_inky", panel),
+    ):
+        # A computer without a frame only draws; nothing is created for one.
+        assert run(capsys, *arguments)[0] == 0
+        assert recorded == [None] and not state_dir.exists()
+        state_dir.mkdir(parents=True)
+        shown = {"schema_version": 2, "next_index": 3, "last_sha256": "a" * 64}
+        (state_dir / "state.json").write_text(json.dumps(shown))
+        assert run(capsys, *arguments)[0] == 0
+        assert recorded[1] == {**shown, "last_sha256": ""}
+        with exclusive_display_cycle_lock(state_dir):
+            code, envelope = run(capsys, *arguments)
+        assert (code, envelope["error"]["type"], len(recorded)) == (3, "busy", 2)
+        (state_dir / "state.json").write_text("[]")
+        code, envelope = run(capsys, *arguments)
+        assert (code, envelope["error"]["type"], len(recorded)) == (1, "catalog", 2)
 
 
 @pytest.mark.parametrize(

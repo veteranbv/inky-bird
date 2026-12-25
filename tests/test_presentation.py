@@ -510,6 +510,41 @@ def test_pairing_pause_is_per_client_and_forgets_finished_pauses(tmp_path: Path)
         assert set(access._pair_requests) == {"198.51.100.7"}
 
 
+def test_pairing_approved_after_the_clock_went_back_keeps_every_screen_working(
+    tmp_path: Path,
+) -> None:
+    config, journal, access = fixture(tmp_path)
+    clock = _Clock()
+    with patch("inky_bird_frame.presentation.datetime", clock):
+        clock.at += timedelta(days=2)
+        secret, _ = access.request_pair("")
+        clock.at -= timedelta(days=2)
+        status = cast(dict[str, Any], access.status())
+        access.update(
+            revision=status["revision"],
+            action="pair",
+            id=status["grants"][0]["id"],
+            name="Kitchen",
+            view="all",
+            days=1,
+            confirm=True,
+        )
+        paired = access.authenticate(secret, "viewer")
+        assert paired.created_at == clock.at.timestamp()
+        assert paired.expires_at - paired.created_at == 86400
+        # An earlier version saved such a screen with the time of its request.
+        # Only the expiry decides about access, so that file is still readable.
+        saved = json.loads(access.path.read_text())
+        saved["grants"][0]["created_at"] += 2 * 86400
+        access.path.write_text(json.dumps(saved))
+        reopened = PresentationAccess(config.state_dir, journal)
+        assert reopened.authenticate(secret, "viewer").name == "Kitchen"
+        clock.at += timedelta(days=1)
+        with pytest.raises(AccessDeniedError):
+            reopened.authenticate(secret, "viewer")
+        assert reopened.status()["grants"] == []
+
+
 def test_a_full_screen_list_still_refuses_new_pairing(tmp_path: Path) -> None:
     _, _, access = fixture(tmp_path)
     for index in range(MAX_GRANTS):

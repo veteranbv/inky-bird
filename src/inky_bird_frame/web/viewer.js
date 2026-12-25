@@ -4,6 +4,8 @@ import { clampedNotice } from '/app/ui.js';
 const main = document.querySelector('#main');
 // A hung request must not stop a wall screen: every request ends by this deadline.
 const REQUEST_TIMEOUT = 20000;
+// The server's answers that say this browser may not show the screen.
+const ACCESS_ENDED = ['sign_in_required', 'secure_access_required'];
 const el = (tag, text = '') => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -343,7 +345,7 @@ function present(initial) {
       await show(position);
     } catch (error) {
       if (!live()) return;
-      if (error.code === 'sign_in_required' || error.code === 'secure_access_required') {
+      if (ACCESS_ENDED.includes(error.code)) {
         unavailable(error.message);
         return;
       }
@@ -359,16 +361,23 @@ async function start() {
   try {
     present(await api('/v1/screen/view'));
   } catch (error) {
+    if (ACCESS_ENDED.includes(error.code)) {
+      main.replaceChildren(
+        el('h1', 'Show birds here'),
+        el('p', 'Pair this browser to show your plates here, without signing in.'),
+        button('Pair this screen', pair),
+      );
+      return;
+    }
+    // Any other failure says nothing about pairing, and nobody may be near a wall screen.
+    const status = el('p', error.message);
+    status.setAttribute('role', 'status');
     main.replaceChildren(
-      el('h1', 'Show birds here'),
-      el(
-        'p',
-        error.code === 'offline'
-          ? error.message
-          : 'Pair this browser to show your plates here, without signing in.',
-      ),
-      button('Pair this screen', pair),
+      el('h1', 'Connecting to Inky'),
+      status,
+      el('p', 'This page tries again every 15 seconds.'),
     );
+    timer = setTimeout(start, 15000);
   }
 }
 addEventListener('pagehide', () => {

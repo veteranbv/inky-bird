@@ -6,6 +6,7 @@ import random
 import signal
 import unittest
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -527,6 +528,47 @@ class DisplayNodeTests(unittest.TestCase):
 
         self.assertEqual(state_after_failure, original_state)
 
+    def test_a_plate_replaced_by_a_draw_that_never_finished_is_drawn_again(self) -> None:
+        """A power loss or a panel error in the middle of a draw leaves the
+        panel without the plate the state still names."""
+        images = {1: b"one", 2: b"two"}
+        with TemporaryDirectory() as temporary:
+            state_path = Path(temporary) / "state.json"
+            config = DisplayNodeConfig("http://controller.test", Path(temporary))
+
+            def cycle(taxon_id: int, show: Callable[..., object]) -> dict[str, object]:
+                payload = catalog_payload({taxon_id: images[taxon_id]})
+                with (
+                    patch("inky_bird_frame.display_node.get_json", return_value=payload),
+                    patch(
+                        "inky_bird_frame.display_node.get_bytes", side_effect=asset_response(images)
+                    ),
+                    patch("inky_bird_frame.display_node.show_on_inky", side_effect=show),
+                ):
+                    return run_display_cycle(config)
+
+            def cut_off(*_args: object, **_kwargs: object) -> None:
+                # What a frame that loses its power now starts from.
+                before_the_draw.update(json.loads(state_path.read_text()))
+                raise OSError("panel failed")
+
+            before_the_draw: dict[str, object] = {}
+            cycle(1, show=lambda *_args, **_kwargs: (1600, 1200))
+            drawn = json.loads(state_path.read_text())
+            with self.assertRaisesRegex(OSError, "panel failed"):
+                cycle(2, show=cut_off)
+            self.assertEqual(before_the_draw, drawn | {"last_sha256": ""})
+            self.assertEqual(json.loads(state_path.read_text()), before_the_draw)
+            self.post_json.reset_mock()
+            with self.assertRaisesRegex(OSError, "panel failed"):
+                cycle(1, show=cut_off)
+            events = [call.args[0].rsplit("/", 1)[-1] for call in self.post_json.call_args_list]
+            self.assertEqual(events, ["display-fetch"])
+            again = cycle(1, show=lambda *_args, **_kwargs: (1600, 1200))
+            self.assertEqual((again["display_update"], again["taxon_id"]), ("sent", 1))
+            settled = cycle(1, show=lambda *_args, **_kwargs: (1600, 1200))
+            self.assertEqual(settled["display_update"], "unchanged")
+
     def test_rejects_malformed_state_and_accepts_legacy_state(self) -> None:
         with TemporaryDirectory() as temporary:
             state_path = Path(temporary) / "state.json"
@@ -628,6 +670,125 @@ class DisplayNodeTests(unittest.TestCase):
         self.assertEqual((second["taxon_id"], second["selection_reason"]), (1, "rotation"))
         self.assertEqual((third["taxon_id"], third["selection_reason"]), (2, "latest_detection"))
         self.assertEqual(state["last_prioritized_detection_at"], "2026-07-13T08:10:00-04:00")
+
+    def run_with_detections(
+        self,
+        state_dir: Path,
+        detections: dict[int, str],
+        *,
+        now: datetime,
+        generated_at: str | None = None,
+    ) -> tuple[dict[str, object], dict[str, object]]:
+        images = {taxon_id: f"plate-{taxon_id}".encode() for taxon_id in range(1, 5)}
+        payload = catalog_payload(images)
+        if generated_at is not None:
+            payload["generated_at"] = generated_at
+        species = payload["species"]
+        assert isinstance(species, list)
+        for taxon_id, detected_at in detections.items():
+            species[taxon_id - 1]["latest_detection_at"] = detected_at
+        with (
+            patch("inky_bird_frame.display_node.get_json", return_value=payload),
+            patch("inky_bird_frame.display_node.get_bytes", side_effect=asset_response(images)),
+            patch("inky_bird_frame.display_node.show_on_inky", return_value=(1600, 1200)),
+        ):
+            result = run_display_cycle(
+                DisplayNodeConfig("http://controller.test", state_dir), now=now
+            )
+        return result, json.loads((state_dir / "state.json").read_text())
+
+    def test_future_dated_detection_does_not_switch_off_latest_first(self) -> None:
+        wrong = "2027-07-13T08:00:00+00:00"
+        now = datetime(2026, 7, 13, 9, 0, tzinfo=UTC)
+        with TemporaryDirectory() as temporary:
+            state_dir = Path(temporary)
+            first, saved = self.run_with_detections(
+                state_dir, {4: wrong, 3: "2026-07-13T08:00:00+00:00"}, now=now
+            )
+            later, _ = self.run_with_detections(
+                state_dir,
+                {4: wrong, 2: "2026-07-14T08:00:00+00:00"},
+                now=now + timedelta(days=1),
+            )
+            only_wrong, kept = self.run_with_detections(
+                state_dir, {4: wrong}, now=now + timedelta(days=2)
+            )
+
+        self.assertEqual((first["taxon_id"], first["selection_reason"]), (3, "latest_detection"))
+        self.assertEqual(saved["last_prioritized_detection_at"], "2026-07-13T08:00:00+00:00")
+        self.assertEqual((later["taxon_id"], later["selection_reason"]), (2, "latest_detection"))
+        self.assertEqual(only_wrong["selection_reason"], "rotation")
+        self.assertEqual(kept["last_prioritized_detection_at"], "2026-07-14T08:00:00+00:00")
+
+    def test_saved_mark_in_the_future_recovers_with_the_next_detection(self) -> None:
+        wrong = "2027-07-13T08:00:00+00:00"
+        with TemporaryDirectory() as temporary:
+            state_dir = Path(temporary)
+            # The frame's clock was a year ahead too, so it showed and saved the wrong date.
+            _, stuck = self.run_with_detections(
+                state_dir, {4: wrong}, now=datetime(2027, 7, 13, 9, 0, tzinfo=UTC)
+            )
+            result, state = self.run_with_detections(
+                state_dir,
+                {4: wrong, 2: "2026-07-13T08:00:00+00:00"},
+                now=datetime(2026, 7, 13, 9, 0, tzinfo=UTC),
+            )
+
+        self.assertEqual(stuck["last_prioritized_detection_at"], wrong)
+        self.assertEqual((result["taxon_id"], result["selection_reason"]), (2, "latest_detection"))
+        self.assertEqual(state["last_prioritized_detection_at"], "2026-07-13T08:00:00+00:00")
+        self.assertEqual(state["prioritized_detection_taxa"], [2])
+
+    def test_frame_with_a_slow_clock_follows_the_time_of_the_catalog(self) -> None:
+        behind = datetime(2026, 1, 1, tzinfo=UTC)
+        generated_at = "2026-07-13T08:15:00+00:00"
+        with TemporaryDirectory() as temporary:
+            state_dir = Path(temporary)
+            first, _ = self.run_with_detections(
+                state_dir,
+                {3: "2026-07-13T08:10:00+00:00"},
+                now=behind,
+                generated_at=generated_at,
+            )
+            # The saved mark is ahead of this clock, yet it still counts.
+            second, state = self.run_with_detections(
+                state_dir,
+                {3: "2026-07-13T08:10:00+00:00", 2: "2026-07-13T08:05:00+00:00"},
+                now=behind,
+                generated_at=generated_at,
+            )
+
+        self.assertEqual((first["taxon_id"], first["selection_reason"]), (3, "latest_detection"))
+        self.assertEqual(second["selection_reason"], "rotation")
+        self.assertEqual(state["last_prioritized_detection_at"], "2026-07-13T08:10:00+00:00")
+
+    def test_detection_may_be_a_few_minutes_ahead_of_the_newest_clock(self) -> None:
+        now = datetime(2026, 7, 13, 9, 0, tzinfo=UTC)
+        for detected_at, generated_at, reason in (
+            ("2026-07-13T09:05:00+00:00", None, "latest_detection"),
+            ("2026-07-13T09:05:01+00:00", None, "rotation"),
+            ("2026-07-13T09:05:00+00:00", "2026-07-13T08:00:00+00:00", "latest_detection"),
+            ("2026-07-13T10:05:00+00:00", "2026-07-13T10:00:00+00:00", "latest_detection"),
+            ("2026-07-13T10:05:01+00:00", "2026-07-13T10:00:00+00:00", "rotation"),
+        ):
+            with (
+                self.subTest(detected_at=detected_at, generated_at=generated_at),
+                TemporaryDirectory() as temporary,
+            ):
+                result, _ = self.run_with_detections(
+                    Path(temporary), {3: detected_at}, now=now, generated_at=generated_at
+                )
+                self.assertEqual(result["selection_reason"], reason)
+
+    def test_saved_mark_counts_up_to_the_same_few_minutes(self) -> None:
+        now = datetime(2026, 7, 13, 9, 0, tzinfo=UTC)
+        detections = {3: "2026-07-13T09:05:00+00:00"}
+        with TemporaryDirectory() as temporary:
+            self.run_with_detections(Path(temporary), detections, now=now)
+            detections[2] = "2026-07-13T08:00:00+00:00"
+            result, _ = self.run_with_detections(Path(temporary), detections, now=now)
+
+        self.assertEqual(result["selection_reason"], "rotation")
 
     def test_latest_detection_does_not_repeat_when_it_is_next_in_sequence(self) -> None:
         images = {1: b"one", 2: b"two"}

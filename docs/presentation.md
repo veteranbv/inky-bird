@@ -70,6 +70,8 @@ while visible. A revoked online screen clears its artwork. Deleted or newly
 empty views stay empty. A fresh view that withdraws a plate clears that plate
 even if its replacement fails to load. Network failure keeps only the last
 image whose permission has not been authoritatively withdrawn.
+A screen that starts or reloads while Inky does not answer says so and tries
+again every 15 seconds. It asks for pairing only when Inky refuses its access.
 
 An offline or suspended screen cannot receive revocation until it reconnects.
 Inky cannot erase already photographed, downloaded or offline pixels. **Forget

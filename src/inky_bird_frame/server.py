@@ -10,7 +10,7 @@ import logging
 import re
 import sys
 from contextlib import suppress
-from datetime import datetime
+from datetime import UTC, datetime
 from html import escape
 from pathlib import Path, PurePosixPath
 from types import FrameType
@@ -24,7 +24,7 @@ from .errors import CatalogError
 from .http import write_json_atomic
 from .images import slugify
 from .notifications import _read_state
-from .timeutil import parse_utc_timestamp
+from .timeutil import latest_believable_time, parse_utc_timestamp
 from .upgrade_gates import runtime_id
 
 if TYPE_CHECKING:
@@ -203,7 +203,9 @@ def dead_letter_count(state_dir: Path) -> int | None:
         return None
 
 
-def featured_plate_entry(payload: dict[str, object]) -> dict[str, object] | None:
+def featured_plate_entry(
+    payload: dict[str, object], *, now: datetime | None = None
+) -> dict[str, object] | None:
     raw_species = payload.get("species")
     if not isinstance(raw_species, list):
         raise CatalogError("Active catalog has no species list")
@@ -214,8 +216,12 @@ def featured_plate_entry(payload: dict[str, object]) -> dict[str, object] | None
             raise CatalogError("Active catalog entry must be an object")
         candidates.append(entry)
 
+    believable = latest_believable_time(payload, now or datetime.now(UTC))
+
     def rank(entry: dict[str, object]) -> tuple[int, datetime, datetime, int]:
         detected_at = parse_utc_timestamp(entry.get("latest_detection_at"))
+        if detected_at is not None and detected_at > believable:
+            detected_at = None  # A wrong date must not keep one bird featured until then.
         approved_at = parse_utc_timestamp(entry.get("approved_at"))
         taxon_id = entry.get("taxon_id")
         if approved_at is None or not isinstance(taxon_id, int) or isinstance(taxon_id, bool):

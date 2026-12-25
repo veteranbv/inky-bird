@@ -12,7 +12,7 @@ import threading
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 from urllib.parse import quote, urlsplit
@@ -23,7 +23,7 @@ from .display import detect_inky_display, show_on_inky
 from .errors import BusyError, CatalogError, DataSourceError
 from .http import get_bytes, get_json, post_json, write_bytes_atomic, write_json_atomic
 from .selection import select_catalog_entry, select_shuffle_bag_entry
-from .timeutil import parse_utc_timestamp
+from .timeutil import latest_believable_time, parse_utc_timestamp
 
 DISPLAY_STATE_SCHEMA_VERSION = 3
 # A detection jumps the queue only for a bird that is not among the last few
@@ -169,16 +169,23 @@ def _latest_unseen_detection(
     last_prioritized_at: str | None,
     prioritized_taxa: tuple[int, ...],
     recently_shown: set[int],
+    latest_believable: datetime,
 ) -> CatalogEntry | None:
     watermark = (
         _detection_datetime(last_prioritized_at, "display-node state")
         if last_prioritized_at is not None
         else None
     )
+    if watermark is not None and watermark > latest_believable:
+        # Saved from a detection with a wrong date, which no real one would pass.
+        watermark = None
     candidates = [
-        (_detection_datetime(entry.latest_detection_at, "controller catalog"), entry)
+        (detected_at, entry)
         for entry in entries
-        if entry.latest_detection_at is not None and entry.taxon_id not in recently_shown
+        if entry.latest_detection_at is not None
+        and entry.taxon_id not in recently_shown
+        and (detected_at := _detection_datetime(entry.latest_detection_at, "controller catalog"))
+        <= latest_believable
     ]
     consumed_taxa = set(prioritized_taxa)
     unseen = [
@@ -332,6 +339,23 @@ def _write_state(
     )
 
 
+def _forget_shown_plate(path: Path) -> None:
+    """Record, before the panel changes, that no plate is known to be on it."""
+    if path.is_file():
+        write_json_atomic(path, json.loads(path.read_text(encoding="utf-8")) | {"last_sha256": ""})
+
+
+def show_outside_rotation(image_path: Path, state_dir: Path) -> tuple[int, int]:
+    """Draw the owner's image on a frame's panel; its next cycle draws a plate again."""
+    state_path = state_dir / "state.json"
+    if not state_path.is_file():
+        return show_on_inky(image_path)
+    with exclusive_display_cycle_lock(state_dir):
+        _read_state(state_path)
+        _forget_shown_plate(state_path)
+        return show_on_inky(image_path)
+
+
 def _advanced_priority_state(state: DisplayState, selected: CatalogEntry) -> tuple[str, list[int]]:
     timestamp = selected.latest_detection_at
     if timestamp is None:
@@ -407,6 +431,7 @@ def run_display_cycle(
     *,
     force: bool = False,
     rng: random.Random | random.SystemRandom | None = None,
+    now: datetime | None = None,
 ) -> dict[str, object]:
     with exclusive_display_cycle_lock(config.state_dir):
         # Validate local state before fetching so a wedged node stops
@@ -435,6 +460,9 @@ def run_display_cycle(
                 state.last_prioritized_detection_at,
                 state.prioritized_detection_taxa,
                 _recently_shown(history, entries),
+                latest_believable_time(
+                    cast(dict[str, object], catalog_payload), now or datetime.now(UTC)
+                ),
             )
             if config.prioritize_latest_detection
             and state.consecutive_detection_displays < MAX_CONSECUTIVE_DETECTION_DISPLAYS
@@ -509,10 +537,11 @@ def run_display_cycle(
                 recent_taxon_ids=recent_taxon_ids,
                 consecutive_detection_displays=consecutive_detection_displays,
             )
-            # An unchanged selection means state.last_sha256 matches, and that
-            # is only ever recorded after a successful panel update, so the
-            # current plate is verifiably on the panel; without this report a
-            # single-species catalog would go stale despite being correct.
+            # An unchanged selection means state.last_sha256 matches. That is
+            # cleared before the panel changes and recorded only after a
+            # successful update, so the current plate is verifiably on the
+            # panel; without this report a single-species catalog would go
+            # stale despite being correct.
             _report_display_event(config.controller_url, "success")
             return {
                 "display_update": "unchanged",
@@ -543,6 +572,7 @@ def run_display_cycle(
             image_path = cache_dir / f"{selected.taxon_id}-{actual_hash[:12]}.png"
             write_bytes_atomic(image_path, image_bytes)
         with _defer_termination():
+            _forget_shown_plate(state_path)
             display_size = show_on_inky(image_path, display=display)
             _write_state(
                 state_path,
