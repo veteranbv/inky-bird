@@ -33,18 +33,19 @@ RUN set -eux; \
       arm64) codex_arch=aarch64; codex_sha="${CODEX_ARM64_SHA256}"; gh_arch=arm64; gh_sha="${GH_ARM64_SHA256}" ;; \
       *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
+    fetch() { curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 10 "$1" -o "$2"; }; \
     mkdir -p /out/licenses/codex /out/licenses/github-cli; \
     codex_archive=/tmp/codex.tar.gz; \
-    curl -fsSL "https://github.com/openai/codex/releases/download/rust-v${CODEX_VERSION}/codex-${codex_arch}-unknown-linux-musl.tar.gz" -o "${codex_archive}"; \
+    fetch "https://github.com/openai/codex/releases/download/rust-v${CODEX_VERSION}/codex-${codex_arch}-unknown-linux-musl.tar.gz" "${codex_archive}"; \
     printf '%s  %s\n' "${codex_sha}" "${codex_archive}" | sha256sum -c -; \
     tar -xzf "${codex_archive}" -C /out; \
     mv "/out/codex-${codex_arch}-unknown-linux-musl" /out/codex; \
-    curl -fsSL "https://raw.githubusercontent.com/openai/codex/rust-v${CODEX_VERSION}/LICENSE" -o /out/licenses/codex/LICENSE; \
-    curl -fsSL "https://raw.githubusercontent.com/openai/codex/rust-v${CODEX_VERSION}/NOTICE" -o /out/licenses/codex/NOTICE; \
+    fetch "https://raw.githubusercontent.com/openai/codex/rust-v${CODEX_VERSION}/LICENSE" /out/licenses/codex/LICENSE; \
+    fetch "https://raw.githubusercontent.com/openai/codex/rust-v${CODEX_VERSION}/NOTICE" /out/licenses/codex/NOTICE; \
     printf '%s  %s\n' "${CODEX_LICENSE_SHA256}" /out/licenses/codex/LICENSE | sha256sum -c -; \
     printf '%s  %s\n' "${CODEX_NOTICE_SHA256}" /out/licenses/codex/NOTICE | sha256sum -c -; \
     gh_archive=/tmp/gh.tar.gz; \
-    curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${gh_arch}.tar.gz" -o "${gh_archive}"; \
+    fetch "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${gh_arch}.tar.gz" "${gh_archive}"; \
     printf '%s  %s\n' "${gh_sha}" "${gh_archive}" | sha256sum -c -; \
     tar -xzf "${gh_archive}" -C /tmp; \
     mv "/tmp/gh_${GH_VERSION}_linux_${gh_arch}/bin/gh" /out/gh; \
