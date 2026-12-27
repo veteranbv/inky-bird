@@ -15,6 +15,7 @@ JOBS = dict(
     re.findall(r"^  ([\w-]+):\n((?:(?:    .*)?\n)+)", WORKFLOW.split("\njobs:\n", 1)[1], re.M)
 )
 DOCS_ONLY = {
+    "EVENT_NAME": "pull_request",
     "DETECT_RESULT": "success",
     "DOCS_ONLY": "true",
     "DOCS_TESTS_RESULT": "success",
@@ -44,6 +45,19 @@ def test_a_docs_only_change_needs_the_documentation_tests() -> None:
         assert not _verdict(DOCS_TESTS_RESULT=result)
     assert _verdict(DOCS_ONLY="false", CORE_RESULT="success", DOCS_TESTS_RESULT="skipped")
     assert not _verdict(DOCS_ONLY="false", DOCS_TESTS_RESULT="skipped")
+
+
+def test_weekly_schedule_requires_formal_verification() -> None:
+    schedule = {
+        "EVENT_NAME": "schedule",
+        "DOCS_ONLY": "",
+        "DOCS_TESTS_RESULT": "skipped",
+        "TLA_RUN": "true",
+    }
+    assert _verdict(**schedule, TLA_RESULT="success")
+    for result in ("failure", "cancelled", "skipped", ""):
+        assert not _verdict(**schedule, TLA_RESULT=result)
+    assert not _verdict(**(schedule | {"TLA_RUN": ""}), TLA_RESULT="skipped")
 
 
 def test_the_job_selects_the_marked_tests() -> None:
