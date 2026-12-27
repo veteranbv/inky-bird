@@ -1,6 +1,8 @@
 name: ci
 
 on:
+  schedule:
+    - cron: '13 11 * * 1'
   pull_request:
   # Required by container.yml (workflow_run on push to main for container publishing).
   push:
@@ -19,7 +21,7 @@ jobs:
     name: Core quality
     needs:
       - detect-changes
-    if: needs.detect-changes.outputs.docs_only != 'true'
+    if: github.event_name != 'schedule' && needs.detect-changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -515,6 +517,11 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
+          # A weekly drift check has no changed paths. Only run formal verification.
+          if [[ "${EVENT_NAME}" == "schedule" ]]; then
+            echo "tla=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           base="${BASE_SHA:-}"
           if [[ "${EVENT_NAME}" != "pull_request" ]]; then
             base="${BEFORE_SHA:-}"
@@ -762,6 +769,7 @@ jobs:
       - name: Require every quality job
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           DETECT_RESULT: ${{ needs.detect-changes.result }}
           DOCS_ONLY: ${{ needs.detect-changes.outputs.docs_only }}
           INSTALLER_RUN: ${{ needs.detect-changes.outputs.installer }}
@@ -778,7 +786,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$DETECT_RESULT" = "success"
-          if [ "$DOCS_ONLY" = "true" ]; then
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            test "$TLA_RUN" = "true"
+            test "$CORE_RESULT" = "skipped"
+            test "$DOCS_TESTS_RESULT" = "skipped"
+          elif [ "$DOCS_ONLY" = "true" ]; then
             test "$CORE_RESULT" = "skipped"
             test "$DOCS_TESTS_RESULT" = "success"
           else
