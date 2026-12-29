@@ -272,6 +272,18 @@ Use the dedicated Discord, Slack, and Home Assistant schemes when available. The
 and payload behavior are provider-aware; the generic webhook is for endpoints with no dedicated
 Apprise plugin.
 
+## Destination restrictions
+
+The controller accepts these schemes for both literal and environment URLs.
+
+- Hosted services use `pover`, `pushover`, `discord`, `slack` or `tgram`.
+- Other services use `ntfy`, `ntfys`, `gotify`, `gotifys`, `hassios`, `mailto` or `mailtos`.
+- Webhooks use `json`, `jsons`, `xml`, `xmls`, `form`, `forms`, `http` or `https`.
+
+Apprise still checks provider support and URL syntax. Keep certificate verification enabled.
+Use a remote host. The controller rejects localhost and loopback, link-local, unspecified
+and multicast IP literals. It does not resolve DNS names during validation.
+
 ## Secret handling
 
 - Never add a real service URL to `config.example.toml`, documentation, issues, logs, or catalog

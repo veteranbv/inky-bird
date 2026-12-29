@@ -14,7 +14,12 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from inky_bird_frame.config import DisplayNodeConfig, RotationMode
-from inky_bird_frame.display_node import _read_state, parse_catalog_entries, run_display_cycle
+from inky_bird_frame.display_node import (
+    _defer_termination,
+    _read_state,
+    parse_catalog_entries,
+    run_display_cycle,
+)
 from inky_bird_frame.errors import BusyError, CatalogError, DataSourceError
 
 
@@ -44,6 +49,30 @@ def asset_response(images: dict[int, bytes]) -> Callable[[str, float], bytes]:
         return images[taxon_id]
 
     return get_asset
+
+
+class DeferredTerminationTests(unittest.TestCase):
+    def test_replay_on_inner_failure(self) -> None:
+        delivered: list[int] = []
+
+        def record(number: int, frame: object) -> None:
+            delivered.append(number)
+
+        for signum in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signum=signum):
+                delivered.clear()
+                previous = signal.signal(signum, record)
+                try:
+                    error = RuntimeError("draw failed")
+                    with self.assertRaises(RuntimeError) as raised, _defer_termination():
+                        signal.raise_signal(signum)
+                        self.assertEqual(delivered, [])
+                        raise error
+                    self.assertIs(raised.exception, error)
+                    self.assertIs(signal.getsignal(signum), record)
+                    self.assertEqual(delivered, [signum])
+                finally:
+                    signal.signal(signum, previous)
 
 
 class DisplayNodeTests(unittest.TestCase):

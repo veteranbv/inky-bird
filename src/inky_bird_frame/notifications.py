@@ -17,7 +17,13 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from . import lock_wait
-from .config import AppConfig, NotificationDestination, NotificationEvent, NotificationsConfig
+from .config import (
+    AppConfig,
+    NotificationDestination,
+    NotificationEvent,
+    NotificationsConfig,
+    validate_notification_url,
+)
 from .errors import CatalogError, ConfigurationError, MissingDependencyError
 from .http import write_json_atomic
 from .timeutil import parse_utc_timestamp
@@ -196,6 +202,7 @@ def validate_notification_destinations(config: AppConfig) -> list[dict[str, obje
     results: list[dict[str, object]] = []
     for destination in config.notifications.destinations:
         if config.notifications.enabled:
+            validate_notification_url(destination.url)
             notifier = _new_notifier()
             if not notifier.add(destination.url) or len(notifier) != 1:
                 raise ConfigurationError(
@@ -746,6 +753,7 @@ def record_recovery(
 
 
 def _deliver(destination: NotificationDestination, item: NotificationItem) -> None:
+    validate_notification_url(destination.url)
     notifier = _new_notifier()
     if not notifier.add(destination.url) or len(notifier) != 1:
         raise ValueError("invalid Apprise service URL")

@@ -357,6 +357,7 @@ def save_settings(
             if section == "discovery" and "sources" in patch:
                 target.pop("source", None)
         try:
+            # Validate literal destinations before redaction without reading url_env.
             parse_config(raw, path=path, load_secrets=False)
             encoded = _toml(raw)
             updated = parse_config(tomllib.loads(encoded.decode()), path=path, load_secrets=False)

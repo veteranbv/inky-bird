@@ -4,7 +4,7 @@
 \* Models atomic pending-to-approved catalog promotion with crash recovery,
 \* immutability against conflicting candidates, rejection move-before-rewrite,
 \* explicit withdrawal rollback, and pull-only display panel update with
-\* SIGTERM deferral until state.json is atomically committed. state.json forgets
+\* SIGTERM/SIGINT deferral until commit or exception. state.json forgets
 \* its plate before the panel changes, so a draw that is cut off is repeated.
 EXTENDS Naturals
 
@@ -281,7 +281,7 @@ DisplayDrawPanel == \* src/inky_bird_frame/display_node.py:576
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    statePlate, fetchedPlate, sigtermDeferred, sigtermPending, crashesLeft>>
 
-\* Power loss, a kill or a panel error in the middle of the draw.
+\* Power loss or an unmaskable kill in the middle of the draw.
 DisplayDrawCutOff == \* src/inky_bird_frame/display_node.py:576
     /\ displayPc = "deferred_draw"
     /\ crashesLeft > 0
@@ -313,15 +313,26 @@ DisplayReceiveSigterm == \* src/inky_bird_frame/display_node.py:65-69
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
                    displayPc, panelPlate, statePlate, fetchedPlate, sigtermDeferred, crashesLeft>>
 
-DisplayWriteStateAndExitDeferral == \* src/inky_bird_frame/display_node.py:577-590, 71-76
+ExitDeferral == \* src/inky_bird_frame/display_node.py:70-76
+    /\ sigtermDeferred' = FALSE
+    /\ displayPc' = IF sigtermPending THEN "stopped" ELSE "idle"
+    /\ sigtermPending' = FALSE
+
+\* A failed draw can leave partial pixels. A failed write leaves the drawn
+\* plate unrecorded. A failed forget leaves the old plate and record intact.
+DisplayExceptionAndExitDeferral == \* src/inky_bird_frame/display_node.py:574-590, 70-76
+    /\ displayPc \in CriticalSection
+    /\ ExitDeferral
+    /\ panelPlate' = IF displayPc = "deferred_draw" THEN "other" ELSE panelPlate
+    /\ fetchedPlate' = "none"
+    /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
+                   indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
+                   statePlate, crashesLeft>>
+
+DisplayWriteStateAndExitDeferral == \* src/inky_bird_frame/display_node.py:577-590, 70-76
     /\ displayPc = "deferred_write"
     /\ statePlate' = fetchedPlate
-    /\ sigtermDeferred' = FALSE
-    /\ IF sigtermPending
-       THEN /\ displayPc' = "stopped"
-            /\ sigtermPending' = FALSE
-       ELSE /\ displayPc' = "idle"
-            /\ sigtermPending' = FALSE
+    /\ ExitDeferral
     /\ fetchedPlate' = "none"
     /\ UNCHANGED <<pendingPlate, pendingManifest, stagingPlate, approvedPlate, approvedValid,
                    indexPlate, rejectedCount, withdrewP1, catPc, catCandidate,
@@ -366,6 +377,7 @@ Next ==
     \/ DisplayDrawCutOff
     \/ DisplayShowOutsideRotation
     \/ DisplayReceiveSigterm
+    \/ DisplayExceptionAndExitDeferral
     \/ DisplayWriteStateAndExitDeferral
     \/ DisplayRestartAfterStop
     \/ Terminated
@@ -395,7 +407,12 @@ DisplayPanelMatchesStateAtRest ==
 StateNeverAheadOfPanel ==
     (displayPc \in {"deferred_draw", "deferred_write"}) => (statePlate = "none")
 
-\* SIGTERM is only ever deferred while inside the panel-draw/state-write critical section.
 DeferralScopedToCriticalSection ==
     sigtermDeferred <=> (displayPc \in CriticalSection)
+
+\* Only a hard crash can bypass finally while a signal is pending.
+PendingSignalReplayed ==
+    [][(sigtermPending /\ ~sigtermDeferred' /\ crashesLeft' = crashesLeft)
+       => (displayPc' = "stopped" /\ ~sigtermPending')]_vars
+
 ====
