@@ -114,12 +114,12 @@ Init ==
     /\ dispWaiting = {} /\ dispUnsaved = {}
 
 \* ---------------------------------------------------------------------------
-\* Degrade Worker 1 (src/inky_bird_frame/notifications.py:647-705)
+\* Degrade Worker 1 (src/inky_bird_frame/notifications.py:654-712)
 \* Holds reentrant _notification_lock across health write, safe_notify, and
 \* notified/last_notice update.
 \* ---------------------------------------------------------------------------
 
-D1Begin == \* src/inky_bird_frame/notifications.py:660-690
+D1Begin == \* src/inky_bird_frame/notifications.py:667-697
     /\ d1Pc = "idle"
     /\ notifLock = "free"
     /\ IF healthPresent
@@ -154,7 +154,7 @@ D1Begin == \* src/inky_bird_frame/notifications.py:660-690
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-D1EnqueueOk == \* src/inky_bird_frame/notifications.py:691-697
+D1EnqueueOk == \* src/inky_bird_frame/notifications.py:698-704
     /\ d1Pc = "enqueuing"
     /\ notifLock = "d1"
     /\ degradedQueued' = degradedQueued \cup {d1Inc}
@@ -172,7 +172,7 @@ D1EnqueueOk == \* src/inky_bird_frame/notifications.py:691-697
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-D1EnqueueFail == \* src/inky_bird_frame/notifications.py:442-452
+D1EnqueueFail == \* src/inky_bird_frame/notifications.py:449-459
     /\ d1Pc = "enqueuing"
     /\ notifLock = "d1"
     /\ d1Enqueued' = FALSE
@@ -185,7 +185,7 @@ D1EnqueueFail == \* src/inky_bird_frame/notifications.py:442-452
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-D1Finish == \* src/inky_bird_frame/notifications.py:698-705
+D1Finish == \* src/inky_bird_frame/notifications.py:705-712
     /\ d1Pc = "finishing"
     /\ notifLock = "d1"
     /\ IF d1Enqueued /\ healthPresent /\ healthIncident = d1Inc
@@ -207,7 +207,7 @@ D1Finish == \* src/inky_bird_frame/notifications.py:698-705
 \* Degrade Worker 2 (concurrent caller racing against D1 and R)
 \* ---------------------------------------------------------------------------
 
-D2Begin == \* src/inky_bird_frame/notifications.py:660-690
+D2Begin == \* src/inky_bird_frame/notifications.py:667-697
     /\ d2Pc = "idle"
     /\ notifLock = "free"
     /\ IF healthPresent
@@ -242,7 +242,7 @@ D2Begin == \* src/inky_bird_frame/notifications.py:660-690
                    d1Pc, d1Inc, d1Time, d1ShouldNotify, d1Enqueued, rPc, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-D2EnqueueOk == \* src/inky_bird_frame/notifications.py:691-697
+D2EnqueueOk == \* src/inky_bird_frame/notifications.py:698-704
     /\ d2Pc = "enqueuing"
     /\ notifLock = "d2"
     /\ degradedQueued' = degradedQueued \cup {d2Inc}
@@ -256,7 +256,7 @@ D2EnqueueOk == \* src/inky_bird_frame/notifications.py:691-697
                    d2Inc, d2Time, d2ShouldNotify, rPc, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-D2Finish == \* src/inky_bird_frame/notifications.py:698-705
+D2Finish == \* src/inky_bird_frame/notifications.py:705-712
     /\ d2Pc = "finishing"
     /\ notifLock = "d2"
     /\ IF d2Enqueued /\ healthPresent /\ healthIncident = d2Inc
@@ -275,11 +275,11 @@ D2Finish == \* src/inky_bird_frame/notifications.py:698-705
                    dispPc, dispWaiting, dispUnsaved>>
 
 \* ---------------------------------------------------------------------------
-\* Recover Worker (src/inky_bird_frame/notifications.py:708-745)
+\* Recover Worker (src/inky_bird_frame/notifications.py:715-752)
 \* Holds reentrant _notification_lock across health read, safe_notify, and pop.
 \* ---------------------------------------------------------------------------
 
-RBeginUnnotified == \* src/inky_bird_frame/notifications.py:718-727
+RBeginUnnotified == \* src/inky_bird_frame/notifications.py:725-734
     /\ rPc = "idle"
     /\ notifLock = "free"
     /\ healthPresent = TRUE
@@ -298,7 +298,7 @@ RBeginUnnotified == \* src/inky_bird_frame/notifications.py:718-727
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-RBeginNotified == \* src/inky_bird_frame/notifications.py:718-730
+RBeginNotified == \* src/inky_bird_frame/notifications.py:725-737
     /\ rPc = "idle"
     /\ notifLock = "free"
     /\ healthPresent = TRUE
@@ -315,7 +315,7 @@ RBeginNotified == \* src/inky_bird_frame/notifications.py:718-730
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued,
                    dispPc, dispWaiting, dispUnsaved>>
 
-REnqueueOk == \* src/inky_bird_frame/notifications.py:731-740
+REnqueueOk == \* src/inky_bird_frame/notifications.py:738-747
     /\ rPc = "enqueuing"
     /\ notifLock = "rec"
     /\ recoveredQueued' = recoveredQueued \cup {rInc}
@@ -329,7 +329,7 @@ REnqueueOk == \* src/inky_bird_frame/notifications.py:731-740
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rInc,
                    dispPc, dispWaiting, dispUnsaved>>
 
-REnqueueFail == \* src/inky_bird_frame/notifications.py:738-740
+REnqueueFail == \* src/inky_bird_frame/notifications.py:745-747
     /\ rPc = "enqueuing"
     /\ notifLock = "rec"
     /\ notifLock' = "free"
@@ -344,7 +344,7 @@ REnqueueFail == \* src/inky_bird_frame/notifications.py:738-740
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued,
                    dispPc, dispWaiting, dispUnsaved>>
 
-RFinish == \* src/inky_bird_frame/notifications.py:741-745
+RFinish == \* src/inky_bird_frame/notifications.py:748-752
     /\ rPc = "finishing"
     /\ notifLock = "rec"
     /\ healthPresent' = FALSE
@@ -365,7 +365,7 @@ RFinish == \* src/inky_bird_frame/notifications.py:741-745
 
 \* ---------------------------------------------------------------------------
 \* Outbox Dispatch, Empty-Target Refusal, Stops, and Concurrent Requeue
-\* (src/inky_bird_frame/notifications.py:252-363, 618-644)
+\* (src/inky_bird_frame/notifications.py:259-370, 625-651)
 \* ---------------------------------------------------------------------------
 
 ConfigDropDestinations == \* Operator removes subscribed destinations before dispatch
@@ -396,7 +396,7 @@ ConfigRestoreDestinations == \* Operator restores destinations after dead-letter
 
 \* Reads the outbox and saves the new attempt count before anything is sent. If that
 \* save fails, nothing happens, which is the same as this step not being taken.
-DispatchStart == \* src/inky_bird_frame/notifications.py:267-295, 302-309
+DispatchStart == \* src/inky_bird_frame/notifications.py:274-302, 309-316
     /\ dispPc = "idle"
     /\ dispatchLock = FALSE
     /\ notifLock = "free"
@@ -416,7 +416,7 @@ DispatchStart == \* src/inky_bird_frame/notifications.py:267-295, 302-309
 
 \* A stop during the last attempt leaves the item pending with no attempts left.
 \* The next dispatch finishes it without a send.
-DispatchExhausted == \* src/inky_bird_frame/notifications.py:293-301, 331-339
+DispatchExhausted == \* src/inky_bird_frame/notifications.py:300-308, 338-346
     /\ dispPc = "idle"
     /\ dispatchLock = FALSE
     /\ notifLock = "free"
@@ -436,7 +436,8 @@ DispatchExhausted == \* src/inky_bird_frame/notifications.py:293-301, 331-339
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc>>
 
 \* Delivery runs outside _notification_lock while holding notifications-dispatch.lock.
-DispatchSend == \* src/inky_bird_frame/notifications.py:311-319
+\* URL policy rejection at src/inky_bird_frame/notifications.py:755-762 counts as a failed send.
+DispatchSend == \* src/inky_bird_frame/notifications.py:318-326
     /\ dispPc = "sending"
     /\ \E destination \in dispWaiting :
         /\ dispWaiting' = dispWaiting \ {destination}
@@ -452,7 +453,7 @@ DispatchSend == \* src/inky_bird_frame/notifications.py:311-319
                    d2Pc, d2Inc, d2Time, d2ShouldNotify, d2Enqueued, rPc, rInc>>
 
 \* _save_item reads the outbox again, so a side item requeued meanwhile is kept.
-DispatchSave == \* src/inky_bird_frame/notifications.py:320-321, 342-363
+DispatchSave == \* src/inky_bird_frame/notifications.py:327-328, 349-370
     /\ dispPc = "saving"
     /\ notifLock = "free"
     /\ activeItemDelivered' = activeItemDelivered \cup dispUnsaved
@@ -468,7 +469,7 @@ DispatchSave == \* src/inky_bird_frame/notifications.py:320-321, 342-363
 
 \* The last delivery and "delivered" are one save in the code. Splitting them here
 \* only adds a stop in between, after which the item is finished without a send.
-DispatchFinish == \* src/inky_bird_frame/notifications.py:322-339
+DispatchFinish == \* src/inky_bird_frame/notifications.py:329-346
     /\ dispPc = "sending"
     /\ dispWaiting = {}
     /\ notifLock = "free"
@@ -504,7 +505,7 @@ DispatchStopped ==
 
 \* requeue_dead_letters takes _notification_lock (not dispatch lock) and moves
 \* dead_letters into pending; can run concurrently with an active dispatcher.
-RequeueDeadLetters == \* src/inky_bird_frame/notifications.py:618-644
+RequeueDeadLetters == \* src/inky_bird_frame/notifications.py:625-651
     /\ notifLock = "free"
     /\ (activeItemStatus = "dead" \/ sideItemStatus = "dead")
     /\ IF activeItemStatus = "dead"

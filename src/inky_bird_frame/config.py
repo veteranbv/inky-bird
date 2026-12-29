@@ -11,11 +11,11 @@ import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from ipaddress import ip_address
+from ipaddress import IPv6Address, ip_address
 from os import environ
 from pathlib import Path
 from shutil import which
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from .birds import ObservationWindow, parse_observation_window
 from .errors import ConfigurationError
@@ -666,6 +666,101 @@ def _oidc_config(section: dict[str, object]) -> OIDCConfig | None:
     )
 
 
+# Hosted services use opaque IDs or tokens in the authority.
+_HOSTED_NOTIFICATION_SCHEMES = frozenset({"pover", "pushover", "discord", "slack", "tgram"})
+_NOTIFICATION_SCHEMES = _HOSTED_NOTIFICATION_SCHEMES | frozenset(
+    [
+        "ntfy",
+        "ntfys",
+        "gotify",
+        "gotifys",
+        "hassios",
+        "mailto",
+        "mailtos",
+        "http",
+        "https",
+        "json",
+        "jsons",
+        "xml",
+        "xmls",
+        "form",
+        "forms",
+    ]
+)
+_TRUST_OPTIONS = frozenset(
+    [
+        "ca",
+        "cafile",
+        "capath",
+        "cabundle",
+        "cacert",
+        "cacerts",
+        "cert",
+        "certfile",
+        "keyfile",
+        "certificate",
+        "verifyssl",
+        "sslverify",
+        "verifycertificate",
+        "sslcert",
+        "sslcertfile",
+        "sslcafile",
+    ]
+)
+
+
+def _restricted_notification_host(host: str) -> bool:
+    host = host.rstrip(".").lower()
+    if not host or host == "localhost" or host.endswith(".localhost") or "%" in host:
+        return True
+    try:
+        address = ip_address(host)
+    except ValueError:
+        # Reject ambiguous legacy IPv4 spellings such as 127.1 and 0x7f000001.
+        return re.fullmatch(r"(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+))*", host) is not None
+    if isinstance(address, IPv6Address) and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    return (
+        address.is_loopback
+        or address.is_link_local
+        or address.is_unspecified
+        or address.is_multicast
+    )
+
+
+def validate_notification_url(url: str) -> str:
+    """Check one destination before redaction or plugin selection. Never echo credentials."""
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+        # Telegram bot tokens contain a colon followed by a non-numeric secret.
+        if parts.scheme != "tgram":
+            _ = parts.port
+    except ValueError:
+        raise ConfigurationError("Invalid notification URL") from None
+    if parts.scheme not in _NOTIFICATION_SCHEMES:
+        raise ConfigurationError("Unsupported notification URL scheme")
+    if (
+        not host
+        or url.count("://") != 1
+        or "\\" in url
+        or any(c.isspace() or ord(c) < 32 for c in url)
+        or parts.netloc.count("@") > 1
+    ):
+        raise ConfigurationError("Invalid notification URL")
+    if parts.scheme not in _HOSTED_NOTIFICATION_SCHEMES and _restricted_notification_host(host):
+        raise ConfigurationError("Invalid notification URL host")
+    # Apprise accepts both separators and normalizes decoded option names.
+    query = url.partition("?")[2].replace(";", "&")
+    for key, value in parse_qsl(query, keep_blank_values=True):
+        option = key.strip().lower().replace("-", "").replace("_", "")
+        if option in _TRUST_OPTIONS or (
+            option == "verify" and value.strip().lower() not in {"yes", "true", "1", "on"}
+        ):
+            raise ConfigurationError("Notification URL cannot change certificate trust")
+    return parts.scheme
+
+
 def _notification_destinations(
     raw: object, *, load_secrets: bool
 ) -> tuple[NotificationDestination, ...]:
@@ -690,7 +785,7 @@ def _notification_destinations(
             )
         if has_url:
             configured_url = _string(item, "url")
-            scheme = urlsplit(configured_url).scheme
+            scheme = validate_notification_url(configured_url)
             url = configured_url if load_secrets else f"{scheme}://redacted"
             variable = None
         else:
@@ -701,10 +796,9 @@ def _notification_destinations(
                     raise ConfigurationError(
                         f"Notification destination {name} requires environment variable {variable}"
                     )
+                validate_notification_url(url)
             else:
                 url = f"env://{variable}"
-        if not urlsplit(url).scheme:
-            raise ConfigurationError(f"Notification destination {name} URL has no scheme")
         event_values = _string_tuple(
             item,
             "events",

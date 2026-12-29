@@ -12,6 +12,7 @@ from test_config import CONFIG
 
 from inky_bird_frame.access import AccessError, AccessStore, prepare_browser_registration
 from inky_bird_frame.config import load_config
+from inky_bird_frame.errors import ConfigurationError
 from inky_bird_frame.settings import (
     SettingsConflictError,
     SettingsError,
@@ -550,3 +551,68 @@ def test_adoption_never_replaces_an_existing_original_copy(tmp_path: Path) -> No
     assert "never change" not in notice
     save_settings(initial, revision=str(status["revision"]), changes={}, adopt=True)
     assert kept.read_bytes() == b"# earlier copy\n"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "macosx://private",
+        "file:///private",
+        "syslog://private",
+        "dbus://private",
+        "jsons://hooks.example.test/private?verify=no",
+        "json://127.0.0.1/private",
+        "ntfys://[::1]/private",
+        "gotify://169.254.169.254/private",
+        "https://[private",
+    ],
+)
+def test_reject_notification_url_before_save(tmp_path: Path, url: str) -> None:
+    path = fixture(tmp_path)
+    initial = load_config(path, load_secrets=False)
+    before = path.read_bytes()
+    with pytest.raises(SettingsError, match="(?i)notification URL") as error:
+        save_settings(
+            initial,
+            revision=str(settings_status(initial)["revision"]),
+            changes={"notifications": {"destinations": [{"name": "Phone", "url": url}]}},
+        )
+    assert "private" not in str(error.value)
+    assert path.read_bytes() == before
+    assert not path.with_suffix(".toml.previous").exists()
+
+
+def test_notification_environment_checked_only_when_loaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = fixture(tmp_path)
+    path.write_text(
+        path.read_text() + "\n[notifications]\nenabled=true\n[[notifications.destinations]]\n"
+        'name="Phone"\nurl_env="PHONE_URL"\n'
+    )
+    monkeypatch.setenv("PHONE_URL", "jsons://localhost/private")
+    load_config(path, load_secrets=False)
+    with pytest.raises(ConfigurationError, match="notification URL host"):
+        load_config(path)
+
+
+def test_notification_url_save_preserves_valid_remote_destinations(tmp_path: Path) -> None:
+    path = fixture(tmp_path)
+    initial = load_config(path, load_secrets=False)
+    urls = [
+        "jsons://hooks.example.test/private?verify=yes",
+        "ntfy://private-topic",
+        "pover://user@token",
+        "tgram://12345:secret/67890",
+        "discord://123456789012345678/private",
+        "mailtos://user:secret@mail.example.test/recipient@example.test",
+        "hassios://home.example.test/private",
+    ]
+    destinations = [{"name": f"Phone{i}", "url": url} for i, url in enumerate(urls)]
+    result = save_settings(
+        initial,
+        revision=str(settings_status(initial)["revision"]),
+        changes={"notifications": {"enabled": True, "destinations": destinations}},
+    )
+    assert [item.url for item in load_config(path).notifications.destinations] == urls
+    assert all(url not in json.dumps(result) for url in urls)

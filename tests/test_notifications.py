@@ -455,6 +455,23 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(result["attempted"], 0)
         self.assertEqual(status["pending"], 1)
 
+    def test_reject_notification_url_before_delivery(self) -> None:
+        with patch("inky_bird_frame.notifications._new_notifier") as factory:
+            for url in (
+                "macosx://device",
+                "jsons://example.test?verify=no",
+                "json://localhost",
+                "ntfys://169.254.169.254/topic",
+            ):
+                with self.subTest(url=url), self.assertRaises(ConfigurationError):
+                    _deliver(
+                        NotificationDestination(
+                            name="phone", url=url, events=(NotificationEvent.TERMINAL_ERROR,)
+                        ),
+                        MagicMock(),
+                    )
+            factory.assert_not_called()
+
     def test_delivery_uses_provider_result_truthiness(self) -> None:
         class ProviderResult:
             def __init__(self, confirmed: bool) -> None:
@@ -468,7 +485,7 @@ class NotificationTests(unittest.TestCase):
         notifier.__len__.return_value = 1
         destination = NotificationDestination(
             name="test",
-            url="json://localhost",
+            url="json://notify.example.test",
             events=(NotificationEvent.TERMINAL_ERROR,),
         )
         item = NotificationItem(

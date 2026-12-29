@@ -447,7 +447,7 @@ enabled = true
 
 [[notifications.destinations]]
 name = "Birds"
-url = "json://127.0.0.1:9/none"
+url = "json://notify.example.test/none"
 events = ["generation_approved", "terminal_error"]
 """
     )
